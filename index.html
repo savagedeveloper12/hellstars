@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#49090a">
+  <title>Hellstars</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.overlay, .mute { display: none !important; }</style></noscript>
+</head>
+<body>
+  <button type="button" class="overlay" id="overlay">
+    <svg class="overlay-star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.2 9.2 9.8.2-7.8 5.9 2.8 9.4L16 22.1l-8 5.6 2.8-9.4L3 12.4l9.8-.2z"/></svg>
+    <span class="overlay-brand">Hellstars</span>
+    <span class="overlay-hint">click to enter</span>
+  </button>
+
+  <div class="backdrop" aria-hidden="true">
+    <span class="smoke smoke-a"></span>
+    <span class="smoke smoke-b"></span>
+    <span class="fire fire-back"></span>
+    <span class="fire fire-front"></span>
+  </div>
+
+  <div class="ribbon ribbon-top" aria-hidden="true"><span></span></div>
+  <div class="ribbon ribbon-bottom" aria-hidden="true"><span></span></div>
+
+  <main class="page" id="page">
+    <canvas class="ascii" id="ascii" aria-hidden="true"></canvas>
+    <div class="content">
+
+    <div class="stars" aria-hidden="true">&#9733; <b>&#9733;</b> &#9733;</div>
+    <h1 class="title" aria-label="Hellstars"><span id="typed" aria-hidden="true">Hellstars</span><span class="cursor" aria-hidden="true"></span></h1>
+
+    <section class="card user" aria-label="Discord profile">
+      <span class="frame" aria-hidden="true"></span>
+      <div class="avatar">
+        <span class="avatar-fallback" aria-hidden="true">&#9733;</span>
+        <img id="user-avatar" alt="" hidden>
+        <span class="dot" id="user-dot" data-status="offline"></span>
+      </div>
+      <div class="card-info">
+        <h2 class="card-name" id="user-name">Hellstars</h2>
+        <p class="card-sub"><span id="user-handle"></span><span id="user-status">offline</span></p>
+        <p class="user-custom" id="user-custom" hidden></p>
+      </div>
+      <ul class="badges" id="user-badges" aria-label="Discord badges" hidden></ul>
+      <p class="user-activity" id="user-activity" aria-live="polite" hidden></p>
+    </section>
+
+    </div>
+  </main>
+
+  <button type="button" class="mute" id="mute" aria-label="Mute music" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="speaker" d="M4 9v6h4l5 4V5L8 9z"/>
+      <path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
+      <path class="cross" d="M16 9l6 6M22 9l-6 6"/>
+    </svg>
+  </button>
+
+  <audio id="music" src="assets/music.mp3" loop preload="none"></audio>
+  <canvas class="embers" id="embers" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <script src="ascii.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
