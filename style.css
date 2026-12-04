@@ -359,6 +359,9 @@ body::before {
   overflow-wrap: anywhere;
 }
 
+/* Second line (game) right under the Spotify line: no extra divider. */
+.user-activity:not([hidden]) + .user-activity { border-top: 0; padding-top: 4px; }
+
 .mute:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
 
 .overlay {

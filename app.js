@@ -158,19 +158,23 @@ function showPresence(data) {
   const emoji = custom && custom.emoji && !custom.emoji.id ? custom.emoji.name : "";
   setLine("user-custom", custom ? [emoji, custom.state].filter(Boolean).join(" ") : "");
 
-  let activity = "";
-  if (data.listening_to_spotify && data.spotify) {
-    activity = "\u266B Listening to " + data.spotify.song + " \u2014 " + data.spotify.artist;
-  } else {
-    // The Spotify entry is skipped so a finished track cannot linger here.
-    const game = activities.find((a) => a.type !== 4 && a.id !== "spotify:1");
-    if (game) {
-      const verbs = ["Playing", "Streaming", "Listening to", "Watching", "", "Competing in"];
-      activity = [(verbs[game.type] || "Playing") + " " + game.name, game.details, game.state]
-        .filter(Boolean).join(" \u00B7 ");
-    }
+  // Line 1: Spotify (only while a track is playing).
+  const song = data.listening_to_spotify && data.spotify
+    ? "\u266B Listening to " + data.spotify.song + " \u2014 " + data.spotify.artist
+    : "";
+  setLine("user-activity", song);
+
+  // Line 2: game or other activity. Spotify and custom status are skipped,
+  // so both can be shown at the same time. Games (type 0) come first.
+  const others = activities.filter((a) => a.type !== 4 && a.id !== "spotify:1");
+  const game = others.find((a) => a.type === 0) || others[0];
+  let gameText = "";
+  if (game) {
+    const verbs = ["\uD83C\uDFAE Playing", "Streaming", "Listening to", "Watching", "", "Competing in"];
+    gameText = [(verbs[game.type] || "Playing") + " " + game.name, game.details, game.state]
+      .filter(Boolean).join(" \u00B7 ");
   }
-  setLine("user-activity", activity);
+  setLine("user-game", gameText);
 }
 
 function showOffline() {
@@ -178,6 +182,7 @@ function showOffline() {
   setStatus("offline");
   setLine("user-custom", "");
   setLine("user-activity", "");
+  setLine("user-game", "");
 }
 
 async function refreshPresence() {
