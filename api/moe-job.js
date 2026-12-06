@@ -1,0 +1,16 @@
+const { owner, rest } = require('./_lib');
+const ALLOWED = ['restart', 'backup', 'reload', 'panic', 'say', 'send', 'lookup', 'punish'];
+module.exports = async (req, res) => {
+  try {
+    if (req.method === 'GET') {
+      if (!owner(req, res)) return;
+      const r = await rest('GET', 'jobs', `id=eq.${Number(req.query.id) || 0}`);
+      return res.status(200).json(r?.[0] ?? null);
+    }
+    if (!owner(req, res, { write: true })) return;
+    const { type, payload } = req.body || {};
+    if (!ALLOWED.includes(type)) return res.status(400).json({ error: 'geçersiz iş' });
+    const r = await rest('POST', 'jobs', '', { type, payload: payload ?? {} }, 'return=representation');
+    res.status(200).json({ id: r[0].id });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+};
