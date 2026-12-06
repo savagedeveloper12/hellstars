@@ -210,6 +210,7 @@ function showSpotify(track) {
     byId("sp-song").textContent = track.song || "";
     byId("sp-artist").textContent = track.artist || "";
     const art = byId("sp-art");
+    art.referrerPolicy = "no-referrer";
     art.onerror = () => { art.hidden = true; };
     if (track.art && /^https:\/\/i\.scdn\.co\//.test(track.art)) {
       art.src = track.art;

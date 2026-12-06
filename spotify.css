@@ -24,3 +24,11 @@
 @keyframes sp-eq{0%,100%{height:25%}50%{height:100%}}
 @keyframes sp-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.spotify,.eq b,.sp-song.run>span{animation:none}.sp-bar i{transition:none}}
+
+/* Yazı tipi: kartın geri kalanıyla aynı okunaklı mono yazı (sitenin süslü başlık fontunu kullanma) */
+.spotify,.spotify *{font-family:"JetBrains Mono",Consolas,"Courier New",monospace!important;text-shadow:none!important;font-style:normal;text-transform:none}
+.spotify .sp-label{text-transform:uppercase!important;font-size:11px;font-weight:800;letter-spacing:.12em}
+.spotify .sp-song{font-size:15px;font-weight:800;letter-spacing:0;color:#fff}
+.spotify .sp-artist{font-size:12.5px;font-weight:500;opacity:.85;letter-spacing:0;color:#f1e9ea}
+.spotify .sp-time{font-size:10.5px;font-weight:500;opacity:.75}
+.sp-art-wrap{width:72px;height:72px}
