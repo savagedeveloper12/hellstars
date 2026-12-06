@@ -1,7 +1,6 @@
 // ============================================================
-// CHANGE THIS: Discord user ID shown on the profile card (keep the quotes).
-// Live data needs this user to be a member of discord.gg/lanyard
-const DISCORD_USER_ID = "228971558972948491";
+// Profile card data comes from our own API (/api/presence), which the Hellstars bot keeps
+// up to date. No third-party service (Lanyard) is used anymore.
 // Name shown while no live data is available.
 const FALLBACK_NAME = "Hellstars";
 // ============================================================
@@ -55,9 +54,9 @@ function type() {
 
 type();
 
-// ---------- Discord profile card (Lanyard API) ----------
+// ---------- Discord profile card (own API: /api/presence) ----------
 
-const REFRESH_DELAY = 10000;
+const REFRESH_DELAY = 5000;
 const byId = (id) => document.getElementById(id);
 const avatar = byId("user-avatar");
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -190,9 +189,9 @@ async function refreshPresence() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch("https://api.lanyard.rest/v1/users/" + DISCORD_USER_ID, { cache: "no-store", signal: controller.signal });
+      const response = await fetch("/api/presence", { cache: "no-store", signal: controller.signal });
       const body = await response.json();
-      if (response.ok && body.success && body.data?.discord_user?.id === DISCORD_USER_ID) showPresence(body.data);
+      if (response.ok && body.success && body.data?.discord_user?.id) showPresence(body.data);
       else showOffline();
     } catch (error) {
       showOffline();
@@ -204,7 +203,7 @@ async function refreshPresence() {
 }
 
 byId("user-name").textContent = FALLBACK_NAME;
-if (/^[1-9]\d{16,19}$/.test(DISCORD_USER_ID)) refreshPresence();
+refreshPresence();
 
 // ---------- ASCII artwork ----------
 
