@@ -171,6 +171,37 @@ main.noanim>*{animation:none!important}
 .skel{display:grid;gap:14px;margin-top:6px}.skel i{display:block;height:90px;border-radius:18px;border:1px solid var(--ln);background:linear-gradient(100deg,rgba(34,6,8,.6) 30%,rgba(90,14,20,.55) 50%,rgba(34,6,8,.6) 70%);background-size:200% 100%;animation:shm 1.2s linear infinite}
 .skel i:nth-child(1){height:130px}
 @keyframes shm{to{background-position:-200% 0}}
+
+/* v5 profesyonel cila */
+.wrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:14px;padding:12px 34px;background:linear-gradient(180deg,rgba(11,2,3,.88),rgba(11,2,3,.55));backdrop-filter:blur(14px);border-bottom:1px solid rgba(120,24,30,.35)}
+.crumb{font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:center}.crumb b{color:var(--tx);font-weight:700}.crumb i{font-style:normal;opacity:.45}
+.topbar .sp2{flex:1}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);padding:5px 11px;border:1px solid var(--ln);border-radius:999px;background:rgba(10,2,3,.55)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s infinite}
+.clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--dim);min-width:64px;text-align:right}
+.kbtn{display:inline-flex;align-items:center;gap:10px;padding:6px 12px;border-radius:10px;background:rgba(10,2,3,.6);border:1px solid var(--ln);color:var(--dim);font:inherit;font-size:13px;cursor:pointer;box-shadow:none;font-weight:500}
+.kbtn:hover{color:var(--tx);border-color:var(--r);transform:none;box-shadow:var(--glow)}
+kbd{font:600 11px ui-monospace,Consolas,monospace;padding:2px 6px;border-radius:6px;border:1px solid var(--ln);background:rgba(58,10,13,.6);color:#ffc9ce}
+main{padding:26px 34px 40px;max-width:1180px;width:100%;margin:0 auto}
+.foot{margin:auto;padding:18px 34px 26px;text-align:center;font-size:12px;color:#7d6a66}
+.foot b{color:var(--r)}
+table th{position:sticky;top:0}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.012)}
+td{vertical-align:middle}
+.box h3{margin-bottom:14px}
+:focus-visible{outline:2px solid var(--r);outline-offset:2px;border-radius:8px}
+.pal{align-items:flex-start;padding-top:14vh}
+.pal>div{width:min(560px,94vw);padding:0;overflow:hidden}
+.pal input{border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:16px 20px;font-size:16px;background:transparent}
+.pal input:focus{box-shadow:none}
+.pal .li{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;color:var(--dim)}
+.pal .li svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pal .li.on{background:linear-gradient(90deg,rgba(209,15,35,.3),transparent);color:#fff}
+.pal .li small{margin-left:auto;opacity:.6}
+.pal .hint{padding:9px 20px;font-size:12px;color:#7d6a66;border-top:1px solid var(--ln);display:flex;gap:14px}
+.nav-n{margin-left:auto;font:600 10.5px ui-monospace,Consolas,monospace;opacity:.45}
+@media(max-width:860px){.topbar{padding:10px 14px}.crumb i,.crumb span,.kbtn span,.clock{display:none}.foot{padding:14px}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -261,12 +292,12 @@ const getJson = async (p) => {
 const dropCache = () => { STORE.t = 0; };
 
 /** Bota iş gönderir, sonucu bekler (bot saniyede bir kuyruğa bakar) */
-async function job(type, payload = {}, note, quiet) {
+async function job(type, payload = {}, note, quiet, polls = 60) {
   if (note) note.textContent = 'Bota iletildi…';
   try {
     const r = await (await api('/api/moe-job', { method: 'POST', body: { type, payload } })).json();
     if (!r.id) throw new Error(r.error || 'iş oluşturulamadı');
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < polls; i += 1) {
       await new Promise((x) => setTimeout(x, i === 0 ? 400 : 600));
       const j = await getJson(`/api/moe-job?id=${r.id}`);
       if (j?.status === 'done') { if (!quiet) toast('Tamamlandı'); return j.result; }
@@ -279,7 +310,7 @@ function ask(title, body, fields = []) {
   return new Promise((res) => {
     const inputs = fields.map((f) => el('input', { type: f.type || 'text', placeholder: f.ph || '' }));
     const close = (v) => { m.remove(); res(v); };
-    const m = el('div', { class: 'modal' }, el('div', {}, el('h2', { style: 'font-size:22px' }, title), el('p', { class: 's', style: 'margin:6px 0 12px' }, body), ...inputs, el('div', { class: 'row', style: 'margin-top:14px' },
+    const m = el('div', { class: 'modal' }, el('div', {}, el('h2', { style: 'font-size:22px' }, title), el('p', { class: 's', style: 'margin:6px 0 12px;white-space:pre-line' }, body), ...inputs, el('div', { class: 'row', style: 'margin-top:14px' },
       el('button', { onclick: () => close(inputs.map((i) => i.value)) }, 'Tamam'), el('button', { class: 'g', onclick: () => close(null) }, 'Vazgeç'))));
     document.body.append(m); inputs[0]?.focus();
     inputs[0]?.addEventListener('keydown', (e) => { if (e.key === 'Enter') close(inputs.map((i) => i.value)); });
@@ -302,7 +333,7 @@ async function botStatus(chip) {
     if (ok) { pingHist.push(row.value.ping); if (pingHist.length > 40) pingHist.shift(); }
   } catch { /* yoksay */ }
 }
-let goPage = () => {};
+let goPage = () => {}; let setCrumb = () => {}; let palette = () => {};
 const head = (t, sub, icon) => el('div', {}, el('div', { class: 'hd' }, el('div', { class: 'ic' }, ico(icon || t)), el('div', {}, el('div', { class: 'k' }, 'HELLSTARS'), el('h2', {}, t))), sub ? el('p', { class: 's', style: 'margin-top:10px' }, sub) : null);
 async function snap() { const r = await getJson('/api/moe-data?k=snapshot'); return r?.[0] ?? null; }
 const stat = (label, val, icon, small) => el('div', { class: 'stat spot' }, el('div', { class: 'top' }, label, ico(icon)), el('b', { class: small ? 'sm2' : '' }, String(val)));
@@ -326,7 +357,7 @@ async function boot() {
   const live = new Set(['Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
   const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
-    clear(); cur = name;
+    clear(); cur = name; setCrumb(name);
     if (!fresh()) main.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
     [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
     try {
@@ -348,10 +379,41 @@ async function boot() {
     main.classList.remove('noanim');
   };
   goPage = go;
+  const names = Object.keys(pages);
+  setTimeout(() => nav.querySelectorAll('a[data-p]').forEach((a, i) => a.append(el('span', { class: 'nav-n' }, String(i + 1)))), 0);
+  palette = () => {
+    if (document.querySelector('.pal')) return;
+    const items = [...names.map((n) => ({ t: n, k: 'Sayfa', i: n, f: () => go(n) })),
+      { t: 'Şimdi yedek al', k: 'İşlem', i: 'save', f: () => job('backup', {}).catch(() => {}) }, { t: 'Çıkış yap', k: 'İşlem', i: 'Çıkış', f: () => { location.href = '/moe/cikis'; } }];
+    let sel = 0; let shown = items;
+    const list = el('div'); const inp = el('input', { placeholder: 'Sayfa ya da işlem ara…' });
+    const close = () => m.remove();
+    const draw = () => list.replaceChildren(...shown.map((x, i) => el('div', { class: `li ${i === sel ? 'on' : ''}`, onclick: () => { close(); x.f(); } }, ico(x.i), x.t, el('small', {}, x.k))));
+    inp.addEventListener('input', () => { const q = inp.value.trim().toLowerCase(); shown = items.filter((x) => x.t.toLowerCase().includes(q)); sel = 0; draw(); });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { sel = Math.min(shown.length - 1, sel + 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter' && shown[sel]) { close(); shown[sel].f(); }
+      else if (e.key === 'Escape') close();
+    });
+    const m = el('div', { class: 'modal pal', onclick: (e) => { if (e.target === m) close(); } }, el('div', {}, inp, list, el('div', { class: 'hint' }, el('span', {}, '↑↓ seç'), el('span', {}, 'Enter aç'), el('span', {}, 'Esc kapat'))));
+    document.body.append(m); draw(); inp.focus();
+  };
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette(); return; }
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = Number(e.key); if (n >= 1 && n <= names.length) go(names[n - 1]);
+  });
   loadAll().catch(() => {}); setInterval(() => { if (!document.hidden) loadAll().catch(() => {}); }, 2500);
   for (const [g, items] of groups) { nav.append(el('div', { class: 'grp' }, g)); for (const n of Object.keys(items)) nav.append(el('a', { 'data-p': n, onclick: () => go(n) }, ico(n), n)); }
   nav.append(el('div', { class: 'sp' }), el('a', { href: '/moe/cikis' }, ico('Çıkış'), 'Çıkış'));
-  root.replaceChildren(el('div', { class: 'app' }, nav, main));
+  const crumb = el('div', { class: 'crumb' }, el('span', {}, 'Hellstars'), el('i', {}, '/'), el('b', {}, 'Genel'));
+  const clock = el('div', { class: 'clock' });
+  const tick = () => { clock.textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }; tick(); setInterval(tick, 1000);
+  const kb = el('button', { class: 'kbtn', onclick: () => palette() }, ico('Genel'), el('span', {}, 'Ara / git'), el('kbd', {}, 'Ctrl K'));
+  const topbar = el('div', { class: 'topbar' }, crumb, el('div', { class: 'sp2' }), el('div', { class: 'live' }, el('i'), 'Canlı'), clock, kb);
+  setCrumb = (n) => { crumb.lastChild.textContent = n; };
+  root.replaceChildren(el('div', { class: 'app' }, nav, el('div', { class: 'wrap' }, topbar, main, el('div', { class: 'foot' }, el('b', {}, '★'), ' Hellstars Yönetim Paneli • sadece sahip erişimi'))));
   go('Genel');
 }
 
@@ -390,8 +452,8 @@ async function pGenel(m, every) {
         el('button', { class: 'g', onclick: () => goPage('Mesaj Oluşturucu') }, ico('send'), 'Mesaj gönder')))));
 }
 
-// ───────── Moderasyon ─────────
-async function pMod(m) {
+// ── üye ara (eski Moderasyon sayfası) ──
+function searchView(m) {
   const out = el('div'); const note = el('p', { class: 's', style: 'margin-top:8px' });
   const q = el('input', { placeholder: 'Kullanıcı adı ya da ID' });
   const search = async () => {
@@ -424,8 +486,71 @@ async function pMod(m) {
           } }, 'Uygula')), msg));
     } catch (e) { note.textContent = e.message; }
   };
-  m.replaceChildren(head('Moderasyon', 'Üye ara, sicilini gör, ceza uygula.'), el('div', { class: 'row', style: 'margin-top:16px' }, el('div', { class: 'fl' }, q), el('button', { onclick: search }, 'Ara')), note, out);
+  m.replaceChildren(el('div', { class: 'row', style: 'margin-top:16px' }, el('div', { class: 'fl' }, q), el('button', { onclick: search }, 'Ara')), note, out);
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') search(); });
+}
+
+// ───────── Moderasyon ─────────
+async function typed(title, body, word) {
+  const r = await ask(title, `${body}\n\nOnaylamak için büyük harfle ${word} yaz.`, [{ ph: word }]);
+  return Boolean(r) && r[0].trim().toUpperCase() === word;
+}
+const untilTxt = (ms) => { const m = Math.max(0, Math.round((ms - Date.now()) / 60000)); return m >= 1440 ? `${Math.round(m / 1440)} gün` : m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`; };
+async function pMod(m, every) {
+  let tab = 'ara'; let bans = null; let banQ = '';
+  const getMod = async () => (await snap())?.value?.mod ?? { warned: [], totalWarns: 0, muted: [], bans: null };
+  const stats = el('div'); const body = el('div'); const tabs = el('div', { class: 'seg', style: 'margin-top:18px' });
+  const TABS = [['ara', 'Üye ara'], ['warns', 'Uyarılar'], ['muted', 'Susturulanlar'], ['bans', 'Banlar'], ['bulk', 'Toplu işlemler']];
+  const run = async (type, payload, okMsg, polls) => { try { const r = await job(type, payload, null, true, polls); toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); dropCache(); return r; } catch { return null; } };
+  const drawStats = async () => {
+    const d = await getMod();
+    stats.replaceChildren(el('div', { class: 'grid' }, stat('Uyarılı üye', d.warned.length, 'Moderasyon'), stat('Toplam uyarı', d.totalWarns, 'Ticketlar'), stat('Susturulmuş', d.muted.length, 'clock'), stat('Banlı', d.bans ?? '-', 'Guard')));
+  };
+  const drawTabs = () => tabs.replaceChildren(...TABS.map(([k, l]) => el('button', { class: `g sm ${tab === k ? 'on' : ''}`, onclick: () => { tab = k; drawTabs(); drawBody(); } }, l)));
+  const empty = (t) => el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), t);
+  async function drawBody() {
+    if (tab === 'ara') { body.replaceChildren(); searchView(body); return; }
+    const d = await getMod();
+    if (tab === 'warns') {
+      body.replaceChildren(el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, el('h3', { style: 'margin:0' }, ico('Moderasyon'), `Uyarılı üyeler (${d.warned.length})`),
+        d.warned.length ? el('button', { class: 'd sm', onclick: async () => { if (await typed('Tüm uyarıları sil', `${d.warned.length} üyenin ${d.totalWarns} uyarısı silinecek. Bu geri alınamaz.`, 'SIL')) { await run('warn-clear-all', {}, (r) => `${r.removed} uyarı silindi`); drawBody(); } } }, ico('trash'), 'Tümünü sil') : null),
+        d.warned.length ? el('table', {}, el('tr', {}, ...['Üye', 'Uyarı', 'Son sebep', 'Tarih', ''].map((h) => el('th', {}, h))), ...d.warned.map((w) => el('tr', {},
+          el('td', {}, el('div', { class: 'row', style: 'gap:10px' }, el('div', { class: 'av', style: 'width:30px;height:30px;font-size:13px' }, (w.name || '?')[0].toUpperCase()), w.name)),
+          el('td', {}, el('span', { class: `badge ${w.count >= 3 ? 'bad' : 'warnc'}` }, w.count)), el('td', { style: 'max-width:280px' }, w.items.at(-1)?.reason ?? '-'), el('td', {}, fmtT(w.last)),
+          el('td', {}, el('button', { class: 'g sm', onclick: async () => { if (confirm(`${w.name} kişisinin ${w.count} uyarısı silinsin mi?`)) { await run('warn-clear', { userId: w.id }, 'Uyarılar silindi'); drawBody(); } } }, ico('trash'), 'Sil'))))) : empty('Uyarılı üye yok')));
+    } else if (tab === 'muted') {
+      body.replaceChildren(el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, el('h3', { style: 'margin:0' }, ico('clock'), `Susturulanlar (${d.muted.length})`),
+        d.muted.length ? el('button', { class: 'd sm', onclick: async () => { if (await typed('Tüm susturmaları kaldır', `${d.muted.length} kişinin susturması kaldırılacak.`, 'EVET')) { await run('unmute-all', {}, (r) => `${r.removed} kişinin susturması kalktı`, 200); drawBody(); } } }, 'Hepsini kaldır') : null),
+        d.muted.length ? el('table', {}, el('tr', {}, ...['Üye', 'Kalan süre', 'Bitiş', ''].map((h) => el('th', {}, h))), ...d.muted.map((u) => el('tr', {}, el('td', {}, u.name), el('td', {}, untilTxt(u.until)), el('td', {}, fmtT(u.until)),
+          el('td', {}, el('button', { class: 'g sm', onclick: async () => { await run('unmute', { userId: u.id }, 'Susturma kaldırıldı'); drawBody(); } }, 'Kaldır'))))) : empty('Şu an susturulmuş kimse yok')));
+    } else if (tab === 'bans') {
+      if (!bans) {
+        body.replaceChildren(el('div', { class: 'box' }, empty('Banlar bottan alınıyor…')));
+        try { bans = (await job('modlists', {}, null, true)).bans; } catch { bans = []; }
+        if (tab !== 'bans') return;
+      }
+      const q = el('input', { placeholder: 'Ban listesinde ara (isim, ID, sebep)', value: banQ });
+      const list = el('div');
+      const paint = () => {
+        const f = (bans ?? []).filter((b) => `${b.name} ${b.id} ${b.reason}`.toLowerCase().includes(banQ.toLowerCase()));
+        list.replaceChildren(f.length ? el('table', {}, el('tr', {}, ...['Kullanıcı', 'ID', 'Sebep', ''].map((h) => el('th', {}, h))), ...f.map((b) => el('tr', {}, el('td', {}, b.name), el('td', { class: 's' }, b.id), el('td', { style: 'max-width:300px' }, b.reason || '-'),
+          el('td', {}, el('button', { class: 'g sm', onclick: async () => { if (confirm(`${b.name} banı açılsın mı?`)) { const r = await run('unban', { userId: b.id }, 'Ban açıldı'); if (r) { bans = bans.filter((x) => x.id !== b.id); paint(); } } } }, 'Banı aç'))))) : empty(bans?.length ? 'Sonuç yok' : 'Banlı kimse yok'));
+      };
+      q.addEventListener('input', () => { banQ = q.value; paint(); });
+      body.replaceChildren(el('div', { class: 'box spot' }, el('h3', {}, ico('Guard'), `Banlar (${(bans ?? []).length})`), q, el('div', { style: 'margin-top:12px' }, list))); paint();
+    } else {
+      const card = (title, desc, count, label, word, fn, danger) => el('div', { class: 'box spot', style: 'display:flex;gap:18px;align-items:center;flex-wrap:wrap' }, el('div', { style: 'flex:1 1 280px' }, el('b', { style: 'font-size:16px' }, title), el('p', { class: 's', style: 'margin-top:4px' }, desc), el('p', { class: 's' }, count)),
+        el('button', { class: danger ? 'd' : '', onclick: async () => { if (await typed(title, desc, word)) { await fn(); } } }, label));
+      body.replaceChildren(
+        el('p', { class: 's', style: 'margin-top:16px' }, 'Bu işlemler tüm sunucuyu etkiler. Her biri onay kelimesi ister ve bot log kanalına yazılır.'),
+        card('Tüm uyarıları sil', 'Sunucudaki herkesin uyarı kayıtları silinir.', `${d.warned.length} üye • ${d.totalWarns} uyarı`, 'Uyarıları sil', 'SIL', async () => { await run('warn-clear-all', {}, (r) => `${r.removed} uyarı silindi`); drawStats(); }, true),
+        card('Toplu af: tüm banları aç', 'Sunucudaki tüm banlar kaldırılır. Discord hız sınırı yüzünden kişi başı ~0,4 sn sürer.', `${d.bans ?? '?'} banlı kişi`, 'Toplu af', 'AF', async () => { toast('Toplu af başladı, bitince haber vereceğim'); await run('unban-all', {}, (r) => `Toplu af bitti: ${r.removed} ban açıldı${r.failed ? `, ${r.failed} açılamadı` : ''}`, 1500); bans = null; drawStats(); }, true),
+        card('Tüm susturmaları kaldır', 'Şu an susturulmuş (timeout) herkesin susturması kalkar.', `${d.muted.length} kişi susturulmuş`, 'Susturmaları kaldır', 'EVET', async () => { await run('unmute-all', {}, (r) => `${r.removed} kişinin susturması kalktı`, 200); drawStats(); }, true));
+    }
+  }
+  m.replaceChildren(head('Moderasyon', 'Uyarı, susturma ve ban yönetimi; üye ara ve ceza ver.'), stats, tabs, body);
+  drawTabs(); await drawStats(); await drawBody();
+  every(() => { if (!document.querySelector('.modal')) { drawStats(); if (tab === 'warns' || tab === 'muted') drawBody(); } }, 4000);
 }
 
 // ───────── Guard ─────────
