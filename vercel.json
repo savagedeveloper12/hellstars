@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    { "source": "/t/:token", "destination": "/t/index.html" },
+    { "source": "/moe", "destination": "/moe/index.html" },
+    { "source": "/moe/giris", "destination": "/api/moe-login" },
+    { "source": "/moe/giris/cb", "destination": "/api/moe-cb" },
+    { "source": "/moe/cikis", "destination": "/api/moe-out" }
+  ],
+  "headers": [
+    { "source": "/moe(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/t/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/api/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}
