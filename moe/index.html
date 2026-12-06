@@ -244,13 +244,21 @@ async function api(path, opt = {}) {
   if (r.status === 401) { location.reload(); throw new Error('oturum'); }
   return r;
 }
-const _gc = new Map();
-const getJson = (p) => {
-  if (!p.includes('moe-data')) return api(p).then((r) => r.json());
-  const c = _gc.get(p); if (c && Date.now() - c.t < 2500) return c.v;
-  const v = api(p).then((r) => r.json()); _gc.set(p, { t: Date.now(), v }); v.catch(() => _gc.delete(p)); return v;
+// Merkezi veri deposu: tüm panel verisi tek istekle gelir, sayfalar anında bundan okur
+const STORE = { t: 0, d: null, p: null };
+function loadAll() {
+  if (STORE.p) return STORE.p;
+  STORE.p = api('/api/moe-data?k=all').then((r) => r.json()).then((d) => { if (d && !d.error) { STORE.d = d; STORE.t = Date.now(); } }).finally(() => { STORE.p = null; });
+  return STORE.p;
+}
+const fresh = () => STORE.d && Date.now() - STORE.t < 6000;
+const getJson = async (p) => {
+  const m = /moe-data\?k=(\w+)/.exec(p);
+  if (!m) return (await api(p)).json();
+  if (!fresh()) await loadAll();
+  return STORE.d?.[m[1]] ?? [];
 };
-const dropCache = () => _gc.clear();
+const dropCache = () => { STORE.t = 0; };
 
 /** Bota iş gönderir, sonucu bekler (bot saniyede bir kuyruğa bakar) */
 async function job(type, payload = {}, note, quiet) {
@@ -259,7 +267,7 @@ async function job(type, payload = {}, note, quiet) {
     const r = await (await api('/api/moe-job', { method: 'POST', body: { type, payload } })).json();
     if (!r.id) throw new Error(r.error || 'iş oluşturulamadı');
     for (let i = 0; i < 60; i += 1) {
-      await new Promise((x) => setTimeout(x, i === 0 ? 500 : 800));
+      await new Promise((x) => setTimeout(x, i === 0 ? 400 : 600));
       const j = await getJson(`/api/moe-job?id=${r.id}`);
       if (j?.status === 'done') { if (!quiet) toast('Tamamlandı'); return j.result; }
       if (j?.status === 'error') throw new Error(j.result?.error || 'hata');
@@ -313,13 +321,13 @@ async function boot() {
   const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder }], ['SİSTEM', { Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
-  const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 5000);
+  const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
   let timers = []; let cur = ''; let busy = false;
   const live = new Set(['Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
   const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
-    clear(); cur = name; dropCache();
-    main.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
+    clear(); cur = name;
+    if (!fresh()) main.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
     [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
     try {
       await pages[name](main, (fn, ms) => { timers.push(setInterval(fn, ms)); }); countUp(main);
@@ -334,12 +342,13 @@ async function boot() {
               const y = scrollY; main.classList.add('noanim'); main.replaceChildren(...tmp.childNodes); last = main.innerHTML; scrollTo(0, y);
             }
           } catch { /* sessiz */ } finally { busy = false; }
-        }, 4000));
+        }, 3000));
       }
     } catch (e) { main.replaceChildren(el('p', { class: 'bad' }, `Hata: ${e.message}`)); }
     main.classList.remove('noanim');
   };
   goPage = go;
+  loadAll().catch(() => {}); setInterval(() => { if (!document.hidden) loadAll().catch(() => {}); }, 2500);
   for (const [g, items] of groups) { nav.append(el('div', { class: 'grp' }, g)); for (const n of Object.keys(items)) nav.append(el('a', { 'data-p': n, onclick: () => go(n) }, ico(n), n)); }
   nav.append(el('div', { class: 'sp' }), el('a', { href: '/moe/cikis' }, ico('Çıkış'), 'Çıkış'));
   root.replaceChildren(el('div', { class: 'app' }, nav, main));
