@@ -8,6 +8,12 @@ const Q = {
 };
 module.exports = async (req, res) => {
   if (!owner(req, res)) return;
+  if (req.query.k === 'all') {
+    // Tüm panel verisi tek istekte (tek fonksiyon çağrısı, sorgular paralel)
+    const keys = Object.keys(Q);
+    const r = await Promise.allSettled(keys.map((k) => Q[k]()));
+    return res.status(200).json(Object.fromEntries(keys.map((k, i) => [k, r[i].status === 'fulfilled' ? r[i].value : null])));
+  }
   const f = Q[req.query.k];
   if (!f) return res.status(400).json({ error: 'geçersiz' });
   try { res.status(200).json(await f()); } catch (e) { res.status(500).json({ error: e.message }); }
