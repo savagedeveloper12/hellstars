@@ -473,7 +473,7 @@ function searchView(m) {
       if (!u.found) return out.replaceChildren(el('p', { class: 's', style: 'margin-top:12px' }, 'Bulunamadı.'));
       const reason = el('input', { placeholder: 'Sebep (zorunlu)' }); const mins = el('input', { type: 'number', value: 10, min: 1 });
       let act = 'warn'; const seg = el('div', { class: 'seg' });
-      const acts = [['warn', 'Uyar'], ['timeout', 'Sustur'], ['untimeout', 'Susturmayı kaldır'], ['kick', 'At'], ['ban', 'Banla']];
+      const acts = [['warn', 'Uyar'], ['timeout', 'Sustur'], ['untimeout', 'Susturmayı kaldır'], ['strip', 'Rolleri al + Suspect'], ['restore', 'Cezayı geri al'], ['kick', 'At'], ['ban', 'Banla']];
       const drawSeg = () => seg.replaceChildren(...acts.map(([v, l]) => el('button', { class: `g sm ${act === v ? 'on' : ''}`, onclick: () => { act = v; drawSeg(); } }, l)));
       drawSeg();
       const msg = el('p', { class: 's', style: 'margin-top:8px' });
