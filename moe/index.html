@@ -57,7 +57,7 @@ nav .sp{height:1px;background:var(--ln);margin:14px 6px}
 .chip.off i{background:var(--r);box-shadow:0 0 10px var(--r)}
 .chip.on{color:#c8f7d6}
 main{flex:1;padding:30px 34px 60px;max-width:1100px;min-width:0}
-main>*{animation:up .45s both}main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s}main>*:nth-child(4){animation-delay:.15s}main>*:nth-child(5){animation-delay:.2s}main>*:nth-child(6){animation-delay:.25s}
+main>*{animation:up .3s both}main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s}main>*:nth-child(4){animation-delay:.15s}main>*:nth-child(5){animation-delay:.2s}main>*:nth-child(6){animation-delay:.25s}
 .hd{display:flex;align-items:center;gap:16px}
 .hd .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,74,90,.25),rgba(120,10,20,.3));border:1px solid var(--ln);box-shadow:var(--glow);color:var(--r)}
 .hd .ic svg{width:24px;height:24px}
@@ -167,6 +167,10 @@ tr{transition:background .2s}
 .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%);transform:translateX(-100%);animation:sh 6s ease-in-out infinite}
 @keyframes sh{60%,100%{transform:translateX(100%)}}
 @media(max-width:700px){.hero2{flex-direction:column;text-align:center;padding:20px}.hero2 .wm{display:none}}
+main.noanim>*{animation:none!important}
+.skel{display:grid;gap:14px;margin-top:6px}.skel i{display:block;height:90px;border-radius:18px;border:1px solid var(--ln);background:linear-gradient(100deg,rgba(34,6,8,.6) 30%,rgba(90,14,20,.55) 50%,rgba(34,6,8,.6) 70%);background-size:200% 100%;animation:shm 1.2s linear infinite}
+.skel i:nth-child(1){height:130px}
+@keyframes shm{to{background-position:-200% 0}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -240,7 +244,13 @@ async function api(path, opt = {}) {
   if (r.status === 401) { location.reload(); throw new Error('oturum'); }
   return r;
 }
-const getJson = async (p) => (await api(p)).json();
+const _gc = new Map();
+const getJson = (p) => {
+  if (!p.includes('moe-data')) return api(p).then((r) => r.json());
+  const c = _gc.get(p); if (c && Date.now() - c.t < 2500) return c.v;
+  const v = api(p).then((r) => r.json()); _gc.set(p, { t: Date.now(), v }); v.catch(() => _gc.delete(p)); return v;
+};
+const dropCache = () => _gc.clear();
 
 /** Bota iş gönderir, sonucu bekler (bot saniyede bir kuyruğa bakar) */
 async function job(type, payload = {}, note, quiet) {
@@ -303,12 +313,31 @@ async function boot() {
   const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder }], ['SİSTEM', { Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
-  const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 15000);
-  let timer = null;
+  const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 5000);
+  let timers = []; let cur = ''; let busy = false;
+  const live = new Set(['Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
+  const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
-    clearInterval(timer); main.replaceChildren(el('p', { class: 's' }, 'Yükleniyor…'));
+    clear(); cur = name; dropCache();
+    main.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
     [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
-    try { await pages[name](main, (fn, ms) => { timer = setInterval(fn, ms); }); countUp(main); } catch (e) { main.replaceChildren(el('p', { class: 'bad' }, `Hata: ${e.message}`)); }
+    try {
+      await pages[name](main, (fn, ms) => { timers.push(setInterval(fn, ms)); }); countUp(main);
+      if (live.has(name)) {
+        let last = main.innerHTML;
+        timers.push(setInterval(async () => {
+          if (busy || cur !== name || document.hidden || document.querySelector('.modal')) return;
+          busy = true;
+          try {
+            const tmp = el('main'); await pages[name](tmp, () => {});
+            if (cur === name && tmp.innerHTML !== last) {
+              const y = scrollY; main.classList.add('noanim'); main.replaceChildren(...tmp.childNodes); last = main.innerHTML; scrollTo(0, y);
+            }
+          } catch { /* sessiz */ } finally { busy = false; }
+        }, 4000));
+      }
+    } catch (e) { main.replaceChildren(el('p', { class: 'bad' }, `Hata: ${e.message}`)); }
+    main.classList.remove('noanim');
   };
   goPage = go;
   for (const [g, items] of groups) { nav.append(el('div', { class: 'grp' }, g)); for (const n of Object.keys(items)) nav.append(el('a', { 'data-p': n, onclick: () => go(n) }, ico(n), n)); }
@@ -451,10 +480,10 @@ async function pBackups(m) {
       el('a', { href: URL.createObjectURL(new Blob([zip], { type: 'application/zip' })), download: b.name.replace('.hsb', '.zip') }).click(); note.textContent = ''; toast('İndirildi');
     } catch (e) { note.textContent = ''; toast(e.message, 'err'); }
   };
-  const del = async (b) => { if (!confirm(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); toast('Silindi'); pBackups(m); };
+  const del = async (b) => { if (!confirm(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); toast('Silindi'); dropCache(); pBackups(m); };
   m.replaceChildren(head('Yedekler', 'Her pazar 04:00 otomatik, son 3 yedek tutulur. Dosyalar şifreli saklanır.'),
     el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('div', {}, el('b', {}, 'Elle yedek al'), el('div', { class: 's' }, arr[0] ? `Son yedek: ${ago(new Date(arr[0].created_at).getTime())}` : 'Henüz yedek yok')),
-      el('button', { onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await job('backup', {}, note, true); note.textContent = ''; toast(`Yedek alındı: ${r.name}`); pBackups(m); } catch { note.textContent = ''; b.disabled = false; } } }, ico('save'), 'Şimdi yedek al')), note),
+      el('button', { onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await job('backup', {}, note, true); note.textContent = ''; toast(`Yedek alındı: ${r.name}`); dropCache(); pBackups(m); } catch { note.textContent = ''; b.disabled = false; } } }, ico('save'), 'Şimdi yedek al')), note),
     el('div', { class: 'box spot' }, el('h3', {}, ico('Yedekler'), `Yedekler (${arr.length}/3)`),
       ...(arr.length ? arr.map((b) => el('div', { class: 'bk' }, el('div', { class: 'ic2' }, ico('Yedekler')), el('div', { class: 'inf' }, el('b', {}, b.name), el('div', { class: 's' }, `${sz(b.size)} • ${b.files} dosya • ${ago(new Date(b.created_at).getTime())} • ${b.reason || ''}`)),
         el('button', { class: 'g sm', onclick: () => dl(b) }, ico('save'), 'İndir'), el('button', { class: 'g sm', onclick: () => del(b) }, ico('trash')))) : [el('p', { class: 's' }, 'Yedek yok.')])));
