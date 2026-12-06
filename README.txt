@@ -1,7 +1,7 @@
 HELLSTARS - KURULUM
 ===================
 
-1) MÜZİK EKLEME
+1) MÜZİK EKLEME.
    Müzik dosyanızın adını tam olarak  music.mp3  yapın ve "assets" klasörüne koyun:
 
        assets/music.mp3
