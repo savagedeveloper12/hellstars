@@ -52,6 +52,8 @@ const el = (tag, props = {}, ...kids) => {
   for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
   return e;
 };
+const _rc = Element.prototype.replaceChildren;
+Element.prototype.replaceChildren = function (...k) { return _rc.apply(this, k.filter((x) => x !== null && x !== undefined && x !== false)); };
 const root = $('#root');
 const fmtT = (ms) => (ms ? new Date(ms).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : '-');
 const ago = (ms) => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 90 ? `${s} sn önce` : s < 5400 ? `${Math.round(s / 60)} dk önce` : s < 129600 ? `${Math.round(s / 3600)} saat önce` : `${Math.round(s / 86400)} gün önce`; };
