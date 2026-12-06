@@ -1,5 +1,5 @@
 const { owner, rest } = require('./_lib');
-const ALLOWED = ['restart', 'backup', 'reload', 'panic', 'say', 'send', 'lookup', 'punish'];
+const ALLOWED = ['restart', 'backup', 'reload', 'panic', 'say', 'send', 'lookup', 'punish', 'modlists', 'warn-clear', 'warn-clear-all', 'unban', 'unban-all', 'unmute', 'unmute-all'];
 module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
