@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Hellstars • Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0203;--p:#190405;--p2:#2a0708;--ln:#4a1214;--tx:#f3ebe4;--dim:#a59a96;--r:#ff4a5a;--r2:#d10f23}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+.k{font-size:12px;color:var(--r);letter-spacing:.12em;font-weight:700}
+.s{font-size:12.5px;color:var(--dim)}
+button,.btn{background:linear-gradient(var(--r),var(--r2));color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+button.g{background:var(--p2);border:1px solid var(--ln);color:var(--tx)}
+button.d{background:#5a0b10;border:1px solid var(--r2)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:#120304;border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 12px;font:inherit;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:12.5px;color:var(--dim);margin:10px 0 4px}
+.login{max-width:420px;margin:12vh auto;padding:30px;background:var(--p);border:1px solid var(--ln);border-radius:20px;text-align:center}
+.login h1{margin:8px 0 6px}
+.app{display:flex;min-height:100vh}
+nav{width:210px;background:var(--p);border-right:1px solid var(--ln);padding:18px 12px;flex:none;position:sticky;top:0;height:100vh;overflow:auto}
+nav .k{padding:0 10px 14px}
+nav a{display:block;padding:9px 12px;border-radius:10px;color:var(--dim);cursor:pointer;margin-bottom:2px}
+nav a.on,nav a:hover{background:var(--p2);color:var(--tx)}
+nav .out{margin-top:20px;font-size:13px}
+main{flex:1;padding:26px;max-width:980px;min-width:0}
+h2{font-size:22px;margin-bottom:4px}
+.box{background:var(--p);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:26px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln)}
+th{color:var(--dim);font-weight:600;font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}.row>.fl{flex:1 1 200px}
+.log{background:#050101;border:1px solid var(--ln);border-radius:12px;padding:12px;font:12.5px/1.5 ui-monospace,Consolas,monospace;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.log .warn{color:#ffb36b}.log .error{color:#ff6b78}
+.tag{display:inline-block;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:1px 8px;font-size:12px;margin:2px 4px 2px 0}
+.ok{color:#7ee08f}.bad{color:#ff6b78}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:9}
+.modal>div{background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:22px;width:min(400px,92vw)}
+.blk{border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:10px;background:#120304}
+.prev{border-left:5px solid var(--r2);background:#141517;border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap}
+.prev hr{border:0;border-top:1px solid #333;margin:8px 0}
+@media(max-width:760px){.app{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px}nav .k{width:100%}main{padding:16px}}
+</style></head><body><div id="root"></div>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k.includes('-')) e.setAttribute(k, v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null) e[k] = v; }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+};
+const root = $('#root');
+const fmtT = (ms) => (ms ? new Date(ms).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : '-');
+const ago = (ms) => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 90 ? `${s} sn önce` : s < 5400 ? `${Math.round(s / 60)} dk önce` : s < 129600 ? `${Math.round(s / 3600)} saat önce` : `${Math.round(s / 86400)} gün önce`; };
+const sz = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`);
+
+async function api(path, opt = {}) {
+  const r = await fetch(path, { ...opt, headers: { 'x-moe': '1', 'Content-Type': 'application/json', ...(opt.headers || {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  if (r.status === 401) { location.reload(); throw new Error('oturum'); }
+  return r;
+}
+const getJson = async (p) => (await api(p)).json();
+
+/** Bota iş gönderir, sonucu bekler (bot 20 sn'de bir kuyruğa bakar) */
+async function job(type, payload = {}, note) {
+  if (note) note.textContent = 'Bota iletildi, bekleniyor (en fazla ~25 sn)…';
+  const r = await (await api('/api/moe-job', { method: 'POST', body: { type, payload } })).json();
+  if (!r.id) throw new Error(r.error || 'iş oluşturulamadı');
+  for (let i = 0; i < 20; i += 1) {
+    await new Promise((x) => setTimeout(x, 2000));
+    const j = await getJson(`/api/moe-job?id=${r.id}`);
+    if (j?.status === 'done') return j.result;
+    if (j?.status === 'error') throw new Error(j.result?.error || 'hata');
+  }
+  throw new Error('Bot yanıt vermedi (kapalı olabilir)');
+}
+function ask(title, body, fields = []) {
+  return new Promise((res) => {
+    const inputs = fields.map((f) => el('input', { type: f.type || 'text', placeholder: f.ph || '' }));
+    const close = (v) => { m.remove(); res(v); };
+    const m = el('div', { class: 'modal' }, el('div', {}, el('h2', {}, title), el('p', { class: 's' }, body), ...inputs, el('div', { class: 'row', style: 'margin-top:14px' },
+      el('button', { onclick: () => close(inputs.map((i) => i.value)) }, 'Tamam'), el('button', { class: 'g', onclick: () => close(null) }, 'Vazgeç'))));
+    document.body.append(m); inputs[0]?.focus();
+  });
+}
+
+// ───────── Giriş ─────────
+async function boot() {
+  const me = await fetch('/api/moe-me').then((r) => r.json()).catch(() => ({ ok: false }));
+  if (!me.ok) {
+    const h = new URLSearchParams(location.search).get('hata');
+    root.replaceChildren(el('div', { class: 'login' }, el('div', { class: 'k' }, '★ HELLSTARS'), el('h1', {}, 'Yönetim Paneli'),
+      el('p', { class: 's' }, 'Sadece sunucu sahibi girebilir.'), el('br'),
+      el('a', { class: 'btn', href: '/moe/giris' }, 'Discord ile giriş yap'),
+      h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
+    return;
+  }
+  const pages = { Genel: pGenel, Moderasyon: pMod, Guard: pGuard, Seviyeler: pLevels, Ticketlar: pTickets, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole, 'Mesaj Oluşturucu': pBuilder };
+  const main = el('main'); const nav = el('nav', {}, el('div', { class: 'k' }, '★ HELLSTARS'));
+  let timer = null;
+  const go = async (name) => {
+    clearInterval(timer); main.replaceChildren(el('p', { class: 's' }, 'Yükleniyor…'));
+    [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
+    try { await pages[name](main, (fn, ms) => { timer = setInterval(fn, ms); }); } catch (e) { main.replaceChildren(el('p', { class: 'bad' }, `Hata: ${e.message}`)); }
+  };
+  for (const n of Object.keys(pages)) nav.append(el('a', { 'data-p': n, onclick: () => go(n) }, n));
+  nav.append(el('a', { class: 'out', href: '/moe/cikis' }, 'Çıkış'));
+  root.replaceChildren(el('div', { class: 'app' }, nav, main));
+  go('Genel');
+}
+
+const head = (t, sub) => el('div', {}, el('div', { class: 'k' }, '★ HELLSTARS'), el('h2', {}, t), sub ? el('p', { class: 's' }, sub) : null);
+async function snap() { const r = await getJson('/api/moe-data?k=snapshot'); return r?.[0] ?? null; }
+
+// ───────── Genel ─────────
+async function pGenel(m) {
+  const s = await snap(); const v = s?.value;
+  if (!v) return m.replaceChildren(head('Genel'), el('p', { class: 's' }, 'Bot henüz veri göndermedi (Supabase kurulumu ya da bot kapalı).'));
+  const stale = Date.now() - new Date(s.updated_at).getTime() > 180000;
+  const st = (l, val) => el('div', { class: 'stat' }, el('div', { class: 's' }, l), el('b', {}, String(val)));
+  m.replaceChildren(head('Genel', `Son güncelleme: ${ago(new Date(s.updated_at).getTime())}`),
+    stale ? el('p', { class: 'bad' }, 'Bot 3 dakikadır veri göndermiyor, kapalı olabilir.') : null,
+    el('div', { class: 'grid' }, st('Sunucu', v.guild), st('Üye', v.members), st('Ping', `${v.ping} ms`), st('Açık süre', `${Math.floor(v.uptime / 3600)} sa ${Math.floor((v.uptime % 3600) / 60)} dk`),
+      st('Açık ticket', v.tickets.open), st('Kapalı ticket', v.tickets.closed)));
+}
+
+// ───────── Moderasyon ─────────
+async function pMod(m) {
+  const out = el('div'); const note = el('p', { class: 's' });
+  const q = el('input', { placeholder: 'Kullanıcı adı ya da ID' });
+  const search = async () => {
+    out.replaceChildren(); if (!q.value.trim()) return;
+    try {
+      const u = await job('lookup', { query: q.value.trim() }, note); note.textContent = '';
+      if (!u.found) return out.replaceChildren(el('p', { class: 's' }, 'Bulunamadı.'));
+      const reason = el('input', { placeholder: 'Sebep (zorunlu)' }); const mins = el('input', { type: 'number', value: 10, min: 1, placeholder: 'dk' });
+      const act = el('select', {}, ...[['warn', 'Uyar'], ['timeout', 'Sustur (timeout)'], ['untimeout', 'Susturmayı kaldır'], ['kick', 'At'], ['ban', 'Banla']].map(([v, l]) => el('option', { value: v }, l)));
+      const msg = el('p', { class: 's' });
+      out.replaceChildren(
+        el('div', { class: 'box' }, el('div', { class: 'row' }, el('img', { src: u.avatar, width: 56, height: 56, style: 'border-radius:50%' }), el('div', {}, el('b', {}, u.name), el('div', { class: 's' }, `${u.username} • ${u.id}`))),
+          el('p', { class: 's', style: 'margin-top:10px' }, `Hesap: ${fmtT(u.created)} • Katılım: ${fmtT(u.joined)}`),
+          el('div', {}, ...u.roles.map((r) => el('span', { class: 'tag' }, r))),
+          u.level ? el('p', { style: 'margin-top:8px' }, `Seviye ${u.level.lvl} • ${u.level.xp} XP • ${u.level.m} mesaj • ${u.level.v} dk ses`) : null,
+          u.timeoutUntil && u.timeoutUntil > Date.now() ? el('p', { class: 'bad' }, `Susturulmuş: ${fmtT(u.timeoutUntil)} tarihine kadar`) : null),
+        el('div', { class: 'box' }, el('b', {}, 'Sicil (son uyarılar)'), u.warns.length ? el('table', {}, ...u.warns.map((w) => el('tr', {}, el('td', {}, fmtT(w.at)), el('td', {}, w.reason)))) : el('p', { class: 's' }, 'Kayıt yok.')),
+        el('div', { class: 'box' }, el('b', {}, 'Ceza işlemleri'), el('p', { class: 's' }, 'Her işlem onay ister ve bot log kanalına yazılır.'),
+          el('label', {}, 'İşlem'), act, el('label', {}, 'Süre (sadece timeout, dakika)'), mins, el('label', {}, 'Sebep'), reason,
+          el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'd', onclick: async (e) => {
+            if (!reason.value.trim()) { msg.textContent = 'Sebep zorunlu.'; return; }
+            if (!confirm(`${u.name} için "${act.selectedOptions[0].text}" uygulanacak. Emin misin?`)) return;
+            e.target.disabled = true;
+            try { const r = await job('punish', { userId: u.id, action: act.value, minutes: Number(mins.value), reason: reason.value.trim() }, msg); msg.textContent = `Tamam: ${r.res}`; msg.className = 'ok'; } catch (er) { msg.textContent = er.message; msg.className = 'bad'; }
+            e.target.disabled = false;
+          } }, 'Uygula')), msg));
+    } catch (e) { note.textContent = e.message; }
+  };
+  m.replaceChildren(head('Moderasyon', 'Üye ara, sicilini gör, ceza uygula.'), el('div', { class: 'row', style: 'margin-top:14px' }, el('div', { class: 'fl' }, q), el('button', { onclick: search }, 'Ara')), note, out);
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') search(); });
+}
+
+// ───────── Guard ─────────
+async function pGuard(m) {
+  const s = (await snap())?.value; const g = s?.guard ?? {}; const note = el('p', { class: 's' });
+  const run = (on) => async () => { if (!confirm(on ? 'Panik modu AÇILSIN mı? Sunucu kilitlenir.' : 'Panik modu kapatılsın mı?')) return; try { await job('panic', { on }, note); note.textContent = 'Tamam'; } catch (e) { note.textContent = e.message; } };
+  m.replaceChildren(head('Guard'), el('div', { class: 'box' }, el('p', {}, 'Guard: ', el('b', { class: g.enabled ? 'ok' : 'bad' }, g.enabled === null ? 'bilinmiyor' : g.enabled ? 'açık' : 'kapalı')),
+    el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'd', onclick: run(true) }, 'Panik modunu aç'), el('button', { class: 'g', onclick: run(false) }, 'Panik modunu kapat')), note),
+    el('div', { class: 'box' }, el('b', {}, 'Son kayıtlar'), el('table', {}, ...(g.history ?? []).map((h) => el('tr', {}, el('td', {}, fmtT(h.at)), el('td', {}, h.text))))));
+}
+
+// ───────── Seviyeler ─────────
+async function pLevels(m) {
+  const v = (await snap())?.value;
+  m.replaceChildren(head('Seviyeler', 'En yüksek 50 üye'), el('div', { class: 'box' }, el('table', {}, el('tr', {}, ...['#', 'Üye', 'Rütbe', 'Seviye', 'XP', 'Mesaj', 'Ses (dk)'].map((h) => el('th', {}, h))),
+    ...(v?.levels ?? []).map((u, i) => el('tr', {}, el('td', {}, i + 1), el('td', {}, u.name), el('td', {}, u.rank), el('td', {}, u.lvl), el('td', {}, u.xp), el('td', {}, u.m), el('td', {}, u.v))))));
+}
+
+// ───────── Ticketlar ─────────
+async function pTickets(m) {
+  const v = (await snap())?.value; const tr = await getJson('/api/moe-data?k=transcripts');
+  m.replaceChildren(head('Ticketlar'), el('div', { class: 'grid' }, el('div', { class: 'stat' }, el('div', { class: 's' }, 'Açık'), el('b', {}, v?.tickets.open ?? '-')), el('div', { class: 'stat' }, el('div', { class: 's' }, 'Kapalı'), el('b', {}, v?.tickets.closed ?? '-'))),
+    el('div', { class: 'box' }, el('b', {}, 'Son ticketlar'), el('table', {}, ...(v?.tickets.list ?? []).slice().reverse().map((t) => el('tr', {}, el('td', {}, `#${t.n}`), el('td', {}, t.type), el('td', {}, t.status), el('td', {}, fmtT(t.at)))))),
+    el('div', { class: 'box' }, el('b', {}, 'Açık transcriptler (3 gün)'), el('table', {}, ...(Array.isArray(tr) ? tr : []).map((t) => el('tr', {}, el('td', {}, `#${t.number ?? '?'}`), el('td', {}, `${ago(new Date(t.created_at).getTime())}`), el('td', {}, el('a', { href: `/t/${t.token}`, target: '_blank', style: 'color:#ff7a86' }, 'Aç')))))));
+}
+
+// ───────── Yedekler ─────────
+async function decryptBackup(buf, pass) {
+  const b = new Uint8Array(buf);
+  if (String.fromCharCode(...b.slice(0, 4)) !== 'HSB1') throw new Error('Geçersiz yedek dosyası');
+  const salt = b.slice(4, 20), iv = b.slice(20, 32), data = b.slice(32);
+  const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data); } catch { throw new Error('Şifre yanlış'); }
+}
+async function pBackups(m) {
+  const list = await getJson('/api/moe-data?k=backups'); const note = el('p', { class: 's' });
+  const dl = async (b) => {
+    const r = await ask('Yedeği indir', 'Yedek şifresini gir. Şifre sadece tarayıcında kullanılır, sunucuya gitmez.', [{ type: 'password', ph: 'Yedek şifresi' }]);
+    if (!r?.[0]) return;
+    try {
+      note.textContent = 'İndiriliyor ve çözülüyor…';
+      const enc = await (await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`)).arrayBuffer();
+      const zip = await decryptBackup(enc, r[0]);
+      const a = el('a', { href: URL.createObjectURL(new Blob([zip], { type: 'application/zip' })), download: b.name.replace('.hsb', '.zip') }); a.click(); note.textContent = 'İndirildi.';
+    } catch (e) { note.textContent = e.message; }
+  };
+  const del = async (b) => { if (!confirm(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); pBackups(m); };
+  m.replaceChildren(head('Yedekler', 'Her pazar 04:00 otomatik, son 3 yedek tutulur. Dosyalar şifreli saklanır.'),
+    el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { onclick: async (e) => { e.target.disabled = true; try { const r = await job('backup', {}, note); note.textContent = `Yedek alındı: ${r.name}`; pBackups(m); } catch (er) { note.textContent = er.message; e.target.disabled = false; } } }, 'Şimdi yedek al')), note,
+    el('div', { class: 'box' }, el('table', {}, el('tr', {}, ...['Yedek', 'Boyut', 'Dosya', 'Zaman', ''].map((h) => el('th', {}, h))),
+      ...(Array.isArray(list) ? list : []).map((b) => el('tr', {}, el('td', {}, b.name), el('td', {}, sz(b.size)), el('td', {}, b.files), el('td', {}, ago(new Date(b.created_at).getTime())),
+        el('td', {}, el('button', { class: 'g', onclick: () => dl(b) }, 'İndir'), ' ', el('button', { class: 'g', onclick: () => del(b) }, 'Sil')))))));
+}
+
+// ───────── Güncellemeler ─────────
+async function pUpdates(m) {
+  const list = await getJson('/api/moe-data?k=updates');
+  const files = (l, sym) => (l ?? []).map((f) => el('div', { class: 's' }, `${sym} ${f.f}${f.dl !== undefined ? ` (${f.dl >= 0 ? '+' : ''}${f.dl} satır)` : f.l ? ` (${f.l} satır)` : ''}`));
+  m.replaceChildren(head('Güncelleme Geçmişi', 'Bot her açıldığında dosyaları karşılaştırır. Sadece dosya adı, boyut ve satır sayısı tutulur, içerik tutulmaz.'),
+    ...(Array.isArray(list) ? list : []).map((u) => el('div', { class: 'box' }, el('div', { class: 'row' }, el('b', {}, `${u.version || ''} ${u.title || ''}`.trim() || 'Güncelleme'), el('span', { class: 's' }, fmtT(new Date(u.created_at).getTime()))),
+      el('p', { class: 's' }, `${u.added?.length ?? 0} eklendi • ${u.changed?.length ?? 0} değişti • ${u.removed?.length ?? 0} silindi`),
+      ...files(u.added, '+'), ...files(u.changed, '~'), ...files(u.removed, '-'))));
+}
+
+// ───────── Konsol ─────────
+async function pConsole(m, every) {
+  const box = el('div', { class: 'log' }); const note = el('p', { class: 's' });
+  const load = async () => {
+    const rows = await getJson('/api/moe-data?k=logs'); const bottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.replaceChildren(...(Array.isArray(rows) ? rows.slice().reverse() : []).map((r) => el('div', { class: r.level }, `${new Date(r.created_at).toLocaleTimeString('tr-TR')}  ${r.text}`)));
+    if (bottom) box.scrollTop = box.scrollHeight;
+  };
+  const act = (type, label, danger) => el('button', { class: danger ? 'd' : 'g', onclick: async () => { if (danger && !confirm(`${label}?`)) return; try { await job(type, {}, note); note.textContent = 'Tamam'; } catch (e) { note.textContent = e.message; } } }, label);
+  const ch = el('input', { placeholder: 'Kanal ID', value: localStorage.getItem('moe_ch') || '' }); const tx = el('input', { placeholder: 'Bota yazdırılacak mesaj' });
+  m.replaceChildren(head('Konsol', 'Botun canlı kaydı (5 sn\'de bir yenilenir).'), el('div', { class: 'box' }, box),
+    el('div', { class: 'row', style: 'margin-top:12px' }, act('restart', 'Botu yeniden başlat', true), act('backup', 'Yedek al'), act('reload', 'Yenile')), note,
+    el('div', { class: 'box' }, el('b', {}, 'Bota yazı yazdır'), el('div', { class: 'row', style: 'margin-top:8px' }, el('div', { class: 'fl' }, ch), el('div', { class: 'fl' }, tx),
+      el('button', { onclick: async () => { localStorage.setItem('moe_ch', ch.value); try { await job('say', { channelId: ch.value.trim(), content: tx.value }, note); note.textContent = 'Gönderildi'; tx.value = ''; } catch (e) { note.textContent = e.message; } } }, 'Gönder')),
+      el('p', { class: 's' }, 'Sadece bot komutları ve mesaj gönderme. Sunucuda rastgele komut çalıştırılmaz.')));
+  await load(); box.scrollTop = box.scrollHeight; every(load, 5000);
+}
+
+// ───────── Mesaj Oluşturucu ─────────
+function pBuilder(m) {
+  const st = { mode: 'card', accent: '#49090a', spoiler: false, blocks: [{ type: 'text', text: '## Başlık\nMesajın buraya.' }], content: '' };
+  const note = el('p', { class: 's' }); const ch = el('input', { placeholder: 'Kanal ID (önce test kanalı dene)', value: localStorage.getItem('moe_ch') || '' });
+  const view = el('div'); const prev = el('div');
+  const draw = () => {
+    view.replaceChildren();
+    const modeSel = el('select', { onchange: (e) => { st.mode = e.target.value; draw(); } }, el('option', { value: 'card', selected: st.mode === 'card' }, 'Components v2 kartı'), el('option', { value: 'text', selected: st.mode === 'text' }, 'Normal yazı'));
+    view.append(el('label', {}, 'Tür'), modeSel);
+    if (st.mode === 'text') { view.append(el('label', {}, 'Mesaj'), el('textarea', { value: st.content, oninput: (e) => { st.content = e.target.value; pv(); } })); pv(); return; }
+    view.append(el('div', { class: 'row' }, el('div', {}, el('label', {}, 'Kenar rengi'), el('input', { type: 'color', value: st.accent, style: 'width:70px;padding:2px', oninput: (e) => { st.accent = e.target.value; pv(); } })),
+      el('label', { style: 'margin-top:26px' }, el('input', { type: 'checkbox', style: 'width:auto', checked: st.spoiler, onchange: (e) => { st.spoiler = e.target.checked; } }), ' Spoiler')));
+    st.blocks.forEach((b, i) => {
+      const box = el('div', { class: 'blk' }, el('div', { class: 'row' }, el('b', {}, { text: 'Yazı', sep: 'Ayraç', gallery: 'Galeri', buttons: 'Butonlar' }[b.type]),
+        el('button', { class: 'g', onclick: () => { if (i > 0) { st.blocks.splice(i - 1, 0, st.blocks.splice(i, 1)[0]); draw(); } } }, '↑'),
+        el('button', { class: 'g', onclick: () => { if (i < st.blocks.length - 1) { st.blocks.splice(i + 1, 0, st.blocks.splice(i, 1)[0]); draw(); } } }, '↓'),
+        el('button', { class: 'g', onclick: () => { st.blocks.splice(i, 1); draw(); } }, 'Sil')));
+      if (b.type === 'text') box.append(el('textarea', { value: b.text, oninput: (e) => { b.text = e.target.value; pv(); } }), el('label', {}, 'Sağ üst küçük görsel (isteğe bağlı, link)'), el('input', { value: b.thumb || '', oninput: (e) => { b.thumb = e.target.value; } }));
+      if (b.type === 'sep') box.append(el('label', {}, el('input', { type: 'checkbox', style: 'width:auto', checked: b.divider !== false, onchange: (e) => { b.divider = e.target.checked; pv(); } }), ' Çizgi görünsün'), el('label', {}, el('input', { type: 'checkbox', style: 'width:auto', checked: !!b.large, onchange: (e) => { b.large = e.target.checked; pv(); } }), ' Geniş boşluk'));
+      if (b.type === 'gallery') box.append(el('label', {}, 'Görsel linkleri (her satıra bir tane)'), el('textarea', { value: (b.images || []).join('\n'), oninput: (e) => { b.images = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); } }));
+      if (b.type === 'buttons') {
+        b.buttons ??= [];
+        b.buttons.forEach((x, j) => box.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('input', { class: 'fl', placeholder: 'Yazı', value: x.label || '', oninput: (e) => { x.label = e.target.value; } }), el('input', { class: 'fl', placeholder: 'Link (boşsa renkli buton)', value: x.url || '', oninput: (e) => { x.url = e.target.value; } }),
+          el('select', { onchange: (e) => { x.style = e.target.value; } }, ...['primary', 'secondary', 'success', 'danger'].map((s) => el('option', { value: s, selected: x.style === s }, { primary: 'Mavi', secondary: 'Gri', success: 'Yeşil', danger: 'Kırmızı' }[s]))),
+          el('button', { class: 'g', onclick: () => { b.buttons.splice(j, 1); draw(); } }, 'x'))));
+        if (b.buttons.length < 5) box.append(el('button', { class: 'g', style: 'margin-top:8px', onclick: () => { b.buttons.push({ label: 'Buton', style: 'secondary' }); draw(); } }, '+ Buton'));
+        box.append(el('p', { class: 's' }, 'Link girersen buton linke gider. Link yoksa renkli buton sadece görünümdür.'));
+      }
+      view.append(box);
+    });
+    view.append(el('div', { class: 'row', style: 'margin-top:12px' }, ...[['text', '+ Yazı'], ['sep', '+ Ayraç'], ['gallery', '+ Galeri'], ['buttons', '+ Butonlar']].map(([t, l]) => el('button', { class: 'g', onclick: () => { st.blocks.push(t === 'text' ? { type: t, text: '' } : t === 'sep' ? { type: t, divider: true } : { type: t }); draw(); } }, l))));
+    pv();
+  };
+  const pv = () => {
+    prev.replaceChildren();
+    if (st.mode === 'text') { prev.append(el('div', { class: 'prev', style: 'border:0;background:transparent' }, st.content || '…')); return; }
+    const box = el('div', { class: 'prev', style: `border-left-color:${st.accent}` });
+    for (const b of st.blocks) {
+      if (b.type === 'text') box.append(el('div', {}, b.text || '…'));
+      if (b.type === 'sep') box.append(b.divider === false ? el('div', { style: `height:${b.large ? 18 : 8}px` }) : el('hr', { style: `margin:${b.large ? 14 : 8}px 0` }));
+      if (b.type === 'gallery') box.append(el('div', { class: 's' }, `[${(b.images || []).length} görsel]`));
+      if (b.type === 'buttons') box.append(el('div', { class: 'row' }, ...(b.buttons || []).map((x) => el('span', { class: 'tag' }, x.label || 'Buton'))));
+    }
+    prev.append(box);
+  };
+  const send = async () => {
+    localStorage.setItem('moe_ch', ch.value);
+    if (!confirm('Mesaj bu kanala gönderilsin mi?')) return;
+    const payload = st.mode === 'text' ? { mode: 'text', channelId: ch.value.trim(), content: st.content } : { mode: 'card', channelId: ch.value.trim(), card: { accent: st.accent, spoiler: st.spoiler, blocks: st.blocks } };
+    try { await job('send', payload, note); note.textContent = 'Gönderildi'; note.className = 'ok'; } catch (e) { note.textContent = e.message; note.className = 'bad'; }
+  };
+  m.replaceChildren(head('Mesaj Oluşturucu', 'Botla mesaj ya da kart gönder.'), el('div', { class: 'box' }, view), el('div', { class: 'box' }, el('b', {}, 'Önizleme (yaklaşık)'), prev),
+    el('div', { class: 'box' }, el('div', { class: 'row' }, el('div', { class: 'fl' }, ch), el('button', { onclick: send }, 'Gönder')), note));
+  draw();
+}
+
+boot();
+</script></body></html>
