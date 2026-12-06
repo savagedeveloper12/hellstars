@@ -3,61 +3,237 @@
 <meta name="robots" content="noindex,nofollow"><title>Hellstars • Panel</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0b0203;--p:#190405;--p2:#2a0708;--ln:#4a1214;--tx:#f3ebe4;--dim:#a59a96;--r:#ff4a5a;--r2:#d10f23}
-body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
-.k{font-size:12px;color:var(--r);letter-spacing:.12em;font-weight:700}
+:root{--bg:#0b0203;--p:rgba(34,6,8,.72);--p2:rgba(58,10,13,.7);--ln:rgba(120,24,30,.55);--tx:#f6eee8;--dim:#b3a29d;--r:#ff4a5a;--r2:#d10f23;--glow:0 0 24px rgba(255,59,77,.28);--ok:#4ade80;--warn:#ffb36b}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 15% -10%,rgba(190,20,35,.28),transparent 50%),radial-gradient(ellipse at 100% 110%,rgba(110,10,20,.35),transparent 55%),var(--bg);color:var(--tx);font:15px/1.55 system-ui,"Segoe UI",Arial,sans-serif;min-height:100vh;background-attachment:fixed}
+.aur{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.aur i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.36;animation:drift 22s ease-in-out infinite alternate}
+.aur i:nth-child(1){width:520px;height:520px;background:#b3121f;left:-120px;top:-100px}
+.aur i:nth-child(2){width:460px;height:460px;background:#6d0a2b;right:-100px;top:25%;animation-duration:28s}
+.aur i:nth-child(3){width:420px;height:420px;background:#8a1a10;left:30%;bottom:-160px;animation-duration:25s}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.15)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#root{position:relative;z-index:1}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#4a1214;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.k{font-size:12px;color:var(--r);letter-spacing:.16em;font-weight:800;text-shadow:0 0 14px rgba(255,74,90,.5)}
 .s{font-size:12.5px;color:var(--dim)}
-button,.btn{background:linear-gradient(var(--r),var(--r2));color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
-button.g{background:var(--p2);border:1px solid var(--ln);color:var(--tx)}
-button.d{background:#5a0b10;border:1px solid var(--r2)}
-button:disabled{opacity:.5;cursor:default}
-input,select,textarea{background:#120304;border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 12px;font:inherit;width:100%}
+button,.btn{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff4a5a,#c40d20);color:#fff;border:0;border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(209,15,35,.28);transition:transform .15s,box-shadow .2s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(255,59,77,.42)}
+button:active,.btn:active{transform:translateY(0)}
+button::after,.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .5s}
+button:hover::after,.btn:hover::after{left:130%}
+button.g{background:var(--p2);border:1px solid var(--ln);color:var(--tx);box-shadow:none;backdrop-filter:blur(6px)}
+button.g:hover{border-color:var(--r);box-shadow:var(--glow)}
+button.d{background:linear-gradient(135deg,#7a0b14,#4a0508);border:1px solid var(--r2)}
+button.sm{padding:5px 11px;font-size:13px;border-radius:9px}
+button:disabled{opacity:.5;cursor:default;transform:none}
+button svg,.ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input,select,textarea{background:rgba(10,2,3,.75);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:9px 13px;font:inherit;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--r);box-shadow:0 0 0 3px rgba(255,74,90,.18)}
 textarea{min-height:90px;resize:vertical}
 label{display:block;font-size:12.5px;color:var(--dim);margin:10px 0 4px}
-.login{max-width:420px;margin:12vh auto;padding:30px;background:var(--p);border:1px solid var(--ln);border-radius:20px;text-align:center}
-.login h1{margin:8px 0 6px}
+.login{max-width:430px;margin:13vh auto;padding:38px 30px;background:var(--p);border:1px solid var(--ln);border-radius:26px;text-align:center;backdrop-filter:blur(14px);box-shadow:0 0 60px rgba(209,15,35,.22),inset 0 1px 0 rgba(255,255,255,.05);animation:up .7s both}
+.login .star{font-size:46px;color:var(--r);text-shadow:0 0 30px rgba(255,59,77,.9);animation:float 3.5s ease-in-out infinite}
+.login h1{margin:8px 0 6px;font-size:28px;background:linear-gradient(90deg,#fff,#ff8a94);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes grow{from{width:0}}
 .app{display:flex;min-height:100vh}
-nav{width:210px;background:var(--p);border-right:1px solid var(--ln);padding:18px 12px;flex:none;position:sticky;top:0;height:100vh;overflow:auto}
-nav .k{padding:0 10px 14px}
-nav a{display:block;padding:9px 12px;border-radius:10px;color:var(--dim);cursor:pointer;margin-bottom:2px}
-nav a.on,nav a:hover{background:var(--p2);color:var(--tx)}
-nav .out{margin-top:20px;font-size:13px}
-main{flex:1;padding:26px;max-width:980px;min-width:0}
-h2{font-size:22px;margin-bottom:4px}
-.box{background:var(--p);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-top:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
-.stat{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:14px}
-.stat b{display:block;font-size:26px}
+nav{width:240px;background:linear-gradient(180deg,rgba(40,7,10,.84),rgba(20,3,5,.84));backdrop-filter:blur(14px);border-right:1px solid var(--ln);padding:20px 14px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;box-shadow:6px 0 40px rgba(0,0,0,.45)}
+nav .brand{display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-weight:800;letter-spacing:.14em;font-size:14px}
+nav .brand i{font-style:normal;color:var(--r);font-size:22px;text-shadow:0 0 18px rgba(255,59,77,.9);animation:pulse 2.6s ease-in-out infinite}
+nav .grp{font-size:10.5px;letter-spacing:.18em;color:#7d6a66;font-weight:800;padding:12px 14px 6px}
+nav a{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;color:var(--dim);cursor:pointer;margin-bottom:3px;transition:background .2s,color .2s,transform .2s;font-weight:600}
+nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{background:rgba(120,20,28,.3);color:var(--tx);transform:translateX(3px)}
+nav a.on{background:linear-gradient(90deg,rgba(209,15,35,.32),rgba(209,15,35,.04));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,74,90,.25)}
+nav a.on::before{content:"";position:absolute;left:-14px;top:20%;height:60%;width:4px;border-radius:0 4px 4px 0;background:var(--r);box-shadow:0 0 14px var(--r)}
+nav a.on svg{color:var(--r);filter:drop-shadow(0 0 6px rgba(255,74,90,.8))}
+nav .sp{height:1px;background:var(--ln);margin:14px 6px}
+.chip{display:flex;align-items:center;gap:8px;margin:0 6px 10px;padding:7px 12px;border-radius:999px;background:rgba(10,2,3,.6);border:1px solid var(--ln);font-size:12px;color:var(--dim)}
+.chip i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
+.chip.on i{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
+.chip.off i{background:var(--r);box-shadow:0 0 10px var(--r)}
+.chip.on{color:#c8f7d6}
+main{flex:1;padding:30px 34px 60px;max-width:1100px;min-width:0}
+main>*{animation:up .45s both}main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s}main>*:nth-child(4){animation-delay:.15s}main>*:nth-child(5){animation-delay:.2s}main>*:nth-child(6){animation-delay:.25s}
+.hd{display:flex;align-items:center;gap:16px}
+.hd .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,74,90,.25),rgba(120,10,20,.3));border:1px solid var(--ln);box-shadow:var(--glow);color:var(--r)}
+.hd .ic svg{width:24px;height:24px}
+h2{font-size:28px;line-height:1.15;background:linear-gradient(90deg,#fff 30%,#ff8a94);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box{background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:18px;margin-top:16px;backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);transition:border-color .25s,box-shadow .25s}
+.box:hover{border-color:rgba(255,74,90,.55)}
+.box h3{font-size:14px;letter-spacing:.04em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.box h3 svg{width:16px;height:16px;stroke:var(--r);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:18px}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.stat{position:relative;overflow:hidden;background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:16px 18px;backdrop-filter:blur(10px);transition:transform .2s,border-color .2s,box-shadow .25s}
+.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,var(--r),transparent);opacity:.6}
+.stat:hover{transform:translateY(-4px);border-color:var(--r);box-shadow:var(--glow)}
+.stat .top{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:12.5px}
+.stat .top svg{width:18px;height:18px;stroke:var(--r);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.stat b{display:block;font-size:30px;margin-top:4px;background:linear-gradient(90deg,#fff,#ffb3ba);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat b.sm2{font-size:20px;line-height:1.3;padding-top:6px}
+.spot{position:relative}
+.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,90,105,.16),transparent 60%)}
+.spot:hover::after{opacity:1}
 table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln)}
-th{color:var(--dim);font-weight:600;font-size:12.5px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(120,24,30,.35)}
+tr:hover td{background:rgba(120,20,28,.14)}
+th{color:var(--dim);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:0 0 auto}.row>.fl{flex:1 1 200px}
-.log{background:#050101;border:1px solid var(--ln);border-radius:12px;padding:12px;font:12.5px/1.5 ui-monospace,Consolas,monospace;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-.log .warn{color:#ffb36b}.log .error{color:#ff6b78}
-.tag{display:inline-block;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:1px 8px;font-size:12px;margin:2px 4px 2px 0}
-.ok{color:#7ee08f}.bad{color:#ff6b78}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:9}
-.modal>div{background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:22px;width:min(400px,92vw)}
-.blk{border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:10px;background:#120304}
-.prev{border-left:5px solid var(--r2);background:#141517;border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap}
+.tag{display:inline-block;background:var(--p2);border:1px solid var(--ln);border-radius:999px;padding:1px 10px;font-size:12px;margin:2px 4px 2px 0}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:#ff6b78}.warnc{color:var(--warn)}
+.bar{height:8px;border-radius:99px;background:rgba(10,2,3,.8);overflow:hidden;border:1px solid rgba(120,24,30,.4)}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff4a5a,#d10f23);box-shadow:0 0 12px rgba(255,59,77,.6);animation:grow 1s both}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#7a0b14,#3a0508);border:1px solid var(--ln);flex:none}
+.pod{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;align-items:end}
+.pod .c{text-align:center;border:1px solid var(--ln);border-radius:20px;padding:18px 10px;background:var(--p);backdrop-filter:blur(10px);transition:transform .2s,box-shadow .25s}
+.pod .c:hover{transform:translateY(-5px);box-shadow:var(--glow)}
+.pod .c.f{padding-top:30px;border-color:#ff7a86;box-shadow:0 0 34px rgba(255,59,77,.3)}
+.pod .c .av{margin:0 auto 8px;width:52px;height:52px;font-size:20px}
+.pod .c .n{font-weight:800}.pod .c .m{font-size:12.5px;color:var(--dim)}
+.crown{font-size:22px;color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.7)}
+.term{background:rgba(4,1,1,.9);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+.term .bar2{display:flex;align-items:center;gap:7px;padding:10px 14px;background:rgba(40,7,10,.9);border-bottom:1px solid var(--ln)}
+.term .bar2 i{width:11px;height:11px;border-radius:50%;background:#5a1216}
+.term .bar2 i:nth-child(1){background:#ff5f56}.term .bar2 i:nth-child(2){background:#ffbd2e}.term .bar2 i:nth-child(3){background:#27c93f}
+.term .bar2 span{margin-left:8px;font-size:12px;color:var(--dim)}
+.log{font:12.5px/1.6 ui-monospace,Consolas,monospace;height:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:14px}
+.log div{padding:0 4px;border-radius:4px}.log div:hover{background:rgba(255,255,255,.04)}
+.log .t{color:#7d6a66;margin-right:10px}.log .warn{color:var(--warn)}.log .error{color:#ff6b78}
+.tl{position:relative;margin-top:18px;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--r),transparent)}
+.tl .it{position:relative}
+.tl .it::before{content:"";position:absolute;left:-23px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--r);box-shadow:0 0 14px var(--r)}
+.chg{display:inline-block;margin:2px 6px 2px 0;font-size:12.5px;padding:1px 9px;border-radius:7px;background:rgba(10,2,3,.7);border:1px solid var(--ln)}
+.chg.a{color:var(--ok)}.chg.c{color:var(--warn)}.chg.r{color:#ff6b78}
+.bk{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--ln);border-radius:16px;margin-top:10px;background:rgba(10,2,3,.5);transition:border-color .2s,transform .2s}
+.bk:hover{border-color:var(--r);transform:translateX(3px)}
+.bk .ic2{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--p2);border:1px solid var(--ln);color:var(--r)}
+.bk .ic2 svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bk .inf{flex:1;min-width:0}.bk .inf b{display:block;overflow:hidden;text-overflow:ellipsis}
+.big{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.shield{width:78px;height:78px;border-radius:24px;display:grid;place-items:center;border:1px solid var(--ln);background:rgba(10,2,3,.6)}
+.shield svg{width:38px;height:38px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shield.on{color:var(--ok);box-shadow:0 0 34px rgba(74,222,128,.28)}.shield.off{color:var(--r);box-shadow:0 0 34px rgba(255,74,90,.3)}
+.spark{width:100%;height:80px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9;animation:up .25s both}
+.modal>div{background:rgba(30,5,8,.96);border:1px solid var(--ln);border-radius:22px;padding:24px;width:min(420px,92vw);box-shadow:0 0 60px rgba(209,15,35,.3)}
+.blk{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-top:10px;background:rgba(10,2,3,.6)}
+.prev{border-left:5px solid var(--r2);background:#141517;border-radius:10px;padding:14px;margin-top:10px;white-space:pre-wrap}
 .prev hr{border:0;border-top:1px solid #333;margin:8px 0}
-@media(max-width:760px){.app{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px}nav .k{width:100%}main{padding:16px}}
-</style></head><body><div id="root"></div>
+.toasts{position:fixed;right:18px;bottom:18px;z-index:20;display:flex;flex-direction:column;gap:10px}
+.toast{padding:12px 18px;border-radius:14px;background:rgba(30,5,8,.96);border:1px solid var(--ln);box-shadow:0 10px 40px rgba(0,0,0,.5);backdrop-filter:blur(10px);animation:up .3s both;max-width:340px;transition:opacity .4s,transform .4s}
+.toast.ok{border-color:rgba(74,222,128,.6)}.toast.err{border-color:var(--r)}.toast.out{opacity:0;transform:translateX(30px)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button.on{background:linear-gradient(135deg,#ff4a5a,#c40d20);border-color:transparent}
+@media(max-width:860px){.app{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px;padding:12px}nav .brand,nav .chip,nav .grp{width:100%}nav a.on::before{display:none}nav .sp{display:none}main{padding:18px 14px 50px}.pod{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v4 */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,74,90,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,74,90,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%)}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}
+.hero2{position:relative;display:flex;align-items:center;gap:22px;padding:26px 28px;border-radius:26px;margin-top:6px;overflow:hidden;background:linear-gradient(120deg,rgba(90,10,18,.85),rgba(30,4,7,.85) 60%);border:1px solid transparent;background-clip:padding-box;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 60px rgba(209,15,35,.18)}
+.hero2::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),#ff4a5a,#3a0508,#ff9aa4,#3a0508,#ff4a5a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite;pointer-events:none}
+.hero2 .wm{position:absolute;right:-20px;top:-50px;font-size:260px;color:rgba(255,74,90,.08);line-height:1;pointer-events:none;animation:float 8s ease-in-out infinite}
+.hero2 .gi{width:84px;height:84px;border-radius:24px;flex:none;display:grid;place-items:center;font-size:38px;color:#ff4a5a;background:#2a0708;border:2px solid rgba(255,74,90,.6);box-shadow:0 0 34px rgba(255,59,77,.45);overflow:hidden}
+.hero2 .gi img{width:100%;height:100%;object-fit:cover}
+.hero2 h2{font-size:32px}
+.hero2 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:999px;background:rgba(10,2,3,.6);border:1px solid var(--ln);font-size:12.5px;color:var(--dim)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
+.pill.off i{background:var(--r);box-shadow:0 0 10px var(--r)}
+.grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{transform-style:preserve-3d;transition:transform .15s ease-out,border-color .2s,box-shadow .25s}
+.stat .top svg{width:34px;height:34px;padding:8px;border-radius:11px;background:linear-gradient(135deg,rgba(255,74,90,.28),rgba(120,10,20,.3));border:1px solid var(--ln)}
+.stat b{font-size:28px;letter-spacing:-.01em}
+.box{position:relative}
+.box::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,150,160,.5),transparent)}
+.box h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#ffc9ce}
+.empty{display:grid;place-items:center;text-align:center;padding:26px 10px;color:var(--dim);gap:6px}
+.empty .st{font-size:34px;color:rgba(255,74,90,.45)}
+nav a svg{transition:transform .25s}nav a:hover svg{transform:scale(1.18) rotate(-6deg)}
+nav::after{content:"★";position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);font-size:200px;color:rgba(255,74,90,.05);pointer-events:none}
+.pod .c.f{background:linear-gradient(180deg,rgba(120,20,28,.7),var(--p))}
+.pod .c:nth-child(1) .av,.pod .c:nth-child(3) .av{border-color:rgba(255,255,255,.3)}
+tr{transition:background .2s}
+.spark circle{filter:drop-shadow(0 0 6px #ff4a5a)}
+.pv{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.pv b{font-size:26px}
+.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%);transform:translateX(-100%);animation:sh 6s ease-in-out infinite}
+@keyframes sh{60%,100%{transform:translateX(100%)}}
+@media(max-width:700px){.hero2{flex-direction:column;text-align:center;padding:20px}.hero2 .wm{display:none}}
+</style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const c = document.getElementById('fx'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const x = c.getContext('2d'); let w, h; const ps = [];
+  const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  addEventListener('resize', rs); rs();
+  const mk = (init) => ({ x: Math.random() * w, y: init ? Math.random() * h : h + 10, r: Math.random() * 1.8 + 0.4, v: Math.random() * 0.5 + 0.15, a: Math.random() * 0.6 + 0.2, d: Math.random() * 6.28, s: Math.random() < 0.18 });
+  for (let i = 0; i < 70; i += 1) ps.push(mk(true));
+  const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 10; i += 1) { const a = -Math.PI / 2 + i * Math.PI / 5; const rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); };
+  (function loop(t) {
+    x.clearRect(0, 0, w, h);
+    for (const p of ps) {
+      p.y -= p.v; p.x += Math.sin(t / 1500 + p.d) * 0.25;
+      const tw = 0.6 + 0.4 * Math.sin(t / 700 + p.d);
+      if (p.s) { x.fillStyle = `rgba(255,120,130,${p.a * tw * 0.7})`; star(p.x, p.y, p.r * 3.2); }
+      else { x.fillStyle = `rgba(255,${90 + p.r * 30},70,${p.a * tw})`; x.shadowColor = '#ff3b4d'; x.shadowBlur = 8; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); x.shadowBlur = 0; }
+      if (p.y < -12) Object.assign(p, mk(false));
+    }
+    requestAnimationFrame(loop);
+  })(0);
+})();
+</script>
+<div id="root"></div>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
+const _rc = Element.prototype.replaceChildren;
+Element.prototype.replaceChildren = function (...k) { return _rc.apply(this, k.filter((x) => x !== null && x !== undefined && x !== false)); };
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k.includes('-')) e.setAttribute(k, v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null) e[k] = v; }
+  for (const [k, v] of Object.entries(props || {})) { if (k === 'class') e.className = v; else if (k.includes('-')) e.setAttribute(k, v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null) e[k] = v; }
   for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
   return e;
 };
-const _rc = Element.prototype.replaceChildren;
-Element.prototype.replaceChildren = function (...k) { return _rc.apply(this, k.filter((x) => x !== null && x !== undefined && x !== false)); };
 const root = $('#root');
+document.addEventListener('mousemove', (e) => { const t = e.target.closest?.('.spot'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--mx', `${e.clientX - r.left}px`); t.style.setProperty('--my', `${e.clientY - r.top}px`); });
+document.addEventListener('mousemove', (e) => { const t = e.target.closest?.('.stat'); document.querySelectorAll('.stat').forEach((x) => { if (x !== t) x.style.transform = ''; }); if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = t.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - 0.5; const py = (e.clientY - r.top) / r.height - 0.5; t.style.transform = `perspective(600px) rotateX(${-py * 8}deg) rotateY(${px * 10}deg) translateY(-4px)`; });
 const fmtT = (ms) => (ms ? new Date(ms).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : '-');
 const ago = (ms) => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 90 ? `${s} sn önce` : s < 5400 ? `${Math.round(s / 60)} dk önce` : s < 129600 ? `${Math.round(s / 3600)} saat önce` : `${Math.round(s / 86400)} gün önce`; };
 const sz = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`);
+const hexc = (n) => `#${Number(n || 0).toString(16).padStart(6, '0')}`;
+
+const ICONS = {
+  Genel: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  Moderasyon: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  Guard: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+  Seviyeler: '<svg viewBox="0 0 24 24"><path d="M12 3l2.8 6 6.2.7-4.6 4.2 1.3 6.1L12 17l-5.7 3 1.3-6.1L3 9.7 9.2 9z"/></svg>',
+  Ticketlar: '<svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 002-2V5h14v2a2 2 0 000 4v2a2 2 0 000 4v2H5v-2a2 2 0 00-2-2z"/><path d="M10 9h4M10 13h4"/></svg>',
+  Yedekler: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+  Güncellemeler: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+  Konsol: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>',
+  'Mesaj Oluşturucu': '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  Çıkış: '<svg viewBox="0 0 24 24"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5a3.5 3.5 0 010 6M18 14.5c2 .6 3.2 2.3 3.5 5.5"/></svg>',
+  ping: '<svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  open: '<svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 002-2V5h14v2a2 2 0 000 4v2a2 2 0 000 4v2H5v-2a2 2 0 00-2-2z"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  save: '<svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+};
+const ico = (n) => { const d = document.createElement('span'); d.innerHTML = ICONS[n] || ''; return d.firstChild || document.createTextNode(''); };
+
+const toastBox = el('div', { class: 'toasts' }); document.body.append(toastBox);
+function toast(msg, type = 'ok') { const t = el('div', { class: `toast ${type}` }, msg); toastBox.append(t); setTimeout(() => t.classList.add('out'), 3800); setTimeout(() => t.remove(), 4400); }
 
 async function api(path, opt = {}) {
   const r = await fetch(path, { ...opt, headers: { 'x-moe': '1', 'Content-Type': 'application/json', ...(opt.headers || {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
@@ -67,124 +243,190 @@ async function api(path, opt = {}) {
 const getJson = async (p) => (await api(p)).json();
 
 /** Bota iş gönderir, sonucu bekler (bot 20 sn'de bir kuyruğa bakar) */
-async function job(type, payload = {}, note) {
+async function job(type, payload = {}, note, quiet) {
   if (note) note.textContent = 'Bota iletildi, bekleniyor (en fazla ~25 sn)…';
-  const r = await (await api('/api/moe-job', { method: 'POST', body: { type, payload } })).json();
-  if (!r.id) throw new Error(r.error || 'iş oluşturulamadı');
-  for (let i = 0; i < 20; i += 1) {
-    await new Promise((x) => setTimeout(x, 2000));
-    const j = await getJson(`/api/moe-job?id=${r.id}`);
-    if (j?.status === 'done') return j.result;
-    if (j?.status === 'error') throw new Error(j.result?.error || 'hata');
-  }
-  throw new Error('Bot yanıt vermedi (kapalı olabilir)');
+  try {
+    const r = await (await api('/api/moe-job', { method: 'POST', body: { type, payload } })).json();
+    if (!r.id) throw new Error(r.error || 'iş oluşturulamadı');
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((x) => setTimeout(x, 2000));
+      const j = await getJson(`/api/moe-job?id=${r.id}`);
+      if (j?.status === 'done') { if (!quiet) toast('Tamamlandı'); return j.result; }
+      if (j?.status === 'error') throw new Error(j.result?.error || 'hata');
+    }
+    throw new Error('Bot yanıt vermedi (kapalı olabilir)');
+  } catch (e) { toast(e.message, 'err'); throw e; }
 }
 function ask(title, body, fields = []) {
   return new Promise((res) => {
     const inputs = fields.map((f) => el('input', { type: f.type || 'text', placeholder: f.ph || '' }));
     const close = (v) => { m.remove(); res(v); };
-    const m = el('div', { class: 'modal' }, el('div', {}, el('h2', {}, title), el('p', { class: 's' }, body), ...inputs, el('div', { class: 'row', style: 'margin-top:14px' },
+    const m = el('div', { class: 'modal' }, el('div', {}, el('h2', { style: 'font-size:22px' }, title), el('p', { class: 's', style: 'margin:6px 0 12px' }, body), ...inputs, el('div', { class: 'row', style: 'margin-top:14px' },
       el('button', { onclick: () => close(inputs.map((i) => i.value)) }, 'Tamam'), el('button', { class: 'g', onclick: () => close(null) }, 'Vazgeç'))));
     document.body.append(m); inputs[0]?.focus();
+    inputs[0]?.addEventListener('keydown', (e) => { if (e.key === 'Enter') close(inputs.map((i) => i.value)); });
   });
 }
+function countUp(r) {
+  r.querySelectorAll('.stat b').forEach((b) => {
+    const m = /^(\d+)(.*)$/.exec(b.textContent.trim()); if (!m) return;
+    const end = Number(m[1]); if (end < 2) return; const rest = m[2]; const t0 = performance.now();
+    (function step(n) { const k = Math.min(1, (n - t0) / 900); b.textContent = Math.round(end * (1 - (1 - k) ** 3)) + rest; if (k < 1) requestAnimationFrame(step); })(t0);
+  });
+}
+const pingHist = [];
+async function botStatus(chip) {
+  try {
+    const r = await getJson('/api/moe-data?k=snapshot'); const row = r?.[0];
+    const ok = row && Date.now() - new Date(row.updated_at).getTime() < 180000;
+    chip.className = `chip ${ok ? 'on' : 'off'}`;
+    chip.lastChild.textContent = ok ? `Bot çevrimiçi • ${row.value.ping} ms` : 'Bot yanıt vermiyor';
+    if (ok) { pingHist.push(row.value.ping); if (pingHist.length > 40) pingHist.shift(); }
+  } catch { /* yoksay */ }
+}
+let goPage = () => {};
+const head = (t, sub, icon) => el('div', {}, el('div', { class: 'hd' }, el('div', { class: 'ic' }, ico(icon || t)), el('div', {}, el('div', { class: 'k' }, 'HELLSTARS'), el('h2', {}, t))), sub ? el('p', { class: 's', style: 'margin-top:10px' }, sub) : null);
+async function snap() { const r = await getJson('/api/moe-data?k=snapshot'); return r?.[0] ?? null; }
+const stat = (label, val, icon, small) => el('div', { class: 'stat spot' }, el('div', { class: 'top' }, label, ico(icon)), el('b', { class: small ? 'sm2' : '' }, String(val)));
 
 // ───────── Giriş ─────────
 async function boot() {
   const me = await fetch('/api/moe-me').then((r) => r.json()).catch(() => ({ ok: false }));
   if (!me.ok) {
     const h = new URLSearchParams(location.search).get('hata');
-    root.replaceChildren(el('div', { class: 'login' }, el('div', { class: 'k' }, '★ HELLSTARS'), el('h1', {}, 'Yönetim Paneli'),
+    root.replaceChildren(el('div', { class: 'login spot' }, el('div', { class: 'star' }, '★'), el('div', { class: 'k' }, 'HELLSTARS'), el('h1', {}, 'Yönetim Paneli'),
       el('p', { class: 's' }, 'Sadece sunucu sahibi girebilir.'), el('br'),
       el('a', { class: 'btn', href: '/moe/giris' }, 'Discord ile giriş yap'),
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const pages = { Genel: pGenel, Moderasyon: pMod, Guard: pGuard, Seviyeler: pLevels, Ticketlar: pTickets, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole, 'Mesaj Oluşturucu': pBuilder };
-  const main = el('main'); const nav = el('nav', {}, el('div', { class: 'k' }, '★ HELLSTARS'));
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder }], ['SİSTEM', { Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const pages = Object.assign({}, ...groups.map((g) => g[1]));
+  const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
+  const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 15000);
   let timer = null;
   const go = async (name) => {
     clearInterval(timer); main.replaceChildren(el('p', { class: 's' }, 'Yükleniyor…'));
     [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
-    try { await pages[name](main, (fn, ms) => { timer = setInterval(fn, ms); }); } catch (e) { main.replaceChildren(el('p', { class: 'bad' }, `Hata: ${e.message}`)); }
+    try { await pages[name](main, (fn, ms) => { timer = setInterval(fn, ms); }); countUp(main); } catch (e) { main.replaceChildren(el('p', { class: 'bad' }, `Hata: ${e.message}`)); }
   };
-  for (const n of Object.keys(pages)) nav.append(el('a', { 'data-p': n, onclick: () => go(n) }, n));
-  nav.append(el('a', { class: 'out', href: '/moe/cikis' }, 'Çıkış'));
+  goPage = go;
+  for (const [g, items] of groups) { nav.append(el('div', { class: 'grp' }, g)); for (const n of Object.keys(items)) nav.append(el('a', { 'data-p': n, onclick: () => go(n) }, ico(n), n)); }
+  nav.append(el('div', { class: 'sp' }), el('a', { href: '/moe/cikis' }, ico('Çıkış'), 'Çıkış'));
   root.replaceChildren(el('div', { class: 'app' }, nav, main));
   go('Genel');
 }
 
-const head = (t, sub) => el('div', {}, el('div', { class: 'k' }, '★ HELLSTARS'), el('h2', {}, t), sub ? el('p', { class: 's' }, sub) : null);
-async function snap() { const r = await getJson('/api/moe-data?k=snapshot'); return r?.[0] ?? null; }
-
 // ───────── Genel ─────────
-async function pGenel(m) {
+function sparkSvg(arr) {
+  if (arr.length < 2) return '<svg class="spark" viewBox="0 0 300 80"></svg>';
+  const max = Math.max(...arr, 50); const min = Math.min(...arr, 0);
+  const pts = arr.map((v, i) => `${(i / (arr.length - 1)) * 300},${72 - ((v - min) / (max - min || 1)) * 62}`);
+  return `<svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a5a" stop-opacity=".45"/><stop offset="1" stop-color="#ff4a5a" stop-opacity="0"/></linearGradient></defs><path d="M0,80 L${pts.join(' L')} L300,80Z" fill="url(#sg)"/><polyline points="${pts.join(' ')}" fill="none" stroke="#ff4a5a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${pts[pts.length-1].split(',')[0]}" cy="${pts[pts.length-1].split(',')[1]}" r="4" fill="#fff"/></svg>`;
+}
+async function pGenel(m, every) {
   const s = await snap(); const v = s?.value;
-  if (!v) return m.replaceChildren(head('Genel'), el('p', { class: 's' }, 'Bot henüz veri göndermedi (Supabase kurulumu ya da bot kapalı).'));
+  if (!v) return m.replaceChildren(head('Genel'), el('p', { class: 's', style: 'margin-top:14px' }, 'Bot henüz veri göndermedi (Supabase kurulumu ya da bot kapalı).'));
   const stale = Date.now() - new Date(s.updated_at).getTime() > 180000;
-  const st = (l, val) => el('div', { class: 'stat' }, el('div', { class: 's' }, l), el('b', {}, String(val)));
-  m.replaceChildren(head('Genel', `Son güncelleme: ${ago(new Date(s.updated_at).getTime())}`),
-    stale ? el('p', { class: 'bad' }, 'Bot 3 dakikadır veri göndermiyor, kapalı olabilir.') : null,
-    el('div', { class: 'grid' }, st('Sunucu', v.guild), st('Üye', v.members), st('Ping', `${v.ping} ms`), st('Açık süre', `${Math.floor(v.uptime / 3600)} sa ${Math.floor((v.uptime % 3600) / 60)} dk`),
-      st('Açık ticket', v.tickets.open), st('Kapalı ticket', v.tickets.closed)));
+  const logs = await getJson('/api/moe-data?k=logs').catch(() => []);
+  const ranks = v.ranks ?? []; const counts = {};
+  for (const u of v.levels ?? []) counts[u.rank] = (counts[u.rank] || 0) + 1;
+  const maxc = Math.max(1, ...Object.values(counts));
+  const spark = el('div'); const draw = () => { spark.innerHTML = sparkSvg(pingHist.length > 1 ? pingHist : [v.ping, v.ping]); }; draw(); every(draw, 5000);
+  const up = `${Math.floor(v.uptime / 3600)} sa ${Math.floor((v.uptime % 3600) / 60)} dk`;
+  const gi = el('div', { class: 'gi' }, v.icon ? el('img', { src: v.icon, alt: '', onerror: (e) => e.target.replaceWith('★') }) : '★');
+  const hero = el('div', { class: 'hero2' }, el('div', { class: 'wm' }, '★'), el('div', { class: 'shine' }), gi, el('div', { style: 'position:relative' }, el('div', { class: 'k' }, 'HELLSTARS • YÖNETİM PANELİ'), el('h2', {}, v.guild), el('div', { class: 'pills' },
+    el('span', { class: `pill ${stale ? 'off' : ''}` }, el('i'), stale ? 'Bot yanıt vermiyor' : 'Bot çevrimiçi'), el('span', { class: 'pill' }, `Güncellendi: ${ago(new Date(s.updated_at).getTime())}`), el('span', { class: 'pill' }, `${v.members} üye`))));
+  m.replaceChildren(hero,
+    stale ? el('p', { class: 'bad', style: 'margin-top:10px' }, 'Bot 3 dakikadır veri göndermiyor, kapalı olabilir.') : null,
+    el('div', { class: 'grid' }, stat('Üye', v.members, 'users'), stat('Ping', `${v.ping} ms`, 'ping'), stat('Açık süre', up, 'clock', true), stat('Açık ticket', v.tickets.open, 'open'), stat('Kapalı ticket', v.tickets.closed, 'check')),
+    el('div', { class: 'cols' },
+      el('div', { class: 'box spot' }, el('h3', {}, ico('ping'), 'Ping (canlı)'), el('div', { class: 'pv' }, el('b', {}, `${v.ping}`), el('span', { class: 's' }, 'ms')), spark, el('p', { class: 's' }, 'Panel açıkken 15 saniyede bir ölçülür.')),
+      el('div', { class: 'box spot' }, el('h3', {}, ico('Seviyeler'), 'Rütbe dağılımı (ilk 50)'),
+        ...(ranks.length ? ranks : [{ name: 'Ash', color: 0xff4a5a }]).map((r) => el('div', { style: 'margin:9px 0' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('span', { style: `color:${hexc(r.color)};font-weight:700` }, r.name), el('span', { class: 's' }, counts[r.name] || 0)), el('div', { class: 'bar' }, el('i', { style: `width:${((counts[r.name] || 0) / maxc) * 100}%` })))))),
+    el('div', { class: 'cols' },
+      el('div', { class: 'box spot' }, el('h3', {}, ico('Konsol'), 'Son kayıtlar'), (Array.isArray(logs) && logs.length) ? el('div', { class: 'log', style: 'height:auto;max-height:200px;padding:0' }, ...logs.slice(0, 6).reverse().map((r) => el('div', { class: r.level }, r.text))) : el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), 'Henüz kayıt yok')),
+      el('div', { class: 'box spot' }, el('h3', {}, ico('play'), 'Hızlı işlemler'), el('div', { class: 'row' },
+        el('button', { onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await job('backup', {}, null); } catch { /* toast */ } b.disabled = false; } }, ico('save'), 'Şimdi yedek al'),
+        el('button', { class: 'g', onclick: () => goPage('Konsol') }, ico('Konsol'), 'Konsolu aç'),
+        el('button', { class: 'g', onclick: () => goPage('Mesaj Oluşturucu') }, ico('send'), 'Mesaj gönder')))));
 }
 
 // ───────── Moderasyon ─────────
 async function pMod(m) {
-  const out = el('div'); const note = el('p', { class: 's' });
+  const out = el('div'); const note = el('p', { class: 's', style: 'margin-top:8px' });
   const q = el('input', { placeholder: 'Kullanıcı adı ya da ID' });
   const search = async () => {
     out.replaceChildren(); if (!q.value.trim()) return;
     try {
-      const u = await job('lookup', { query: q.value.trim() }, note); note.textContent = '';
-      if (!u.found) return out.replaceChildren(el('p', { class: 's' }, 'Bulunamadı.'));
-      const reason = el('input', { placeholder: 'Sebep (zorunlu)' }); const mins = el('input', { type: 'number', value: 10, min: 1, placeholder: 'dk' });
-      const act = el('select', {}, ...[['warn', 'Uyar'], ['timeout', 'Sustur (timeout)'], ['untimeout', 'Susturmayı kaldır'], ['kick', 'At'], ['ban', 'Banla']].map(([v, l]) => el('option', { value: v }, l)));
-      const msg = el('p', { class: 's' });
+      const u = await job('lookup', { query: q.value.trim() }, note, true); note.textContent = '';
+      if (!u.found) return out.replaceChildren(el('p', { class: 's', style: 'margin-top:12px' }, 'Bulunamadı.'));
+      const reason = el('input', { placeholder: 'Sebep (zorunlu)' }); const mins = el('input', { type: 'number', value: 10, min: 1 });
+      let act = 'warn'; const seg = el('div', { class: 'seg' });
+      const acts = [['warn', 'Uyar'], ['timeout', 'Sustur'], ['untimeout', 'Susturmayı kaldır'], ['kick', 'At'], ['ban', 'Banla']];
+      const drawSeg = () => seg.replaceChildren(...acts.map(([v, l]) => el('button', { class: `g sm ${act === v ? 'on' : ''}`, onclick: () => { act = v; drawSeg(); } }, l)));
+      drawSeg();
+      const msg = el('p', { class: 's', style: 'margin-top:8px' });
       out.replaceChildren(
-        el('div', { class: 'box' }, el('div', { class: 'row' }, el('img', { src: u.avatar, width: 56, height: 56, style: 'border-radius:50%' }), el('div', {}, el('b', {}, u.name), el('div', { class: 's' }, `${u.username} • ${u.id}`))),
+        el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('img', { src: u.avatar, width: 60, height: 60, style: 'border-radius:50%;border:2px solid #ff4a5a' }), el('div', {}, el('b', { style: 'font-size:18px' }, u.name), el('div', { class: 's' }, `${u.username} • ${u.id}`))),
           el('p', { class: 's', style: 'margin-top:10px' }, `Hesap: ${fmtT(u.created)} • Katılım: ${fmtT(u.joined)}`),
           el('div', {}, ...u.roles.map((r) => el('span', { class: 'tag' }, r))),
-          u.level ? el('p', { style: 'margin-top:8px' }, `Seviye ${u.level.lvl} • ${u.level.xp} XP • ${u.level.m} mesaj • ${u.level.v} dk ses`) : null,
+          u.level ? el('p', { style: 'margin-top:8px' }, `★ Seviye ${u.level.lvl} • ${u.level.xp} XP • ${u.level.m} mesaj • ${u.level.v} dk ses`) : null,
           u.timeoutUntil && u.timeoutUntil > Date.now() ? el('p', { class: 'bad' }, `Susturulmuş: ${fmtT(u.timeoutUntil)} tarihine kadar`) : null),
-        el('div', { class: 'box' }, el('b', {}, 'Sicil (son uyarılar)'), u.warns.length ? el('table', {}, ...u.warns.map((w) => el('tr', {}, el('td', {}, fmtT(w.at)), el('td', {}, w.reason)))) : el('p', { class: 's' }, 'Kayıt yok.')),
-        el('div', { class: 'box' }, el('b', {}, 'Ceza işlemleri'), el('p', { class: 's' }, 'Her işlem onay ister ve bot log kanalına yazılır.'),
-          el('label', {}, 'İşlem'), act, el('label', {}, 'Süre (sadece timeout, dakika)'), mins, el('label', {}, 'Sebep'), reason,
-          el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'd', onclick: async (e) => {
-            if (!reason.value.trim()) { msg.textContent = 'Sebep zorunlu.'; return; }
-            if (!confirm(`${u.name} için "${act.selectedOptions[0].text}" uygulanacak. Emin misin?`)) return;
-            e.target.disabled = true;
-            try { const r = await job('punish', { userId: u.id, action: act.value, minutes: Number(mins.value), reason: reason.value.trim() }, msg); msg.textContent = `Tamam: ${r.res}`; msg.className = 'ok'; } catch (er) { msg.textContent = er.message; msg.className = 'bad'; }
-            e.target.disabled = false;
+        el('div', { class: 'box spot' }, el('h3', {}, ico('Moderasyon'), 'Sicil (son uyarılar)'), u.warns.length ? el('table', {}, ...u.warns.map((w) => el('tr', {}, el('td', {}, fmtT(w.at)), el('td', {}, w.reason)))) : el('p', { class: 's' }, 'Kayıt yok.')),
+        el('div', { class: 'box spot' }, el('h3', {}, ico('trash'), 'Ceza işlemleri'), el('p', { class: 's' }, 'Her işlem onay ister ve bot log kanalına yazılır.'),
+          el('label', {}, 'İşlem'), seg, el('label', {}, 'Süre (sadece sustur, dakika)'), mins, el('label', {}, 'Sebep'), reason,
+          el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { class: 'd', onclick: async (e) => {
+            const b = e.currentTarget;
+            if (!reason.value.trim()) { msg.textContent = 'Sebep zorunlu.'; msg.className = 'bad'; return; }
+            if (!confirm(`${u.name} için "${acts.find((a) => a[0] === act)[1]}" uygulanacak. Emin misin?`)) return;
+            b.disabled = true;
+            try { const r = await job('punish', { userId: u.id, action: act, minutes: Number(mins.value), reason: reason.value.trim() }, msg, true); msg.textContent = ''; toast(`Tamam: ${r.res}`); } catch (er) { msg.textContent = er.message; msg.className = 'bad'; }
+            b.disabled = false;
           } }, 'Uygula')), msg));
     } catch (e) { note.textContent = e.message; }
   };
-  m.replaceChildren(head('Moderasyon', 'Üye ara, sicilini gör, ceza uygula.'), el('div', { class: 'row', style: 'margin-top:14px' }, el('div', { class: 'fl' }, q), el('button', { onclick: search }, 'Ara')), note, out);
+  m.replaceChildren(head('Moderasyon', 'Üye ara, sicilini gör, ceza uygula.'), el('div', { class: 'row', style: 'margin-top:16px' }, el('div', { class: 'fl' }, q), el('button', { onclick: search }, 'Ara')), note, out);
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') search(); });
 }
 
 // ───────── Guard ─────────
 async function pGuard(m) {
   const s = (await snap())?.value; const g = s?.guard ?? {}; const note = el('p', { class: 's' });
-  const run = (on) => async () => { if (!confirm(on ? 'Panik modu AÇILSIN mı? Sunucu kilitlenir.' : 'Panik modu kapatılsın mı?')) return; try { await job('panic', { on }, note); note.textContent = 'Tamam'; } catch (e) { note.textContent = e.message; } };
-  m.replaceChildren(head('Guard'), el('div', { class: 'box' }, el('p', {}, 'Guard: ', el('b', { class: g.enabled ? 'ok' : 'bad' }, g.enabled === null ? 'bilinmiyor' : g.enabled ? 'açık' : 'kapalı')),
-    el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'd', onclick: run(true) }, 'Panik modunu aç'), el('button', { class: 'g', onclick: run(false) }, 'Panik modunu kapat')), note),
-    el('div', { class: 'box' }, el('b', {}, 'Son kayıtlar'), el('table', {}, ...(g.history ?? []).map((h) => el('tr', {}, el('td', {}, fmtT(h.at)), el('td', {}, h.text))))));
+  const on = g.enabled === true;
+  const run = (v) => async () => { if (!confirm(v ? 'Panik modu AÇILSIN mı? Sunucu kilitlenir.' : 'Panik modu kapatılsın mı?')) return; try { await job('panic', { on: v }, note, true); note.textContent = ''; toast(v ? 'Panik modu açıldı' : 'Panik modu kapatıldı'); } catch { /* toast */ } };
+  m.replaceChildren(head('Guard', 'Sunucu koruma durumu'),
+    el('div', { class: 'box spot' }, el('div', { class: 'big' }, el('div', { class: `shield ${on ? 'on' : 'off'}` }, ico('Moderasyon')),
+      el('div', {}, el('div', { class: 's' }, 'Koruma'), el('b', { style: 'font-size:24px', class: on ? 'ok' : 'bad' }, g.enabled === null || g.enabled === undefined ? 'bilinmiyor' : on ? 'Açık' : 'Kapalı'), el('div', { class: 's' }, g.panic ? 'Panik modu AÇIK' : 'Panik modu kapalı')),
+      el('div', { class: 'row', style: 'margin-left:auto' }, el('button', { class: 'd', onclick: run(true) }, 'Panik modunu aç'), el('button', { class: 'g', onclick: run(false) }, 'Panik modunu kapat'))), note),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('Konsol'), 'Son kayıtlar'), (g.history ?? []).length ? el('table', {}, ...g.history.map((h) => el('tr', {}, el('td', {}, fmtT(h.at)), el('td', {}, h.text)))) : el('p', { class: 's' }, 'Kayıt yok.')));
 }
 
 // ───────── Seviyeler ─────────
 async function pLevels(m) {
-  const v = (await snap())?.value;
-  m.replaceChildren(head('Seviyeler', 'En yüksek 50 üye'), el('div', { class: 'box' }, el('table', {}, el('tr', {}, ...['#', 'Üye', 'Rütbe', 'Seviye', 'XP', 'Mesaj', 'Ses (dk)'].map((h) => el('th', {}, h))),
-    ...(v?.levels ?? []).map((u, i) => el('tr', {}, el('td', {}, i + 1), el('td', {}, u.name), el('td', {}, u.rank), el('td', {}, u.lvl), el('td', {}, u.xp), el('td', {}, u.m), el('td', {}, u.v))))));
+  const v = (await snap())?.value; const list = v?.levels ?? []; const base = v?.base ?? 40;
+  const xpFor = (n) => (n <= 0 ? 0 : Math.round(base * n ** 1.5));
+  const rc = Object.fromEntries((v?.ranks ?? []).map((r) => [r.name, hexc(r.color)]));
+  const top3 = list.slice(0, 3);
+  const pod = (u, i) => el('div', { class: `c spot ${i === 0 ? 'f' : ''}` }, i === 0 ? el('div', { class: 'crown' }, '♛') : null, el('div', { class: 'av' }, (u.name || '?')[0].toUpperCase()), el('div', { class: 'n' }, u.name), el('div', { class: 'm', style: `color:${rc[u.rank] || '#fff'}` }, `${u.rank} • seviye ${u.lvl}`), el('div', { class: 'm' }, `${u.xp} XP`));
+  const order = top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3;
+  m.replaceChildren(head('Seviyeler', 'En yüksek 50 üye'),
+    top3.length ? el('div', { class: 'pod' }, ...order.map((u) => pod(u, top3.indexOf(u)))) : null,
+    el('div', { class: 'box spot' }, el('table', {}, el('tr', {}, ...['#', 'Üye', 'Rütbe', 'İlerleme', 'XP', 'Mesaj', 'Ses'].map((h) => el('th', {}, h))),
+      ...list.map((u, i) => {
+        const cur = xpFor(u.lvl); const nx = xpFor(u.lvl + 1); const pct = Math.max(0, Math.min(100, ((u.xp - cur) / (nx - cur || 1)) * 100));
+        return el('tr', {}, el('td', {}, i + 1), el('td', {}, el('div', { class: 'row', style: 'gap:10px' }, el('div', { class: 'av', style: 'width:30px;height:30px;font-size:13px' }, (u.name || '?')[0].toUpperCase()), u.name)),
+          el('td', {}, el('span', { class: 'badge', style: `color:${rc[u.rank] || '#fff'}` }, u.rank)), el('td', { style: 'min-width:140px' }, el('div', { class: 's' }, `Seviye ${u.lvl}`), el('div', { class: 'bar' }, el('i', { style: `width:${pct}%` }))),
+          el('td', {}, u.xp), el('td', {}, u.m), el('td', {}, `${u.v} dk`));
+      }))));
 }
 
 // ───────── Ticketlar ─────────
 async function pTickets(m) {
   const v = (await snap())?.value; const tr = await getJson('/api/moe-data?k=transcripts');
-  m.replaceChildren(head('Ticketlar'), el('div', { class: 'grid' }, el('div', { class: 'stat' }, el('div', { class: 's' }, 'Açık'), el('b', {}, v?.tickets.open ?? '-')), el('div', { class: 'stat' }, el('div', { class: 's' }, 'Kapalı'), el('b', {}, v?.tickets.closed ?? '-'))),
-    el('div', { class: 'box' }, el('b', {}, 'Son ticketlar'), el('table', {}, ...(v?.tickets.list ?? []).slice().reverse().map((t) => el('tr', {}, el('td', {}, `#${t.n}`), el('td', {}, t.type), el('td', {}, t.status), el('td', {}, fmtT(t.at)))))),
-    el('div', { class: 'box' }, el('b', {}, 'Açık transcriptler (3 gün)'), el('table', {}, ...(Array.isArray(tr) ? tr : []).map((t) => el('tr', {}, el('td', {}, `#${t.number ?? '?'}`), el('td', {}, `${ago(new Date(t.created_at).getTime())}`), el('td', {}, el('a', { href: `/t/${t.token}`, target: '_blank', style: 'color:#ff7a86' }, 'Aç')))))));
+  m.replaceChildren(head('Ticketlar'), el('div', { class: 'grid' }, stat('Açık', v?.tickets.open ?? '-', 'open'), stat('Kapalı', v?.tickets.closed ?? '-', 'check')),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('Ticketlar'), 'Son ticketlar'), (v?.tickets.list ?? []).length ? el('table', {}, ...(v.tickets.list).slice().reverse().map((t) => el('tr', {}, el('td', {}, `#${t.n}`), el('td', {}, t.type), el('td', {}, el('span', { class: `badge ${t.status === 'closed' ? 'warnc' : 'ok'}` }, t.status === 'closed' ? 'kapalı' : 'açık')), el('td', {}, fmtT(t.at))))) : el('p', { class: 's' }, 'Kayıt yok.')),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('save'), 'Açık transcriptler (3 gün)'), (Array.isArray(tr) && tr.length) ? el('table', {}, ...tr.map((t) => el('tr', {}, el('td', {}, `#${t.number ?? '?'}`), el('td', {}, t.type || ''), el('td', {}, ago(new Date(t.created_at).getTime())), el('td', {}, el('a', { href: `/t/${t.token}`, target: '_blank', rel: 'noopener', style: 'color:#ff7a86' }, 'Aç'))))) : el('p', { class: 's' }, 'Açık transcript yok.')));
 }
 
 // ───────── Yedekler ─────────
@@ -198,6 +440,7 @@ async function decryptBackup(buf, pass) {
 }
 async function pBackups(m) {
   const list = await getJson('/api/moe-data?k=backups'); const note = el('p', { class: 's' });
+  const arr = Array.isArray(list) ? list : [];
   const dl = async (b) => {
     const r = await ask('Yedeği indir', 'Yedek şifresini gir. Şifre sadece tarayıcında kullanılır, sunucuya gitmez.', [{ type: 'password', ph: 'Yedek şifresi' }]);
     if (!r?.[0]) return;
@@ -205,41 +448,47 @@ async function pBackups(m) {
       note.textContent = 'İndiriliyor ve çözülüyor…';
       const enc = await (await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`)).arrayBuffer();
       const zip = await decryptBackup(enc, r[0]);
-      const a = el('a', { href: URL.createObjectURL(new Blob([zip], { type: 'application/zip' })), download: b.name.replace('.hsb', '.zip') }); a.click(); note.textContent = 'İndirildi.';
-    } catch (e) { note.textContent = e.message; }
+      el('a', { href: URL.createObjectURL(new Blob([zip], { type: 'application/zip' })), download: b.name.replace('.hsb', '.zip') }).click(); note.textContent = ''; toast('İndirildi');
+    } catch (e) { note.textContent = ''; toast(e.message, 'err'); }
   };
-  const del = async (b) => { if (!confirm(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); pBackups(m); };
+  const del = async (b) => { if (!confirm(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); toast('Silindi'); pBackups(m); };
   m.replaceChildren(head('Yedekler', 'Her pazar 04:00 otomatik, son 3 yedek tutulur. Dosyalar şifreli saklanır.'),
-    el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { onclick: async (e) => { e.target.disabled = true; try { const r = await job('backup', {}, note); note.textContent = `Yedek alındı: ${r.name}`; pBackups(m); } catch (er) { note.textContent = er.message; e.target.disabled = false; } } }, 'Şimdi yedek al')), note,
-    el('div', { class: 'box' }, el('table', {}, el('tr', {}, ...['Yedek', 'Boyut', 'Dosya', 'Zaman', ''].map((h) => el('th', {}, h))),
-      ...(Array.isArray(list) ? list : []).map((b) => el('tr', {}, el('td', {}, b.name), el('td', {}, sz(b.size)), el('td', {}, b.files), el('td', {}, ago(new Date(b.created_at).getTime())),
-        el('td', {}, el('button', { class: 'g', onclick: () => dl(b) }, 'İndir'), ' ', el('button', { class: 'g', onclick: () => del(b) }, 'Sil')))))));
+    el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('div', {}, el('b', {}, 'Elle yedek al'), el('div', { class: 's' }, arr[0] ? `Son yedek: ${ago(new Date(arr[0].created_at).getTime())}` : 'Henüz yedek yok')),
+      el('button', { onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await job('backup', {}, note, true); note.textContent = ''; toast(`Yedek alındı: ${r.name}`); pBackups(m); } catch { note.textContent = ''; b.disabled = false; } } }, ico('save'), 'Şimdi yedek al')), note),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('Yedekler'), `Yedekler (${arr.length}/3)`),
+      ...(arr.length ? arr.map((b) => el('div', { class: 'bk' }, el('div', { class: 'ic2' }, ico('Yedekler')), el('div', { class: 'inf' }, el('b', {}, b.name), el('div', { class: 's' }, `${sz(b.size)} • ${b.files} dosya • ${ago(new Date(b.created_at).getTime())} • ${b.reason || ''}`)),
+        el('button', { class: 'g sm', onclick: () => dl(b) }, ico('save'), 'İndir'), el('button', { class: 'g sm', onclick: () => del(b) }, ico('trash')))) : [el('p', { class: 's' }, 'Yedek yok.')])));
 }
 
 // ───────── Güncellemeler ─────────
 async function pUpdates(m) {
-  const list = await getJson('/api/moe-data?k=updates');
-  const files = (l, sym) => (l ?? []).map((f) => el('div', { class: 's' }, `${sym} ${f.f}${f.dl !== undefined ? ` (${f.dl >= 0 ? '+' : ''}${f.dl} satır)` : f.l ? ` (${f.l} satır)` : ''}`));
+  const list = await getJson('/api/moe-data?k=updates'); const arr = Array.isArray(list) ? list : [];
+  const chips = (l, cls, sym) => (l ?? []).map((f) => el('span', { class: `chg ${cls}` }, `${sym} ${f.f}${f.dl !== undefined ? ` (${f.dl >= 0 ? '+' : ''}${f.dl})` : ''}`));
   m.replaceChildren(head('Güncelleme Geçmişi', 'Bot her açıldığında dosyaları karşılaştırır. Sadece dosya adı, boyut ve satır sayısı tutulur, içerik tutulmaz.'),
-    ...(Array.isArray(list) ? list : []).map((u) => el('div', { class: 'box' }, el('div', { class: 'row' }, el('b', {}, `${u.version || ''} ${u.title || ''}`.trim() || 'Güncelleme'), el('span', { class: 's' }, fmtT(new Date(u.created_at).getTime()))),
-      el('p', { class: 's' }, `${u.added?.length ?? 0} eklendi • ${u.changed?.length ?? 0} değişti • ${u.removed?.length ?? 0} silindi`),
-      ...files(u.added, '+'), ...files(u.changed, '~'), ...files(u.removed, '-'))));
+    arr.length ? el('div', { class: 'tl' }, ...arr.map((u) => el('div', { class: 'it' }, el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('b', {}, `${u.version || ''} ${u.title || ''}`.trim() || 'Güncelleme'), el('span', { class: 's' }, fmtT(new Date(u.created_at).getTime()))),
+      el('p', { class: 's', style: 'margin:6px 0' }, `${u.added?.length ?? 0} eklendi • ${u.changed?.length ?? 0} değişti • ${u.removed?.length ?? 0} silindi`),
+      el('div', {}, ...chips(u.added, 'a', '+'), ...chips(u.changed, 'c', '~'), ...chips(u.removed, 'r', '−')))))) : el('p', { class: 's', style: 'margin-top:14px' }, 'Henüz kayıt yok. Bot dosyalar değişince açılışta kaydeder.'));
 }
 
 // ───────── Konsol ─────────
 async function pConsole(m, every) {
-  const box = el('div', { class: 'log' }); const note = el('p', { class: 's' });
-  const load = async () => {
-    const rows = await getJson('/api/moe-data?k=logs'); const bottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
-    box.replaceChildren(...(Array.isArray(rows) ? rows.slice().reverse() : []).map((r) => el('div', { class: r.level }, `${new Date(r.created_at).toLocaleTimeString('tr-TR')}  ${r.text}`)));
+  const box = el('div', { class: 'log' }); const note = el('p', { class: 's' }); let filter = 'all';
+  const segs = el('div', { class: 'seg' }); let rows = [];
+  const paint = () => {
+    const bottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.replaceChildren(...rows.filter((r) => filter === 'all' || r.level === filter).map((r) => el('div', { class: r.level }, el('span', { class: 't' }, new Date(r.created_at).toLocaleTimeString('tr-TR')), r.text)));
     if (bottom) box.scrollTop = box.scrollHeight;
   };
-  const act = (type, label, danger) => el('button', { class: danger ? 'd' : 'g', onclick: async () => { if (danger && !confirm(`${label}?`)) return; try { await job(type, {}, note); note.textContent = 'Tamam'; } catch (e) { note.textContent = e.message; } } }, label);
+  const drawSeg = () => segs.replaceChildren(...[['all', 'Hepsi'], ['warn', 'Uyarı'], ['error', 'Hata']].map(([v, l]) => el('button', { class: `g sm ${filter === v ? 'on' : ''}`, onclick: () => { filter = v; drawSeg(); paint(); } }, l)));
+  drawSeg();
+  const load = async () => { const r = await getJson('/api/moe-data?k=logs'); rows = Array.isArray(r) ? r.slice().reverse() : []; paint(); };
+  const act = (type, label, danger) => el('button', { class: danger ? 'd' : 'g', onclick: async () => { if (danger && !confirm(`${label}?`)) return; try { await job(type, {}, note, true); note.textContent = ''; toast('Tamam'); } catch { note.textContent = ''; } } }, label);
   const ch = el('input', { placeholder: 'Kanal ID', value: localStorage.getItem('moe_ch') || '' }); const tx = el('input', { placeholder: 'Bota yazdırılacak mesaj' });
-  m.replaceChildren(head('Konsol', 'Botun canlı kaydı (5 sn\'de bir yenilenir).'), el('div', { class: 'box' }, box),
-    el('div', { class: 'row', style: 'margin-top:12px' }, act('restart', 'Botu yeniden başlat', true), act('backup', 'Yedek al'), act('reload', 'Yenile')), note,
-    el('div', { class: 'box' }, el('b', {}, 'Bota yazı yazdır'), el('div', { class: 'row', style: 'margin-top:8px' }, el('div', { class: 'fl' }, ch), el('div', { class: 'fl' }, tx),
-      el('button', { onclick: async () => { localStorage.setItem('moe_ch', ch.value); try { await job('say', { channelId: ch.value.trim(), content: tx.value }, note); note.textContent = 'Gönderildi'; tx.value = ''; } catch (e) { note.textContent = e.message; } } }, 'Gönder')),
+  m.replaceChildren(head('Konsol', 'Botun canlı kaydı (5 sn\'de bir yenilenir).'), el('div', { class: 'row', style: 'margin-top:14px' }, segs),
+    el('div', { class: 'term', style: 'margin-top:12px' }, el('div', { class: 'bar2' }, el('i'), el('i'), el('i'), el('span', {}, 'hellstars-bot — canlı')), box),
+    el('div', { class: 'row', style: 'margin-top:14px' }, act('restart', 'Botu yeniden başlat', true), act('backup', 'Yedek al'), act('reload', 'Yenile')), note,
+    el('div', { class: 'box spot' }, el('h3', {}, ico('send'), 'Bota yazı yazdır'), el('div', { class: 'row' }, el('div', { class: 'fl' }, ch), el('div', { class: 'fl' }, tx),
+      el('button', { onclick: async () => { localStorage.setItem('moe_ch', ch.value); try { await job('say', { channelId: ch.value.trim(), content: tx.value }, note, true); note.textContent = ''; toast('Gönderildi'); tx.value = ''; } catch { note.textContent = ''; } } }, ico('send'), 'Gönder')),
       el('p', { class: 's' }, 'Sadece bot komutları ve mesaj gönderme. Sunucuda rastgele komut çalıştırılmaz.')));
   await load(); box.scrollTop = box.scrollHeight; every(load, 5000);
 }
@@ -258,23 +507,23 @@ function pBuilder(m) {
       el('label', { style: 'margin-top:26px' }, el('input', { type: 'checkbox', style: 'width:auto', checked: st.spoiler, onchange: (e) => { st.spoiler = e.target.checked; } }), ' Spoiler')));
     st.blocks.forEach((b, i) => {
       const box = el('div', { class: 'blk' }, el('div', { class: 'row' }, el('b', {}, { text: 'Yazı', sep: 'Ayraç', gallery: 'Galeri', buttons: 'Butonlar' }[b.type]),
-        el('button', { class: 'g', onclick: () => { if (i > 0) { st.blocks.splice(i - 1, 0, st.blocks.splice(i, 1)[0]); draw(); } } }, '↑'),
-        el('button', { class: 'g', onclick: () => { if (i < st.blocks.length - 1) { st.blocks.splice(i + 1, 0, st.blocks.splice(i, 1)[0]); draw(); } } }, '↓'),
-        el('button', { class: 'g', onclick: () => { st.blocks.splice(i, 1); draw(); } }, 'Sil')));
+        el('button', { class: 'g sm', onclick: () => { if (i > 0) { st.blocks.splice(i - 1, 0, st.blocks.splice(i, 1)[0]); draw(); } } }, '↑'),
+        el('button', { class: 'g sm', onclick: () => { if (i < st.blocks.length - 1) { st.blocks.splice(i + 1, 0, st.blocks.splice(i, 1)[0]); draw(); } } }, '↓'),
+        el('button', { class: 'g sm', onclick: () => { st.blocks.splice(i, 1); draw(); } }, 'Sil')));
       if (b.type === 'text') box.append(el('textarea', { value: b.text, oninput: (e) => { b.text = e.target.value; pv(); } }), el('label', {}, 'Sağ üst küçük görsel (isteğe bağlı, link)'), el('input', { value: b.thumb || '', oninput: (e) => { b.thumb = e.target.value; } }));
       if (b.type === 'sep') box.append(el('label', {}, el('input', { type: 'checkbox', style: 'width:auto', checked: b.divider !== false, onchange: (e) => { b.divider = e.target.checked; pv(); } }), ' Çizgi görünsün'), el('label', {}, el('input', { type: 'checkbox', style: 'width:auto', checked: !!b.large, onchange: (e) => { b.large = e.target.checked; pv(); } }), ' Geniş boşluk'));
       if (b.type === 'gallery') box.append(el('label', {}, 'Görsel linkleri (her satıra bir tane)'), el('textarea', { value: (b.images || []).join('\n'), oninput: (e) => { b.images = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); } }));
       if (b.type === 'buttons') {
         b.buttons ??= [];
-        b.buttons.forEach((x, j) => box.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('input', { class: 'fl', placeholder: 'Yazı', value: x.label || '', oninput: (e) => { x.label = e.target.value; } }), el('input', { class: 'fl', placeholder: 'Link (boşsa renkli buton)', value: x.url || '', oninput: (e) => { x.url = e.target.value; } }),
+        b.buttons.forEach((x, j) => box.append(el('div', { class: 'row', style: 'margin-top:8px' }, el('input', { class: 'fl', placeholder: 'Yazı', value: x.label || '', oninput: (e) => { x.label = e.target.value; pv(); } }), el('input', { class: 'fl', placeholder: 'Link (boşsa renkli buton)', value: x.url || '', oninput: (e) => { x.url = e.target.value; } }),
           el('select', { onchange: (e) => { x.style = e.target.value; } }, ...['primary', 'secondary', 'success', 'danger'].map((s) => el('option', { value: s, selected: x.style === s }, { primary: 'Mavi', secondary: 'Gri', success: 'Yeşil', danger: 'Kırmızı' }[s]))),
-          el('button', { class: 'g', onclick: () => { b.buttons.splice(j, 1); draw(); } }, 'x'))));
-        if (b.buttons.length < 5) box.append(el('button', { class: 'g', style: 'margin-top:8px', onclick: () => { b.buttons.push({ label: 'Buton', style: 'secondary' }); draw(); } }, '+ Buton'));
+          el('button', { class: 'g sm', onclick: () => { b.buttons.splice(j, 1); draw(); } }, 'x'))));
+        if (b.buttons.length < 5) box.append(el('button', { class: 'g sm', style: 'margin-top:8px', onclick: () => { b.buttons.push({ label: 'Buton', style: 'secondary' }); draw(); } }, '+ Buton'));
         box.append(el('p', { class: 's' }, 'Link girersen buton linke gider. Link yoksa renkli buton sadece görünümdür.'));
       }
       view.append(box);
     });
-    view.append(el('div', { class: 'row', style: 'margin-top:12px' }, ...[['text', '+ Yazı'], ['sep', '+ Ayraç'], ['gallery', '+ Galeri'], ['buttons', '+ Butonlar']].map(([t, l]) => el('button', { class: 'g', onclick: () => { st.blocks.push(t === 'text' ? { type: t, text: '' } : t === 'sep' ? { type: t, divider: true } : { type: t }); draw(); } }, l))));
+    view.append(el('div', { class: 'row', style: 'margin-top:12px' }, ...[['text', '+ Yazı'], ['sep', '+ Ayraç'], ['gallery', '+ Galeri'], ['buttons', '+ Butonlar']].map(([t, l]) => el('button', { class: 'g sm', onclick: () => { st.blocks.push(t === 'text' ? { type: t, text: '' } : t === 'sep' ? { type: t, divider: true } : { type: t }); draw(); } }, l))));
     pv();
   };
   const pv = () => {
@@ -293,10 +542,10 @@ function pBuilder(m) {
     localStorage.setItem('moe_ch', ch.value);
     if (!confirm('Mesaj bu kanala gönderilsin mi?')) return;
     const payload = st.mode === 'text' ? { mode: 'text', channelId: ch.value.trim(), content: st.content } : { mode: 'card', channelId: ch.value.trim(), card: { accent: st.accent, spoiler: st.spoiler, blocks: st.blocks } };
-    try { await job('send', payload, note); note.textContent = 'Gönderildi'; note.className = 'ok'; } catch (e) { note.textContent = e.message; note.className = 'bad'; }
+    try { await job('send', payload, note, true); note.textContent = ''; toast('Mesaj gönderildi'); } catch { note.textContent = ''; }
   };
-  m.replaceChildren(head('Mesaj Oluşturucu', 'Botla mesaj ya da kart gönder.'), el('div', { class: 'box' }, view), el('div', { class: 'box' }, el('b', {}, 'Önizleme (yaklaşık)'), prev),
-    el('div', { class: 'box' }, el('div', { class: 'row' }, el('div', { class: 'fl' }, ch), el('button', { onclick: send }, 'Gönder')), note));
+  m.replaceChildren(head('Mesaj Oluşturucu', 'Botla mesaj ya da kart gönder.'), el('div', { class: 'box spot' }, view), el('div', { class: 'box spot' }, el('h3', {}, ico('Genel'), 'Önizleme (yaklaşık)'), prev),
+    el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('div', { class: 'fl' }, ch), el('button', { onclick: send }, ico('send'), 'Gönder')), note));
   draw();
 }
 
