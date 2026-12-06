@@ -157,13 +157,10 @@ function showPresence(data) {
   const emoji = custom && custom.emoji && !custom.emoji.id ? custom.emoji.name : "";
   setLine("user-custom", custom ? [emoji, custom.state].filter(Boolean).join(" ") : "");
 
-  // Line 1: Spotify (only while a track is playing).
-  const song = data.listening_to_spotify && data.spotify
-    ? "\u266B Listening to " + data.spotify.song + " \u2014 " + data.spotify.artist
-    : "";
-  setLine("user-activity", song);
+  // Spotify card (only while a track is playing).
+  showSpotify(data.listening_to_spotify && data.spotify ? data.spotify : null);
 
-  // Line 2: game or other activity. Spotify and custom status are skipped,
+  // Game or other activity. Spotify and custom status are skipped,
   // so both can be shown at the same time. Games (type 0) come first.
   const others = activities.filter((a) => a.type !== 4 && a.id !== "spotify:1");
   const game = others.find((a) => a.type === 0) || others[0];
@@ -176,11 +173,73 @@ function showPresence(data) {
   setLine("user-game", gameText);
 }
 
+
+// ---------- Spotify now-playing card ----------
+let spotifyTrack = null;
+let spotifyTimer = null;
+const fmtTime = (ms) => {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
+};
+
+function tickSpotify() {
+  const track = spotifyTrack;
+  if (!track || !track.start || !track.end) return;
+  const length = track.end - track.start;
+  const done = Math.min(Math.max(Date.now() - track.start, 0), length);
+  byId("sp-fill").style.width = (length ? (done / length) * 100 : 0) + "%";
+  byId("sp-cur").textContent = fmtTime(done);
+  byId("sp-len").textContent = fmtTime(length);
+}
+
+function showSpotify(track) {
+  const box = byId("user-spotify");
+  if (!track) {
+    spotifyTrack = null;
+    clearInterval(spotifyTimer);
+    spotifyTimer = null;
+    box.hidden = true;
+    return;
+  }
+  const changed = !spotifyTrack || spotifyTrack.song !== track.song || spotifyTrack.artist !== track.artist;
+  spotifyTrack = track;
+  const timed = Boolean(track.start && track.end);
+  byId("sp-bar").hidden = !timed;
+  byId("sp-time").hidden = !timed;
+  if (changed) {
+    byId("sp-song").textContent = track.song || "";
+    byId("sp-artist").textContent = track.artist || "";
+    const art = byId("sp-art");
+    art.onerror = () => { art.hidden = true; };
+    if (track.art && /^https:\/\/i\.scdn\.co\//.test(track.art)) {
+      art.src = track.art;
+      art.hidden = false;
+      box.style.setProperty("--sp-art", 'url("' + track.art + '")');
+    } else {
+      art.hidden = true;
+      box.style.removeProperty("--sp-art");
+    }
+    // Long titles scroll: duplicate the text once and let CSS loop it.
+    const wrap = box.querySelector(".sp-song");
+    const inner = byId("sp-song");
+    wrap.classList.remove("run");
+    requestAnimationFrame(() => {
+      if (inner.offsetWidth > wrap.clientWidth + 2 && !motion.matches) {
+        inner.textContent = (track.song || "") + "\u2003\u2003\u2022\u2003\u2003" + (track.song || "") + "\u2003\u2003\u2022\u2003\u2003";
+        wrap.classList.add("run");
+      }
+    });
+  }
+  box.hidden = false;
+  tickSpotify();
+  if (!spotifyTimer) spotifyTimer = setInterval(tickSpotify, 500);
+}
+
 function showOffline() {
   showBadges(0);
   setStatus("offline");
   setLine("user-custom", "");
-  setLine("user-activity", "");
+  showSpotify(null);
   setLine("user-game", "");
 }
 

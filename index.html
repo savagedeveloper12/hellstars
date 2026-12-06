@@ -17,6 +17,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="spotify.css">
   <noscript><style>.overlay, .mute { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -56,7 +57,16 @@
         <p class="user-custom" id="user-custom" hidden></p>
       </div>
       <ul class="badges" id="user-badges" aria-label="Discord badges" hidden></ul>
-      <p class="user-activity" id="user-activity" aria-live="polite" hidden></p>
+      <div class="spotify" id="user-spotify" aria-live="polite" hidden>
+        <div class="sp-art-wrap"><img class="sp-art" id="sp-art" alt="" hidden><span class="sp-art-fallback" aria-hidden="true">&#9835;</span></div>
+        <div class="sp-info">
+          <span class="sp-label"><i class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></i>Listening on Spotify</span>
+          <span class="sp-song"><span id="sp-song"></span></span>
+          <span class="sp-artist" id="sp-artist"></span>
+          <span class="sp-bar" id="sp-bar" hidden><i id="sp-fill"></i></span>
+          <span class="sp-time" id="sp-time" hidden><span id="sp-cur">0:00</span><span id="sp-len">0:00</span></span>
+        </div>
+      </div>
       <p class="user-activity" id="user-game" aria-live="polite" hidden></p>
     </section>
 
