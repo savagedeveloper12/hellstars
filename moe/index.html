@@ -426,6 +426,29 @@ input[type=checkbox]{accent-color:#d9707a;width:auto}
 @keyframes sfade{from{opacity:0}to{opacity:1}}@keyframes spop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 
 .tag.ok{border-color:rgba(61,220,132,.55);color:#6fe3a0}.tag.bad{border-color:rgba(255,59,74,.6);color:#ff7380}.tag.warn{border-color:rgba(245,165,36,.55);color:#f5b84a}
+
+/* yumuşak geçişler */
+main>*{animation:up .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+main>*:nth-child(n){animation-delay:calc(var(--i,0)*55ms)}
+.grid>*,.cols>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--j,0)*45ms + 120ms)}
+main.noanim .grid>*,main.noanim .cols>*{animation:none!important}
+main.leave{opacity:0;transform:translateY(-6px);transition:opacity .13s ease-in,transform .13s ease-in;pointer-events:none}
+main{transition:opacity .2s ease,transform .2s ease}
+button,.btn{transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,border-color .2s,background .25s,opacity .2s}
+button:active,.btn:active{transform:scale(.96)!important}
+.box{transition:border-color .3s,box-shadow .3s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.box:hover{transform:translateY(-2px)}
+tr{transition:background .2s}tr:hover{background:rgba(217,112,122,.06)}
+.tag{transition:transform .2s,border-color .2s}.tag:hover{transform:translateY(-1px);border-color:var(--r)}
+.modal>div{animation:pop .32s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+.modal{animation:fadein .2s both}
+nav a{transition:background .25s,color .25s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+nav a.on::before{animation:grow2 .35s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes grow2{from{transform:scaleY(0)}to{transform:none}}
+.toast{animation:pop .35s cubic-bezier(.2,1.2,.4,1) both}
+.skel i{animation:fadein .3s both}
+@media(prefers-reduced-motion:reduce){main.leave{transform:none}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -596,6 +619,7 @@ async function botStatus(chip) {
     if (ok) { pingHist.push(row.value.ping); if (pingHist.length > 40) pingHist.shift(); }
   } catch { /* yoksay */ }
 }
+const stagger = (m) => { [...m.children].slice(0, 14).forEach((c, i) => c.style.setProperty('--i', i)); m.querySelectorAll(':scope > .grid, :scope > .cols').forEach((g) => [...g.children].slice(0, 12).forEach((c, i) => c.style.setProperty('--j', i))); };
 let goPage = () => {}; let setCrumb = () => {}; let palette = () => {};
 const head = (t, sub, icon) => el('div', {}, el('div', { class: 'hd' }, el('div', { class: 'ic' }, ico(icon || t)), el('div', {}, el('div', { class: 'k' }, 'HELLSTARS'), el('h2', {}, t))), sub ? el('p', { class: 's', style: 'margin-top:10px' }, sub) : null);
 async function snap() { const r = await getJson('/api/moe-data?k=snapshot'); return r?.[0] ?? null; }
@@ -621,10 +645,13 @@ async function boot() {
   const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
     clear(); cur = name; setCrumb(name);
+    const had = main.children.length > 0 && !main.querySelector(':scope > .skel');
+    if (had) { main.classList.add('leave'); await new Promise((r) => setTimeout(r, 130)); if (cur !== name) return; main.classList.remove('leave'); }
     if (!fresh()) main.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
     [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
     try {
       await pages[name](main, (fn, ms) => { timers.push(setInterval(fn, ms)); }); countUp(main);
+      stagger(main);
       if (live.has(name)) {
         let last = main.innerHTML;
         timers.push(setInterval(async () => {
