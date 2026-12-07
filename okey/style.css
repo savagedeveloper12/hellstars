@@ -179,3 +179,93 @@ body{background:radial-gradient(ellipse at 50% -10%,#3a1018 0%,#140809 55%,#0a05
 .sgt{display:flex;gap:2px;flex:1;flex-wrap:wrap}
 .sp{font-size:12px;color:var(--gold);font-weight:700}
 .x2{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;padding:2px 6px}
+
+/* ===== v7: logo, per çerçevesi, lazer yıldız, cila ===== */
+.tile:not(.back)::before{content:"";position:absolute;left:7%;top:5%;width:calc(var(--tw)*.27);height:calc(var(--tw)*.27);background:url(/okey/logo.png) center/contain no-repeat;opacity:.75;mix-blend-mode:multiply;filter:drop-shadow(0 0 .5px #fff8);pointer-events:none}
+.tile.mini::before{width:calc(var(--tw)*.24);height:calc(var(--tw)*.24);opacity:.5}
+.tile.per::after{content:"";position:absolute;inset:-1px;border:2px solid rgba(90,235,140,.62);background:linear-gradient(180deg,rgba(90,235,140,.14),rgba(90,235,140,.04));border-radius:inherit;pointer-events:none;box-shadow:0 0 8px rgba(90,235,140,.28)}
+.tile.per:not(.pf)::after{border-left-color:rgba(90,235,140,.18);border-top-left-radius:0;border-bottom-left-radius:0}
+.tile.per:not(.pl)::after{border-right-color:rgba(90,235,140,.18);border-top-right-radius:0;border-bottom-right-radius:0}
+.tile.per.sel::after{border-color:rgba(255,255,255,.0)}
+/* giriş ekranı */
+.hero{display:flex;flex-direction:column;align-items:center;padding:14px 0 6px}
+.hero b{font-size:26px;letter-spacing:.2em;color:#ffb3bb;text-shadow:0 0 20px #ff4d6acc,0 0 2px #fff;margin-top:2px;padding-left:.2em}
+.hero span{font-size:11px;color:var(--mut);letter-spacing:.42em;padding-left:.42em}
+.lz{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center}
+.lz .star{width:128px;height:128px;position:relative;z-index:2;overflow:visible;filter:drop-shadow(0 0 10px #ff2e55aa) drop-shadow(0 0 26px #ff2e5566);animation:breathe 3s ease-in-out infinite}
+.sf{opacity:.92}
+.tr{fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:12 88;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ff5c7a);animation:trace 2.4s linear infinite}
+.scan{fill:#fff;opacity:.85;filter:blur(1.2px);animation:scan 2.6s ease-in-out infinite}
+.beams{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ff2e5500 0 10deg,#ff2e5566 11deg 12deg,#ff2e5500 13deg 30deg);-webkit-mask:radial-gradient(circle,transparent 30%,#000 32%,transparent 70%);mask:radial-gradient(circle,transparent 30%,#000 32%,transparent 70%);animation:rot 9s linear infinite}
+.beams.b2{background:repeating-conic-gradient(from 15deg,#ffd8de00 0 14deg,#ffd8de55 15deg 15.6deg,#ffd8de00 16deg 45deg);animation-duration:14s;animation-direction:reverse}
+.rg{position:absolute;border-radius:50%;border:1px solid #ff4d6a55;box-shadow:0 0 12px #ff4d6a33,inset 0 0 12px #ff4d6a22}
+.rg.r1{inset:14px;animation:rot 20s linear infinite;border-style:dashed}
+.rg.r2{inset:0;animation:ringp 3s ease-out infinite}
+.sp{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #ff4d6a;animation:orb 5s linear infinite}
+.sp.s2{animation-duration:7s;animation-direction:reverse;width:4px;height:4px;opacity:.8}
+.sp.s3{animation-duration:11s;animation-delay:-3s;width:3px;height:3px;opacity:.7}
+@keyframes trace{to{stroke-dashoffset:-100}}
+@keyframes scan{0%{transform:translateY(-40px)}50%{transform:translateY(80px)}100%{transform:translateY(-40px)}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.05)}}
+@keyframes ringp{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+@keyframes orb{from{transform:rotate(0) translateX(88px)}to{transform:rotate(360deg) translateX(88px)}}
+.load{padding:60px 20px}
+.load .hero{margin-bottom:10px}
+/* genel cila */
+body{background:radial-gradient(ellipse at 50% -10%,#3a0f18 0%,#140809 55%,#0a0405 100%) fixed}
+.sc{background:linear-gradient(145deg,#211215,#150b0d);box-shadow:0 4px 14px #0007,inset 0 1px 0 #ffffff0d}
+.sc.me{box-shadow:0 0 0 1px #d9707a55,0 6px 18px #d9707a22,inset 0 1px 0 #ffffff14}
+.stake{background:linear-gradient(#211215,#170c0e);transition:.15s}
+.stake.on{box-shadow:0 0 14px #e8c35a33,inset 0 1px 0 #ffffff12}
+.btn.gd{position:relative;overflow:hidden;box-shadow:0 6px 18px #c9a23a44,inset 0 1px 0 #fff8;letter-spacing:.04em}
+.btn.gd::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.h2{display:flex;align-items:center;gap:8px}
+.h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#4a2a2e,transparent)}
+.board{background:linear-gradient(145deg,#211215,#150b0d)}
+.felt::before{content:"";width:170px;height:170px;font-size:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpolygon points='0,-40 9.4,-12.94 38.04,-12.36 15.22,4.94 23.51,32.36 0,16 -23.51,32.36 -15.22,4.94 -38.04,-12.36 -9.4,-12.94' fill='none' stroke='%23ff7088' stroke-opacity='.22' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 8px #ff4d6a44)}
+.wood{box-shadow:0 12px 28px #000b,0 0 0 1px #0006,inset 0 1px 0 #ffffff33}
+.pot{box-shadow:0 0 12px #e8c35a22}
+
+/* ===== v8: yükleme ekranı + oyuncu cilası ===== */
+#load{min-height:100vh;justify-content:center;position:relative;overflow:hidden}
+#load::before,#load::after{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 20% 30%,#ff2e5522 0,transparent 40%),radial-gradient(circle at 80% 70%,#e8c35a1a 0,transparent 38%);animation:drift 9s ease-in-out infinite alternate;pointer-events:none}
+#load::after{animation-duration:13s;animation-direction:alternate-reverse;opacity:.7}
+@keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
+.load{padding:0 20px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.load .lz{width:230px;height:230px}.load .lz .star{width:154px;height:154px}
+.load .hero b{font-size:30px}
+.ldbar{width:190px;height:4px;border-radius:4px;background:#ffffff14;overflow:hidden;margin:18px 0 4px}
+.ldbar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,transparent,#ff6a84,#ffd8de,#ff6a84,transparent);animation:ld 1.3s ease-in-out infinite}
+@keyframes ld{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+.load p{margin-top:8px;letter-spacing:.04em;animation:blink 1.8s ease-in-out infinite}
+.load .er{animation:none}
+@keyframes blink{50%{opacity:.55}}
+/* sıra sende: ıstaka nabız atar */
+.rack.mine{animation:myturn 1.6s ease-in-out infinite}
+@keyframes myturn{50%{box-shadow:0 0 0 2px #e8c35a88,0 0 22px #e8c35a55}}
+.tile{transition:transform .15s ease}
+.slot .tile:not(.stg):hover{transform:translateY(-3px)}
+.felt{box-shadow:inset 0 0 40px #000b,inset 0 0 0 1px #ffffff10}
+.btn{background:linear-gradient(#251518,#180d0f);box-shadow:0 3px 10px #0006,inset 0 1px 0 #ffffff0f}
+.btn.pr{box-shadow:0 4px 14px #d9707a44,inset 0 1px 0 #fff6}
+.ring.on{box-shadow:0 0 16px #ff4d6acc,0 0 30px #ff4d6a55}
+.card{box-shadow:0 20px 50px #000c,0 0 0 1px #ffffff10,0 0 40px #d9707a22}
+
+/* ===== v9: son sürüm ===== */
+.tbn{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);padding:12px 26px;border-radius:40px;font-weight:900;letter-spacing:.2em;font-size:18px;color:#2a1d05;background:linear-gradient(#f6dc8a,#d3a73d);box-shadow:0 0 0 2px #fff6 inset,0 10px 40px #e8c35a99;opacity:0;pointer-events:none;z-index:40}
+.tbn.go{animation:tbn 1.3s ease-out forwards}
+@keyframes tbn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.rack.deal .slot .tile{animation:deal .55s cubic-bezier(.2,.9,.3,1.2) both}
+.rack.deal .slot:nth-child(1) .tile{animation-delay:.0s}.rack.deal .slot:nth-child(2) .tile{animation-delay:.04s}.rack.deal .slot:nth-child(3) .tile{animation-delay:.08s}.rack.deal .slot:nth-child(4) .tile{animation-delay:.12s}.rack.deal .slot:nth-child(5) .tile{animation-delay:.16s}.rack.deal .slot:nth-child(6) .tile{animation-delay:.2s}.rack.deal .slot:nth-child(7) .tile{animation-delay:.24s}.rack.deal .slot:nth-child(8) .tile{animation-delay:.28s}.rack.deal .slot:nth-child(9) .tile{animation-delay:.32s}.rack.deal .slot:nth-child(10) .tile{animation-delay:.36s}.rack.deal .slot:nth-child(11) .tile{animation-delay:.4s}.rack.deal .slot:nth-child(12) .tile{animation-delay:.44s}
+.rack.deal .slot:nth-child(n+13) .tile{animation-delay:.5s}
+@keyframes deal{from{opacity:0;transform:translateY(-220px) rotate(-14deg) scale(.6)}to{opacity:1;transform:none}}
+.opn{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.08em;padding:1px 5px;border-radius:6px;background:rgba(90,235,140,.18);color:#7dedaa;border:1px solid rgba(90,235,140,.5);vertical-align:1px}
+.bar.low{animation:lowp .6s ease-in-out infinite}
+@keyframes lowp{50%{filter:brightness(1.5)}}
+.wincard{box-shadow:0 0 0 2px #e8c35a88,0 0 60px #e8c35a55,0 20px 50px #000c!important;animation:wglow 2s ease-in-out infinite}
+.wincard h3{color:#f6dc8a;text-shadow:0 0 18px #e8c35a99}
+@keyframes wglow{50%{box-shadow:0 0 0 2px #e8c35acc,0 0 90px #e8c35a77,0 20px 50px #000c}}
+.ver{text-align:center;font-size:10px;letter-spacing:.3em;color:#6b4f53;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.lz *,.load *{animation-duration:0s!important}}

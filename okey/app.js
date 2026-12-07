@@ -28,8 +28,10 @@ function sfx(k) {
   if (!snd) return;
   if (k === 'tap') tone(540, 0.08); else if (k === 'draw') tone(380, 0.1); else if (k === 'drop') tone(250, 0.12);
   else if (k === 'err') tone(150, 0.2, 'sawtooth', 0.05);
+  else if (k === 'turn') { tone(660, 0.1); setTimeout(() => tone(880, 0.16), 110); }
+  else if (k === 'tick') tone(900, 0.04, 'square', 0.03);
   else if (k === 'win') { tone(523, 0.15); setTimeout(() => tone(659, 0.15), 150); setTimeout(() => tone(784, 0.3), 300); }
-  if (k === 'drop' && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* titreşim yok */ } }
+  if ((k === 'drop' || k === 'turn') && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* titreşim yok */ } }
 }
 
 /* ---------- Discord (Embedded App SDK protokolü, elle) ---------- */
@@ -119,6 +121,7 @@ function setHand(tiles) {
   staged = staged.filter((g) => g.every((i) => ownedIds.has(i)));
   if (is101()) sel = ms.size === 1 ? [...ms][0] : null;
   if (!(drag && drag.moved)) renderRack();
+  if (nAdded >= 10) { const r = $('rack'); r.classList.add('deal'); setTimeout(() => r.classList.remove('deal'), 1600); sfx('draw'); }
   renderBtns(); renderStaged();
 }
 
@@ -200,10 +203,12 @@ function buildSkeleton() {
   </section>`;
   wireGame();
 }
+let heroN = 0;
+const heroHTML = (sub) => { const k = ++heroN; return `<div class="hero"><div class="lz"><div class="beams"></div><div class="beams b2"></div><i class="rg r1"></i><i class="rg r2"></i><svg viewBox="-50 -50 100 100" class="star"><defs><clipPath id="sc${k}"><polygon points="0,-40 9.4,-12.94 38.04,-12.36 15.22,4.94 23.51,32.36 0,16 -23.51,32.36 -15.22,4.94 -38.04,-12.36 -9.4,-12.94"/></clipPath><linearGradient id="sg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9aa6"/><stop offset="1" stop-color="#a8283a"/></linearGradient></defs><polygon class="sf" points="0,-40 9.4,-12.94 38.04,-12.36 15.22,4.94 23.51,32.36 0,16 -23.51,32.36 -15.22,4.94 -38.04,-12.36 -9.4,-12.94" fill="url(#sg${k})"/><g clip-path="url(#sc${k})"><rect class="scan" x="-50" y="-6" width="100" height="5"/></g><polygon class="tr" points="0,-40 9.4,-12.94 38.04,-12.36 15.22,4.94 23.51,32.36 0,16 -23.51,32.36 -15.22,4.94 -38.04,-12.36 -9.4,-12.94" pathLength="100"/></svg><u class="sp"></u><u class="sp s2"></u><u class="sp s3"></u></div><b>HELLSTARS</b><span>${sub}</span></div>`; };
 function show(id) { ['load', 'lobby', 'game'].forEach((k) => $(k).classList.toggle('hide', k !== id)); }
 function loading(msg, err) {
   show('load');
-  $('load').innerHTML = `<div class="load"><div class="st">★</div><p class="${err ? 'er' : ''}">${msg}</p>${err ? '<button class="btn" id="retry">Tekrar dene</button>' : ''}</div>`;
+  $('load').innerHTML = `<div class="load">${heroHTML("OKEY MASASI")}${err ? '' : '<div class="ldbar"><i></i></div>'}<p class="${err ? 'er' : ''}">${msg}</p>${err ? '<button class="btn" id="retry">Tekrar dene</button>' : ''}</div>`;
   const b = $('retry'); if (b) b.onclick = () => location.reload();
 }
 
@@ -222,7 +227,7 @@ function renderLobby() {
   const top = (S.top || []).map((u, k) => `<div class="r"><span>${k + 1}. ${esc(u.name)}</span><span class="sub">${u.wins} galibiyet · ${u.gold} altın</span></div>`).join('');
   const poor = S.seats.some((s) => s && !s.bot && s.gold < S.stake);
   setH($('lobby'), `
-    <div class="logo"><b>★ HELLSTARS</b><span>OKEY MASASI</span></div>
+    ${heroHTML("OKEY MASASI")}
     <div class="h2">MASA</div><div class="seats">${seats}</div>
     ${mySeat < 0 ? '<div class="watch">Oyun sürüyor, izleyicisin. El bitince masaya oturabilirsin.</div>' : ''}
     <div class="h2">OYUN ${host ? '' : '(kurucu seçer)'}</div><div class="stakes">${modes}</div>
@@ -233,7 +238,8 @@ function renderLobby() {
     ${host ? '<button class="btn gd" data-act="start">Oyunu başlat</button>' : '<div class="sub center">Kurucu başlatınca oyun açılır.</div>'}
     ${top ? `<div class="h2">EN ÇOK KAZANANLAR</div><div class="board">${top}</div>` : ''}
     <button class="btn" data-act="help" style="width:100%">? Nasıl oynanır</button>
-    <div class="sub center">Boş koltuklara bot oturur. 4 arkadaş olursanız hepsi gerçek oyuncu olur.</div>`);
+    <div class="sub center">Boş koltuklara bot oturur. 4 arkadaş olursanız hepsi gerçek oyuncu olur.</div>
+    <div class="ver">★ Hellstars Okey · v1.0</div>`);
 }
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -241,7 +247,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 function seatHTML(rel) {
   const s = seatAt(rel), p = S.seats[s]; if (!p) return '';
   const on = S.status === 'playing' && S.turn === s;
-  return `<div class="ring ${on ? 'on' : ''}"><i>${p.bot ? esc(initial(p)) : avInner(p)}</i></div><div><div class="nm">${esc(p.name)}${p.bot ? ' <span class="ct">bot</span>' : ''}</div><div class="ct">${p.n} taş</div></div><div class="bub" id="bub${rel}"></div>`;
+  return `<div class="ring ${on ? 'on' : ''}"><i>${p.bot ? esc(initial(p)) : avInner(p)}</i></div><div><div class="nm">${esc(p.name)}${p.bot ? ' <span class="ct">bot</span>' : ''}${S.mode === '101' && S.opened && S.opened[s] ? ' <span class="opn">AÇTI</span>' : ''}</div><div class="ct">${p.n} taş</div></div><div class="bub" id="bub${rel}"></div>`;
 }
 function pileHTML(rel, glow) {
   const s = seatAt(rel), pl = S.piles[s]; const t = pl && pl.top; const p = S.seats[s];
@@ -258,7 +264,7 @@ function renderTable() {
   setH($('mid'), `<div class="stack"><div class="tile back${myDraw ? ' glow' : ''}" id="deck">★</div><div class="cap">Yığın · ${S.deck}</div></div><div>${tileHTML(S.ind)}<div>Gösterge</div><div class="okl">Okey: ${COLN[S.ok.c]} ${S.ok.n}</div></div>`);
   $('stk').textContent = S.stake; $('pot').textContent = S.stake * 4;
   $('gtitle').textContent = is101() ? 'Okey 101' : 'Düz Okey'; renderMelds();
-  $('myRing').classList.toggle('on', myTurn());
+  $('myRing').classList.toggle('on', myTurn()); $('rack').classList.toggle('mine', !!(S && myTurn() && S.status === 'playing'));
   const me0 = S.seats[base()]; $('myI').innerHTML = me0 ? avInner(me0) : '';
   const spectator = mySeat < 0;
   $('mine').classList.toggle('hide', spectator); $('watch').classList.toggle('hide', !spectator);
@@ -291,7 +297,33 @@ function renderRack() {
   const el = $('rack'); if (!el) return;
   let h = '';
   for (let i = 0; i < 24; i += 1) { const t = rack[i]; h += `<div class="slot" data-slot="${i}">${t && S ? tileHTML(t, { sel: is101() ? ms.has(t.i) : sel === t.i, ok: isOk(t), hint: hintId === t.i, cls: (newId === t.i ? ' pop' : '') + (stagedIds().has(t.i) ? ' stg' : '') }) : ''}</div>`; }
-  el.innerHTML = h; newId = null;
+  el.innerHTML = h; newId = null; markPers(el);
+}
+/* ıstakada yan yana duran geçerli perleri yeşil çerçeveyle işaretle */
+function markPers(el) {
+  if (!S || !S.ok || !window.Meld101) return;
+  for (let row = 0; row < 2; row += 1) {
+    let seg = [];
+    const flush = () => {
+      const n = seg.length; if (n >= 3) {
+        const best = new Array(n + 1).fill(0), cut = new Array(n + 1).fill(-1);
+        for (let j = 1; j <= n; j += 1) {
+          best[j] = best[j - 1]; cut[j] = -1;
+          for (let i = Math.max(0, j - 13); i <= j - 3; i += 1) {
+            const r = window.Meld101.resolve(seg.slice(i, j).map((x) => x.t), S.ok);
+            if (r && best[i] + (j - i) > best[j]) { best[j] = best[i] + (j - i); cut[j] = i; }
+          }
+        }
+        for (let j = n; j > 0;) { if (cut[j] < 0) { j -= 1; continue; } const i = cut[j]; for (let k = i; k < j; k += 1) { const d = seg[k].d; d.classList.add('per'); if (k === i) d.classList.add('pf'); if (k === j - 1) d.classList.add('pl'); } j = i; }
+      }
+      seg = [];
+    };
+    for (let c = 0; c < 12; c += 1) {
+      const slot = el.children[row * 12 + c]; const d = slot && slot.firstElementChild; const t = rack[row * 12 + c];
+      if (d && t) seg.push({ t, d }); else flush();
+    }
+    flush();
+  }
 }
 function bubble(rel, e) {
   const el = $('bub' + rel); if (!el) return;
@@ -300,7 +332,7 @@ function bubble(rel, e) {
 function render() {
   if (!S) return;
   if (S.status === 'lobby' || !S.ind) { show('lobby'); renderLobby(); return; }
-  show('game'); renderTable();
+  show('game'); renderTable(); turnFx();
   if (!drag || !drag.moved) renderRack();
   if (S.status === 'over' && S.result) {
     const key = `${S.result.winner}-${S.result.tile ? S.result.tile.i : 'd'}-${S.deck}`;
@@ -316,7 +348,7 @@ function showResult() {
   const mine = (S.result.pay || {})[mySeat];
   const head = x.draw ? 'Berabere' : (x.winner === mySeat ? 'Kazandın ★' : `${esc(win.name)} bitirdi`);
   const hand = x.hand.slice().sort((a, b) => (a.f - b.f) || (a.c - b.c) || (a.n - b.n)).map((t) => tileHTML(t, { ok: isOk(t) })).join('');
-  $('ov').innerHTML = `<div class="card"><h3>${head}</h3>${x.draw ? '<p>Yığın bitti, bahisler iade edildi.</p>' : ''}${tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag2">${t}</span>`).join('')}</div>` : ''}
+  $('ov').innerHTML = `<div class="card${x.winner === mySeat && !x.draw ? ' wincard' : ''}"><h3>${head}</h3>${x.draw ? '<p>Yığın bitti, bahisler iade edildi.</p>' : ''}${tags.length ? `<div class="tags">${tags.map((t) => `<span class="tag2">${t}</span>`).join('')}</div>` : ''}
     ${mine ? `<div class="gain ${mine.net < 0 ? 'neg' : ''}"><span class="coin"></span>${mine.net >= 0 ? '+' : ''}${mine.net}</div>` : ''}
     ${x.draw ? '' : (x.hand && x.hand.length ? `<div class="sub">${esc(win.name)} eli</div><div class="hand">${hand}</div>` : '')}
     ${x.pen ? `<div class="sub">Kalan ceza puanları</div>${x.pen.map((v, i) => (S.seats[i] ? `<div class="pay"><span>${esc(S.seats[i].name)}</span><span>${v}</span></div>` : '')).join('')}` : ''}
@@ -495,12 +527,24 @@ function renderMelds() {
   const html = byOwner.map((ms2, o) => (ms2.length ? `<div class="mo"><div class="ml">${esc(S.seats[o] ? S.seats[o].name : '')}${o === mySeat ? ' (sen)' : ''}</div><div class="mr">${ms2.map((m) => `<div class="meld" data-meld="${m.id}">${m.cells.map((c) => `<div class="tile mini c${c.c}${c.jk ? ' okey' : ''}">${c.n}<i></i></div>`).join('')}</div>`).join('')}</div></div>` : '')).join('');
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
 }
+let wasMine = false, lastTick = -1, hadHand = false;
+function turnFx() {
+  const m = !!(S && S.status === 'playing' && myTurn() && S.phase === 'draw');
+  if (m && !wasMine) {
+    sfx('turn'); const g = $('game'); let b = document.getElementById('tbn');
+    if (!b) { b = document.createElement('div'); b.id = 'tbn'; b.className = 'tbn'; b.textContent = '★ SIRA SENDE'; g.appendChild(b); }
+    b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+  }
+  wasMine = m || (S && S.status === 'playing' && myTurn());
+  if (S && S.status !== 'playing') wasMine = false;
+}
 function tick() {
   if (!S || S.status !== 'playing' || $('game').classList.contains('hide')) return;
   const left = Math.max(0, (S.deadline || 0) - (Date.now() + offset));
   const mine = myTurn();
   const el = $('tfill'); if (el) el.style.width = (S.deadline && mine ? (left / (S.turnMs || 35000)) * 100 : 0) + '%';
   $('tbar').classList.toggle('low', mine && left < 8000);
+  const sec = Math.ceil(left / 1000); if (mine && sec <= 5 && sec > 0 && sec !== lastTick) { lastTick = sec; sfx('tick'); } if (!mine) lastTick = -1;
   const cur = S.seats[S.turn];
   $('tlab').textContent = mine ? `Süre: ${Math.ceil(left / 1000)} sn` : (cur ? (cur.bot ? `${cur.name} oynuyor…` : `${cur.name} düşünüyor · ${Math.ceil(left / 1000)} sn`) : '');
 }
