@@ -378,6 +378,43 @@ tbody tr:hover td,tr:hover>td{background:rgba(217,112,122,.05)}
 input[type=checkbox]{accent-color:#d9707a;width:auto}
 .df{font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:280px;background:rgba(8,4,5,.8);border-radius:8px;padding:8px 10px;margin:4px 0 8px}
 .df .a{color:#5fae7a}.df .d{color:#e0626d}.df .g{color:#a88c8f}
+
+.lgstats{display:flex;flex-wrap:wrap;gap:6px}
+.lgchip{display:inline-flex;align-items:center;gap:6px}.lgchip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.lgchip em{font-style:normal;font-size:11px;color:var(--dim);background:rgba(0,0,0,.35);border-radius:8px;padding:0 6px}
+.lgchip.zero{opacity:.45}.lgchip.on{box-shadow:0 0 0 1px var(--c) inset}
+.lgday{margin:18px 4px 8px;font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.lgrow{position:relative;background:var(--p);border:1px solid var(--ln);border-left:3px solid var(--c);border-radius:12px;padding:11px 14px;margin-bottom:7px;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.lgrow:hover{border-color:var(--r);background:var(--p2)}
+.lgrow.fresh{animation:lgin 1s ease-out}
+@keyframes lgin{0%{background:rgba(217,112,122,.35);transform:translateY(-6px)}100%{background:var(--p);transform:none}}
+.lgt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lgc{font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 9px;border-radius:8px;color:#fff;background:var(--c)}
+.lgt b{flex:1;min-width:140px;font-size:14px}.lgtime{font-size:12px;color:var(--dim);white-space:nowrap}
+.lgd{margin-top:6px;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.lgd.full{display:block;-webkit-line-clamp:unset;white-space:pre-wrap;color:var(--tx)}
+.lgd code,.lgf code,.lgmeta code{background:rgba(0,0,0,.4);border-radius:6px;padding:1px 6px;font-size:12px}
+.lgf{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:6px 14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln);font-size:13px}
+.lgf>span{color:var(--dim)}.lgf>div{word-break:break-word;white-space:pre-wrap}
+.lgmeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln);font-size:12px;color:var(--dim)}
+@media (max-width:640px){.lgrange{flex:1 1 100%;min-width:0}.lgf{grid-template-columns:1fr}.lgf>span{margin-top:6px}}
+
+.toasts{gap:12px;right:22px;bottom:22px;align-items:flex-end}
+.toast{display:flex;align-items:center;gap:13px;position:relative;overflow:hidden;min-width:290px;max-width:400px;padding:15px 18px 17px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(38,20,23,.98),rgba(24,12,14,.98));border:1px solid var(--ln);border-left:5px solid var(--tc,var(--r));box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px -6px var(--tc,var(--r));cursor:pointer;animation:tin .45s cubic-bezier(.2,.9,.3,1.25) both}
+.toast.ok{--tc:#3ddc84;border-color:rgba(61,220,132,.45)}
+.toast.err{--tc:#ff3b4a;border-color:rgba(255,59,74,.55)}
+.toast.warn{--tc:#f5a524;border-color:rgba(245,165,36,.5)}
+.toast .ti{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#0d0708;box-shadow:0 0 0 5px color-mix(in srgb,var(--tc) 22%,transparent)}
+.toast .ti svg{width:21px;height:21px}
+.toast .tb{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.toast .tb b{font-size:14.5px;letter-spacing:.02em;color:#fff}.toast .tb span{font-size:13px;color:var(--dim);word-break:break-word}
+.toast .tn{font-style:normal;position:absolute;top:8px;right:12px;font-size:12px;font-weight:700;color:var(--tc)}
+.toast .tp{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--tc);transform-origin:left;opacity:.85}
+.toast.err{animation:tin .45s cubic-bezier(.2,.9,.3,1.25) both,tshake .5s .35s}
+@keyframes tin{from{opacity:0;transform:translateX(60px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes tpb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes tshake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (max-width:760px){.toasts{left:12px;right:12px;bottom:84px;align-items:stretch}.toast{max-width:none;min-width:0}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -422,6 +459,7 @@ const sz = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e
 const hexc = (n) => `#${Number(n || 0).toString(16).padStart(6, '0')}`;
 
 const ICONS = {
+  Loglar: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>',
   Genel: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
   Moderasyon: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   Guard: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
@@ -454,7 +492,18 @@ const pbar = el('div', { class: 'pbar' }); document.body.append(pbar); let infli
 const flight = (d) => { inflight = Math.max(0, inflight + d); pbar.classList.toggle('on', inflight > 0); };
 const totop = el('button', { class: 'totop g', title: 'Yukarı', onclick: () => scrollTo({ top: 0, behavior: 'smooth' }) }, el('span', {}, '↑')); document.body.append(totop);
 addEventListener('scroll', () => totop.classList.toggle('on', scrollY > 500), { passive: true });
-function toast(msg, type = 'ok') { const t = el('div', { class: `toast ${type}` }, msg); toastBox.append(t); setTimeout(() => t.classList.add('out'), 3800); setTimeout(() => t.remove(), 4400); }
+const TOASTK = { ok: ['Başarılı', '<path d="M5 12.5l4.5 4.5L19 7.5"/>'], err: ['İşlem yapılamadı', '<path d="M6 6l12 12M18 6L6 18"/>'], warn: ['Dikkat', '<path d="M12 7v6M12 17v.01"/>'] };
+function toast(msg, type = 'ok') {
+  if (type === 'bad') type = 'err';
+  const k = TOASTK[type] || TOASTK.ok; const ttl = type === 'err' ? 7500 : 4200;
+  const dup = [...toastBox.children].find((t) => t.dataset.m === String(msg) && t.dataset.t === type && !t.classList.contains('out'));
+  const arm = (t) => { clearTimeout(t._o); clearTimeout(t._r); const bar = t.querySelector('.tp'); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = `tpb ${ttl}ms linear forwards`; } t._o = setTimeout(() => t.classList.add('out'), ttl); t._r = setTimeout(() => t.remove(), ttl + 500); };
+  if (dup) { const n = (Number(dup.dataset.n) || 1) + 1; dup.dataset.n = String(n); let b = dup.querySelector('.tn'); if (!b) { b = el('em', { class: 'tn' }); dup.querySelector('.tb').append(b); } b.textContent = `×${n}`; arm(dup); return; }
+  const ic = el('span', { class: 'ti' }); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${k[1]}</svg>`;
+  const t = el('div', { class: `toast ${type}`, 'data-m': String(msg), 'data-t': type, onclick: () => { t.classList.add('out'); setTimeout(() => t.remove(), 450); } }, ic, el('div', { class: 'tb' }, el('b', {}, k[0]), el('span', {}, msg)), el('i', { class: 'tp' }));
+  toastBox.append(t); arm(t);
+  const all = [...toastBox.children].filter((x) => !x.classList.contains('out')); if (all.length > 4) all.slice(0, all.length - 4).forEach((x) => { x.classList.add('out'); setTimeout(() => x.remove(), 450); });
+}
 
 async function api(path, opt = {}) {
   const r = await fetch(path, { ...opt, headers: { 'x-moe': '1', 'Content-Type': 'application/json', ...(opt.headers || {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
@@ -536,7 +585,7 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
@@ -1122,6 +1171,78 @@ async function pUpdates(m) {
     arr.length ? el('div', { class: 'tl' }, ...arr.map((u) => el('div', { class: 'it' }, el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('b', {}, `${u.version || ''} ${u.title || ''}`.trim() || 'Güncelleme'), el('span', { class: 's' }, fmtT(new Date(u.created_at).getTime()))),
       el('p', { class: 's', style: 'margin:6px 0' }, `${u.added?.length ?? 0} eklendi • ${u.changed?.length ?? 0} değişti • ${u.removed?.length ?? 0} silindi`),
       el('div', {}, ...chips(u.added, 'a', '+'), ...chips(u.changed, 'c', '~'), ...chips(u.removed, 'r', '−')))))) : el('p', { class: 's', style: 'margin-top:14px' }, 'Henüz kayıt yok. Bot dosyalar değişince açılışta kaydeder.'));
+}
+
+// ───────── Loglar (Discord loglarının site kopyası) ─────────
+const LOGCATS = [['message', 'Mesaj', '#c8102e'], ['member', 'Üye', '#e11d2e'], ['moderation', 'Moderasyon', '#ff0f1f'], ['voice', 'Ses', '#b0121f'], ['channel', 'Kanal', '#9b1226'], ['role', 'Rol', '#a5303f'], ['server', 'Sunucu', '#ff3b4a'], ['emoji', 'Emoji', '#e8505b'], ['invite', 'Davet', '#cc1f33'], ['thread', 'Thread', '#bf1a2c'], ['webhook', 'Webhook', '#8f1b2a'], ['event', 'Etkinlik', '#d62839'], ['automod', 'AutoMod', '#ff2d3d'], ['ticket', 'Ticket', '#e0243a'], ['guard', 'Guard', '#ff0f1f'], ['command', 'Komut', '#7a1a2a'], ['reaction', 'Tepki', '#e85d6a']];
+const LOGCAT = Object.fromEntries(LOGCATS.map((c) => [c[0], c]));
+function lgMd(text) {
+  const out = []; String(text ?? '').split(/(\*\*[^*]+\*\*|`[^`]+`)/g).forEach((t) => {
+    if (/^\*\*[^*]+\*\*$/.test(t)) out.push(el('b', {}, t.slice(2, -2)));
+    else if (/^`[^`]+`$/.test(t)) out.push(el('code', {}, t.slice(1, -1)));
+    else if (t) out.push(t);
+  }); return out;
+}
+async function pLogs(m, every) {
+  const st = { cats: new Set(), q: '', hours: '24', live: true, rows: [], more: false, open: new Set(), err: '' };
+  const PAGE = 60;
+  const stats = el('div', { class: 'lgstats' }); const list = el('div', { class: 'lglist' }); const more = el('div', { class: 'row', style: 'justify-content:center;margin-top:12px' });
+  const qs = (extra = {}) => new URLSearchParams({ limit: String(PAGE), ...(st.cats.size ? { cats: [...st.cats].join(',') } : {}), ...(st.q ? { q: st.q } : {}), ...(st.hours !== '0' ? { hours: st.hours } : {}), ...extra }).toString();
+  const fetchRows = async (extra) => { const r = await (await api(`/api/moe-data?k=dclogs&${qs(extra)}`)).json(); if (!Array.isArray(r)) throw new Error(r?.error || 'veri yok'); return r; };
+  const dayLabel = (d) => { const a = new Date(); a.setHours(0, 0, 0, 0); const diff = Math.round((a - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return diff === 0 ? 'Bugün' : diff === 1 ? 'Dün' : new Date(d).toLocaleDateString('tr-TR', { dateStyle: 'long' }); };
+  const fullTime = (r) => new Date(r.created_at).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'medium' });
+  const row = (r) => {
+    const c = LOGCAT[r.category] ?? [r.category, r.category, '#a8323d']; const open = st.open.has(r.id);
+    const e = el('div', { class: `lgrow${open ? ' open' : ''}${r._new ? ' fresh' : ''}`, style: `--c:${c[2]}`, onclick: (ev) => { if (ev.target.closest('button,a')) return; if (open) st.open.delete(r.id); else st.open.add(r.id); paint(); } },
+      el('div', { class: 'lgt' }, el('span', { class: 'lgc' }, c[1]), el('b', {}, r.title || '—'), el('span', { class: 'lgtime', title: fullTime(r) }, ago(new Date(r.created_at).getTime()))),
+      r.description && !open ? el('div', { class: 'lgd' }, lgMd(r.description)) : null);
+    if (open) {
+      e.append(r.description ? el('div', { class: 'lgd full' }, lgMd(r.description)) : null,
+        (r.fields ?? []).length ? el('div', { class: 'lgf' }, ...r.fields.flatMap(([n, v]) => [el('span', {}, n), el('div', {}, lgMd(v))])) : null,
+        el('div', { class: 'lgmeta' }, r.executor ? el('span', {}, 'İşlemi yapan: ', el('code', {}, `${r.executor.name} (${r.executor.id})`)) : null, r.reason ? el('span', {}, 'Sebep: ', r.reason) : null,
+          el('span', {}, fullTime(r)), ...(r.ids ?? []).map((x) => el('span', {}, x)), el('span', {}, `#${r.id}`),
+          el('button', { class: 'g sm', onclick: () => navigator.clipboard?.writeText(JSON.stringify(r, null, 2)).then(() => toast('Kopyalandı')) }, 'JSON kopyala')));
+    }
+    return e;
+  };
+  const paint = () => {
+    if (st.err) { list.replaceChildren(el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Log verisi alınamadı'), /relation|dclogs|404|PGRST/i.test(st.err) ? 'Önce Supabase SQL Editor\'de loglar-kurulum.sql dosyasını çalıştır, sonra botu yeniden başlat.' : st.err)); more.replaceChildren(); return; }
+    if (!st.rows.length) { list.replaceChildren(el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Kayıt yok'), st.q || st.cats.size ? 'Bu filtreye uyan log bulunamadı.' : 'Bot yeni log attıkça burada görünür.')); more.replaceChildren(); return; }
+    const out = []; let day = '';
+    for (const r of st.rows) { const d = dayLabel(r.created_at); if (d !== day) { day = d; out.push(el('div', { class: 'lgday' }, d)); } out.push(row(r)); }
+    list.replaceChildren(...out);
+    more.replaceChildren(st.more ? el('button', { class: 'g', onclick: loadMore }, 'Daha eski kayıtlar') : el('span', { class: 's' }, `${st.rows.length} kayıt gösteriliyor`));
+  };
+  const drawStats = (s) => {
+    const total = s ? Object.values(s.counts).reduce((a, b) => a + b, 0) : 0;
+    stats.replaceChildren(el('button', { class: `g sm ${st.cats.size ? '' : 'on'}`, onclick: () => { st.cats.clear(); reload(); } }, `Hepsi${s ? ` · ${total}` : ''}`),
+      ...LOGCATS.map(([k, l, col]) => el('button', { class: `g sm lgchip ${st.cats.has(k) ? 'on' : ''} ${s && !s.counts[k] ? 'zero' : ''}`, style: `--c:${col}`, onclick: () => { if (st.cats.has(k)) st.cats.delete(k); else st.cats.add(k); reload(); } }, el('i'), l, s?.counts[k] ? el('em', {}, String(s.counts[k])) : null)));
+  };
+  const loadStats = async () => { try { const s = await (await api(`/api/moe-data?k=dcstats${st.hours !== '0' ? `&hours=${st.hours}` : ''}`)).json(); if (s && s.counts) { st.total = s.total; drawStats(s); totalEl.textContent = `Toplam ${s.total} kayıt saklanıyor (en yeni 20.000)`; } } catch { /* sessiz */ } };
+  const reload = async () => { drawStats(null); try { st.err = ''; st.rows = await fetchRows(); st.more = st.rows.length >= PAGE; } catch (e) { st.err = e.message; st.rows = []; } paint(); loadStats(); };
+  const loadMore = async () => { const last = st.rows[st.rows.length - 1]; if (!last) return; try { const r = await fetchRows({ before: String(last.id) }); st.rows.push(...r); st.more = r.length >= PAGE; paint(); } catch (e) { toast(e.message, 'bad'); } };
+  const poll = async () => {
+    if (!st.live || document.hidden || st.err || !st.rows.length && st.err) return;
+    const top = st.rows[0]?.id ?? 0;
+    try { const r = await fetchRows(top ? { after: String(top) } : {}); const fresh = top ? r.filter((x) => x.id > top) : []; if (fresh.length) { fresh.forEach((x) => { x._new = true; }); st.rows = [...fresh, ...st.rows]; paint(); setTimeout(() => { fresh.forEach((x) => { x._new = false; }); }, 2500); loadStats(); } else if (!top && r.length) { st.rows = r; paint(); } } catch { /* sessiz */ }
+  };
+  const csv = () => { const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`; return ['id,zaman,kategori,baslik,aciklama,islemi_yapan,sebep,alanlar', ...st.rows.map((r) => [r.id, r.created_at, r.category, r.title, r.description, r.executor?.name, r.reason, (r.fields ?? []).map((f) => `${f[0]}: ${f[1]}`).join(' | ')].map(esc).join(','))].join('\n'); };
+  const dl = (name, mime, text) => { const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: mime })), download: name }); document.body.append(a); a.click(); a.remove(); };
+  const totalEl = el('span', { class: 's' }, '');
+  let timer = 0;
+  const search = el('input', { placeholder: 'Ara: kullanıcı, kanal, mesaj, ID…', oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => { st.q = e.target.value.trim(); reload(); }, 350); } });
+  const rangeSeg = el('div', { class: 'seg lgrange' });
+  const drawRange = () => rangeSeg.replaceChildren(...[['1', '1 saat'], ['24', '24 saat'], ['168', '7 gün'], ['720', '30 gün'], ['0', 'Hepsi']].map(([v, l]) => el('button', { class: `g sm ${st.hours === v ? 'on' : ''}`, onclick: () => { st.hours = v; drawRange(); reload(); } }, l)));
+  drawRange();
+  const liveBtn = el('button', { class: 'g sm on', onclick: () => { st.live = !st.live; liveBtn.classList.toggle('on', st.live); liveBtn.textContent = st.live ? 'Canlı: açık' : 'Canlı: kapalı'; } }, 'Canlı: açık');
+  m.replaceChildren(head('Loglar', 'Discord loglarının site kopyası. Yeni kayıtlar canlı düşer, tıklayınca ayrıntı açılır.'),
+    el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('div', { class: 'fl', style: 'flex:1;min-width:200px' }, search), rangeSeg),
+      el('div', { style: 'margin-top:12px' }, stats),
+      el('div', { class: 'row', style: 'margin-top:12px' }, liveBtn, el('button', { class: 'g sm', onclick: reload }, 'Yenile'),
+        el('button', { class: 'g sm', onclick: () => { if (!st.rows.length) return toast('Dışa aktarılacak kayıt yok', 'bad'); dl(`loglar-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`, 'application/json', JSON.stringify(st.rows, null, 2)); } }, 'JSON indir'),
+        el('button', { class: 'g sm', onclick: () => { if (!st.rows.length) return toast('Dışa aktarılacak kayıt yok', 'bad'); dl(`loglar-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`, 'text/csv', `﻿${csv()}`); } }, 'CSV indir'), totalEl)),
+    list, more);
+  await reload(); every(poll, 4000);
 }
 
 // ───────── Konsol ─────────
