@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Hellstars • Panel</title>
+<meta name="theme-color" content="#0b0203"><meta name="robots" content="noindex,nofollow"><title>Hellstars • Panel</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0b0203;--p:rgba(34,6,8,.72);--p2:rgba(58,10,13,.7);--ln:rgba(120,24,30,.55);--tx:#f6eee8;--dim:#b3a29d;--r:#ff4a5a;--r2:#d10f23;--glow:0 0 24px rgba(255,59,77,.28);--ok:#4ade80;--warn:#ffb36b}
@@ -211,6 +211,58 @@ td{vertical-align:middle}
 nav{backdrop-filter:none}
 .spot::after{display:none}
 .spot:hover::after{display:block}
+
+/* v7 ince ayarlar: görünüm, akıcılık, telefon */
+html{color-scheme:dark}
+::selection{background:rgba(255,74,90,.4);color:#fff}
+code{font:600 12.5px ui-monospace,Consolas,monospace;background:rgba(58,10,13,.7);border:1px solid var(--ln);border-radius:7px;padding:1px 7px;color:#ffc9ce}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.tw table{min-width:520px}
+tbody tr:hover td,tr:hover>td{background:rgba(255,74,90,.05)}
+.box{transition:border-color .25s,box-shadow .25s,transform .25s}
+.box:hover{box-shadow:0 12px 36px rgba(0,0,0,.42),0 0 0 1px rgba(255,74,90,.12)}
+.stat:hover{border-color:rgba(255,74,90,.6);box-shadow:var(--glow)}
+.stat b.sm2{font-size:19px;line-height:1.3}
+main{animation:fadein .28s ease both}
+@keyframes fadein{from{opacity:.0}to{opacity:1}}
+.pbar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:40;background:linear-gradient(90deg,transparent,#ff4a5a,#ffb3ba,#ff4a5a,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:bar 1s linear infinite;opacity:0;transition:opacity .2s;pointer-events:none}
+.pbar.on{opacity:1}
+@keyframes bar{from{background-position:-50% 0}to{background-position:150% 0}}
+.totop{position:fixed;right:18px;bottom:22px;z-index:12;width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop svg{width:18px;height:18px}
+.toasts{max-width:calc(100vw - 36px)}
+.empty b{color:var(--tx)}
+textarea{line-height:1.55}
+button.sm{white-space:nowrap}
+@media(hover:none){button:hover,.btn:hover{transform:none;box-shadow:none}nav a:hover{transform:none}}
+@media(max-width:860px){
+  html{scroll-padding-bottom:90px}
+  .app{flex-direction:column}
+  nav{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;z-index:15;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--ln);background:rgba(20,3,5,.97);box-shadow:0 -10px 34px rgba(0,0,0,.55);scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav::after,nav .brand,nav .chip,nav .grp,nav .sp,.nav-n{display:none!important}
+  nav a{flex:none;flex-direction:column;gap:3px;padding:7px 11px;min-width:64px;font-size:10.5px;text-align:center;border-radius:12px;margin:0;white-space:nowrap}
+  nav a svg{width:21px;height:21px}
+  nav a.on::before{display:none}
+  nav a.on{background:linear-gradient(180deg,rgba(209,15,35,.38),rgba(209,15,35,.08))}
+  main{padding:16px 14px 110px}
+  .topbar{padding:9px 12px}
+  .live{display:none}
+  h2{font-size:23px}.hero2 h2{font-size:24px}
+  .stat b{font-size:23px}
+  .box{padding:14px;border-radius:16px}
+  .cols{grid-template-columns:1fr}
+  .row{gap:8px}
+  .toasts{left:12px;right:12px;bottom:84px}
+  .totop{bottom:86px;right:14px}
+  .foot{display:none}
+  input,select,textarea{font-size:16px}
+  button{min-height:40px}button.sm{min-height:34px}
+  .modal>div{width:94vw!important;max-height:88vh;overflow:auto}
+  .pal{padding-top:8vh}
+}
+@media(max-width:520px){.tw table.held{min-width:0}.held th:nth-child(2),.held td:nth-child(2){display:none}.kbtn kbd{display:none}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.big{gap:14px}.shield{width:62px;height:62px}.hd .ic{width:42px;height:42px}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -264,6 +316,7 @@ const ICONS = {
   Güncellemeler: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>',
   Konsol: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>',
   'Mesaj Oluşturucu': '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  Notlar: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
   Çıkış: '<svg viewBox="0 0 24 24"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>',
   users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5a3.5 3.5 0 010 6M18 14.5c2 .6 3.2 2.3 3.5 5.5"/></svg>',
   ping: '<svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
@@ -278,6 +331,10 @@ const ICONS = {
 const ico = (n) => { const d = document.createElement('span'); d.innerHTML = ICONS[n] || ''; return d.firstChild || document.createTextNode(''); };
 
 const toastBox = el('div', { class: 'toasts' }); document.body.append(toastBox);
+const pbar = el('div', { class: 'pbar' }); document.body.append(pbar); let inflight = 0;
+const flight = (d) => { inflight = Math.max(0, inflight + d); pbar.classList.toggle('on', inflight > 0); };
+const totop = el('button', { class: 'totop g', title: 'Yukarı', onclick: () => scrollTo({ top: 0, behavior: 'smooth' }) }, el('span', {}, '↑')); document.body.append(totop);
+addEventListener('scroll', () => totop.classList.toggle('on', scrollY > 500), { passive: true });
 function toast(msg, type = 'ok') { const t = el('div', { class: `toast ${type}` }, msg); toastBox.append(t); setTimeout(() => t.classList.add('out'), 3800); setTimeout(() => t.remove(), 4400); }
 
 async function api(path, opt = {}) {
@@ -304,6 +361,7 @@ const dropCache = () => { STORE.t = 0; };
 /** Bota iş gönderir, sonucu bekler (bot saniyede bir kuyruğa bakar) */
 async function job(type, payload = {}, note, quiet, polls = 60) {
   if (note) note.textContent = 'Bota iletildi…';
+  flight(1);
   try {
     const r = await (await api('/api/moe-job', { method: 'POST', body: { type, payload } })).json();
     if (!r.id) throw new Error(r.error || 'iş oluşturulamadı');
@@ -314,7 +372,7 @@ async function job(type, payload = {}, note, quiet, polls = 60) {
       if (j?.status === 'error') throw new Error(j.result?.error || 'hata');
     }
     throw new Error('Bot yanıt vermedi (kapalı olabilir)');
-  } catch (e) { toast(e.message, 'err'); throw e; }
+  } catch (e) { toast(e.message, 'err'); throw e; } finally { flight(-1); }
 }
 function ask(title, body, fields = []) {
   return new Promise((res) => {
@@ -359,7 +417,7 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder }], ['SİSTEM', { Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
@@ -568,13 +626,56 @@ async function pMod(m, every) {
 // ───────── Guard ─────────
 async function pGuard(m) {
   const s = (await snap())?.value; const g = s?.guard ?? {}; const note = el('p', { class: 's' });
-  const on = g.enabled === true;
-  const run = (v) => async () => { if (!confirm(v ? 'Panik modu AÇILSIN mı? Sunucu kilitlenir.' : 'Panik modu kapatılsın mı?')) return; try { await job('panic', { on: v }, note, true); note.textContent = ''; toast(v ? 'Panik modu açıldı' : 'Panik modu kapatıldı'); } catch { /* toast */ } };
-  m.replaceChildren(head('Guard', 'Sunucu koruma durumu'),
+  const on = g.enabled === true; const held = g.held ?? [];
+  const PUN = { 'rolleri-al': 'Rolleri al + Suspect', timeout: '1 saat timeout', at: 'Sunucudan at', banla: 'Banla' };
+  const run = (v) => async () => { if (!confirm(v ? 'Panik modu AÇILSIN mı? Sunucu kilitlenir.' : 'Panik modu kapatılsın mı?')) return; try { await job('panic', { on: v }, note, true); note.textContent = ''; toast(v ? 'Panik modu açıldı' : 'Panik modu kapatıldı'); dropCache(); goPage('Guard'); } catch { /* toast */ } };
+  const back = async (h, b) => {
+    if (!confirm(`${h.name} için guard cezası geri alınsın mı?\nEski rolleri geri verilir, Suspect rolü alınır.`)) return;
+    b.disabled = true;
+    try { await job('punish', { userId: h.id, action: 'restore', reason: 'Panelden guard cezası geri alındı' }, note, true); note.textContent = ''; toast(`${h.name}: ceza geri alındı`); dropCache(); goPage('Guard'); }
+    catch { b.disabled = false; }
+  };
+  const chips = (arr) => (arr.length ? arr.map((x) => el('span', { class: 'tag' }, x.name)) : [el('span', { class: 's' }, 'Yok')]);
+  m.replaceChildren(head('Guard', 'Sunucu koruma durumu ve cezalılar'),
     el('div', { class: 'box spot' }, el('div', { class: 'big' }, el('div', { class: `shield ${on ? 'on' : 'off'}` }, ico('Moderasyon')),
       el('div', {}, el('div', { class: 's' }, 'Koruma'), el('b', { style: 'font-size:24px', class: on ? 'ok' : 'bad' }, g.enabled === null || g.enabled === undefined ? 'bilinmiyor' : on ? 'Açık' : 'Kapalı'), el('div', { class: 's' }, g.panic ? 'Panik modu AÇIK' : 'Panik modu kapalı')),
       el('div', { class: 'row', style: 'margin-left:auto' }, el('button', { class: 'd', onclick: run(true) }, 'Panik modunu aç'), el('button', { class: 'g', onclick: run(false) }, 'Panik modunu kapat'))), note),
-    el('div', { class: 'box spot' }, el('h3', {}, ico('Konsol'), 'Son kayıtlar'), (g.history ?? []).length ? el('table', {}, ...g.history.map((h) => el('tr', {}, el('td', {}, fmtT(h.at)), el('td', {}, h.text)))) : el('p', { class: 's' }, 'Kayıt yok.')));
+    el('div', { class: 'grid' },
+      stat('Ceza türü', PUN[g.punishment] ?? '—', 'Moderasyon', true),
+      stat('Cezalı', held.length, 'users'),
+      stat('Güvenli kişi', (g.safeUsers ?? []).length, 'check'),
+      stat('Sorgu odası', g.room ? `#${g.room.name}` : 'Kurulmadı', 'Guard', true)),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('users'), `Cezalılar (${held.length})`),
+      held.length ? el('div', { class: 'tw' }, el('table', { class: 'held' }, el('tr', {}, el('th', {}, 'Üye'), el('th', {}, 'Alınan rol'), el('th', {}, 'Durum'), el('th', {}, '')),
+        ...held.map((h) => el('tr', {}, el('td', {}, el('div', { class: 'row' }, h.avatar ? el('img', { src: h.avatar, width: 30, height: 30, style: 'border-radius:50%;border:1px solid var(--ln)', loading: 'lazy' }) : el('div', { class: 'av' }, '?'), el('b', {}, h.name))),
+          el('td', {}, `${h.n} rol`), el('td', {}, h.inGuild ? (h.suspect ? el('span', { class: 'tag' }, 'Suspect') : el('span', { class: 's' }, 'Suspect yok')) : el('span', { class: 'bad' }, 'Sunucuda değil')),
+          el('td', { style: 'text-align:right' }, h.inGuild ? el('button', { class: 'sm', onclick: (e) => back(h, e.currentTarget) }, 'Cezayı geri al') : null)))))
+        : el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Cezalı kimse yok'), el('span', { class: 's' }, 'Guard birine ceza verirse burada görünür.'))),
+    el('div', { class: 'cols' },
+      el('div', { class: 'box spot' }, el('h3', {}, ico('check'), 'Güvenli liste'), el('p', { class: 's' }, 'Kişiler'), el('div', {}, ...chips(g.safeUsers ?? [])), el('p', { class: 's', style: 'margin-top:10px' }, 'Roller'), el('div', {}, ...chips(g.safeRoles ?? [])),
+        el('p', { class: 's', style: 'margin-top:12px' }, 'Değiştirmek için Discord\'da /guard guvenli-ekle ve /guard guvenli-cikar kullan.')),
+      el('div', { class: 'box spot' }, el('h3', {}, ico('Guard'), 'Sorgu odası'),
+        g.room ? el('p', {}, 'Kurulu: ', el('b', {}, `#${g.room.name}`), '. Cezalı kişi sadece burayı görür.') : el('p', {}, 'Henüz kurulmadı. Discord\'da ', el('code', {}, '/guard sorgu-odasi'), ' yaz, bot odayı açar ve diğer kanalları Suspect\'ten gizler.'))),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('Konsol'), 'Son kayıtlar'), (g.history ?? []).length ? el('div', { class: 'tw' }, el('table', {}, ...g.history.map((h) => el('tr', {}, el('td', {}, fmtT(h.at)), el('td', {}, h.text))))) : el('p', { class: 's' }, 'Kayıt yok.')));
+}
+
+// ───────── Notlar ─────────
+async function pNotes(m) {
+  const n = (await snap())?.value?.notes ?? { text: '', at: 0 };
+  const status = el('span', { class: 's' }, n.at ? `Son kayıt: ${fmtT(n.at)}` : 'Henüz not yok');
+  const ta = el('textarea', { placeholder: 'Yetkililer için ortak not defteri: yapılacaklar, kararlar, kara liste notları…', style: 'min-height:340px;font-size:14.5px;line-height:1.6', maxlength: 20000 }); ta.value = n.text;
+  const count = el('span', { class: 's' }); const upd = () => { count.textContent = `${ta.value.length} / 20000`; }; upd();
+  let timer = null; let saved = ta.value; let saving = false;
+  const save = async (quiet) => {
+    if (saving || ta.value === saved) return;
+    saving = true; const text = ta.value; status.textContent = 'Kaydediliyor…';
+    try { const r = await job('notes-save', { text }, null, true); saved = text; status.textContent = `Kaydedildi • ${fmtT(r?.at ?? Date.now())}`; if (!quiet) toast('Notlar kaydedildi'); }
+    catch { status.textContent = 'Kaydedilemedi, tekrar dene'; } finally { saving = false; if (ta.value !== saved) { clearTimeout(timer); timer = setTimeout(() => save(true), 1200); } }
+  };
+  ta.addEventListener('input', () => { upd(); status.textContent = 'Değişti…'; clearTimeout(timer); timer = setTimeout(() => save(true), 1500); });
+  ta.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } });
+  m.replaceChildren(head('Notlar', 'Yetkililer için ortak not defteri. Yazdıkça kendiliğinden kaydedilir.'),
+    el('div', { class: 'box spot' }, ta, el('div', { class: 'row', style: 'margin-top:12px;justify-content:space-between' }, el('div', { class: 'row' }, status, count), el('button', { onclick: () => save(false) }, 'Şimdi kaydet'))));
 }
 
 // ───────── Seviyeler ─────────
