@@ -218,7 +218,8 @@ function renderLobby() {
     ${poor ? '<div class="sub center">Bir oyuncunun altını bu bahse yetmiyor, bahsi düşür.</div>' : ''}
     ${host ? '<button class="btn gd" data-act="start">Oyunu başlat</button>' : '<div class="sub center">Kurucu başlatınca oyun açılır.</div>'}
     ${top ? `<div class="h2">EN ÇOK KAZANANLAR</div><div class="board">${top}</div>` : ''}
-    <div class="sub center">Boş koltuklara bot oturur. 4 arkadaş olursanız hepsi gerçek oyuncu olur.</div>`);
+    <div class="sub center">Boş koltuklara bot oturur. 4 arkadaş olursanız hepsi gerçek oyuncu olur.</div>
+    <div class="sub center" style="opacity:.45;font-size:11px">v3 · ${esc(me.name)} · ${esc(me.uid)} · oda ${esc(room).slice(-8)} · durum ${esc(S.status)} · koltuk ${mySeat} · hello ${lateHello}</div>`);
 }
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
