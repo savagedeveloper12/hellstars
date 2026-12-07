@@ -10,6 +10,7 @@ const REACT = ['😎', '👏', '😡', '😂', '🔥'];
 const safe = (s) => String(s || '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64);
 const HUB = 'okey-hub';
 
+let lateHello = 0, lateAt = 0;
 let cfg = null, me = null, room = '', rt = null, S = null, mySeat = -1, offset = 0;
 let rack = Array(24).fill(null), sel = null, hintId = null, newId = null, drag = null, waiting = false;
 let snd = true, gotState = false, overShown = '', lastErrAt = 0;
@@ -88,6 +89,7 @@ function onMsg(topic, m) {
     gotState = true; S = m.s; offset = S.now - Date.now();
     mySeat = S.seats.findIndex((x) => x && !x.bot && x.uid === me.uid);
     waiting = false;
+    if (mySeat < 0 && S.status !== 'playing' && S.seats.some((x) => !x || x.bot) && lateHello < 6 && Date.now() - lateAt > 800) { lateHello += 1; lateAt = Date.now(); send({ t: 'hello' }); }
     if (S.status !== 'over') overShown = '';
     render();
   } else if (m.t === 'hand' && m.to === me.uid) {
