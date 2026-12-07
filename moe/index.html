@@ -362,6 +362,22 @@ tbody tr:hover td,tr:hover>td{background:rgba(217,112,122,.05)}
 .dbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .dbtn{background:#4e5058;color:#fff;border-radius:6px;padding:7px 14px;font-size:13.5px;font-weight:600;cursor:default}
 @media(max-width:980px){.bld{grid-template-columns:1fr}.br{position:static}.bpv{max-height:none}.sendbar{position:static}}
+
+/* v10: Güncelle sayfası */
+.dz{border:1.5px dashed var(--bd2,#4a2a2e);border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer;transition:.18s;color:var(--mu,#a88c8f)}
+.dz:hover,.dz.on{border-color:var(--r,#d9707a);background:rgba(217,112,122,.07);color:var(--tx,#f1e4e5)}
+.dz b{display:block;font-size:16px;color:var(--tx,#f1e4e5);margin-bottom:4px}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fl span{font:12px/1.2 ui-monospace,Consolas,monospace;background:rgba(217,112,122,.1);border:1px solid rgba(217,112,122,.25);border-radius:6px;padding:4px 8px}
+.fl span.sk{opacity:.55;text-decoration:line-through}
+.stp{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.06)}
+.stp i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-style:normal;flex:none}
+.stp.ok i{background:var(--r,#d9707a);color:#1a0d0f}.stp.er i{background:#e0626d;color:#1a0d0f}
+.g2c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.g2c{grid-template-columns:1fr}}
+input[type=checkbox]{accent-color:#d9707a;width:auto}
+.df{font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:280px;background:rgba(8,4,5,.8);border-radius:8px;padding:8px 10px;margin:4px 0 8px}
+.df .a{color:#5fae7a}.df .d{color:#e0626d}.df .g{color:#a88c8f}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -415,6 +431,10 @@ const ICONS = {
   Güncellemeler: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>',
   Konsol: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>',
   'Mesaj Oluşturucu': '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  Güncelle: '<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',
+  Zamanlayıcı: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>',
+  Tarama: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11l2 2 4-4"/></svg>',
+  Komutlar: '<svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V4M16 19v-7M22 19H2"/></svg>',
   Notlar: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
   Çıkış: '<svg viewBox="0 0 24 24"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>',
   users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5a3.5 3.5 0 010 6M18 14.5c2 .6 3.2 2.3 3.5 5.5"/></svg>',
@@ -516,12 +536,12 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
   let timers = []; let cur = ''; let busy = false;
-  const live = new Set(['Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
+  const live = new Set(['Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
   const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
     clear(); cur = name; setCrumb(name);
@@ -759,6 +779,265 @@ async function pGuard(m) {
 }
 
 // ───────── Notlar ─────────
+
+// ───────── Güncelle (zip bırak → fark göster → bot + site güncellensin) ─────────
+const b64u = (u) => { let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); };
+const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+const sha1hex = async (u) => hex(await crypto.subtle.digest('SHA-1', u));
+const gitSha = async (u) => { const h = new TextEncoder().encode(`blob ${u.length}\0`); const all = new Uint8Array(h.length + u.length); all.set(h); all.set(u, h.length); return sha1hex(all); };
+const TEXTF = /\.(js|json|md|txt|html|css|sql)$/i;
+
+async function readZip(buf) {
+  const v = new DataView(buf); const u8 = new Uint8Array(buf); const dec = new TextDecoder(); let e = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i -= 1) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('Bu geçerli bir zip dosyası değil');
+  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const out = [];
+  for (let k = 0; k < n; k += 1) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('Zip bozuk');
+    const method = v.getUint16(p + 10, true); const cs = v.getUint32(p + 20, true); const nl = v.getUint16(p + 28, true); const xl = v.getUint16(p + 30, true); const cl = v.getUint16(p + 32, true); const off = v.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (name.endsWith('/') || name.startsWith('__MACOSX/')) continue;
+    const ds = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true); const raw = u8.subarray(ds, ds + cs);
+    let data;
+    if (method === 0) data = raw;
+    else if (method === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else throw new Error('Desteklenmeyen zip türü');
+    out.push({ name: name.replace(/\\/g, '/'), data });
+  }
+  return out;
+}
+
+/** Satır satır fark: ortak baş/son kırpılır, kalan kısımda LCS; değişen satırların etrafında 2 satır bağlam gösterilir */
+function lineDiff(oldT, newT) {
+  const a = oldT.replace(/\r\n/g, '\n').split('\n'); const b = newT.replace(/\r\n/g, '\n').split('\n');
+  let s = 0; while (s < a.length && s < b.length && a[s] === b[s]) s += 1;
+  let ea = a.length; let eb = b.length; while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) { ea -= 1; eb -= 1; }
+  const A = a.slice(s, ea); const B = b.slice(s, eb); const ops = a.slice(0, s).map((t) => ['=', t]);
+  if (A.length * B.length > 4e6) { A.forEach((t) => ops.push(['-', t])); B.forEach((t) => ops.push(['+', t])); }
+  else {
+    const m = B.length + 1; const L = new Uint32Array((A.length + 1) * m);
+    for (let i = A.length - 1; i >= 0; i -= 1) for (let j = B.length - 1; j >= 0; j -= 1) L[i * m + j] = A[i] === B[j] ? L[(i + 1) * m + j + 1] + 1 : Math.max(L[(i + 1) * m + j], L[i * m + j + 1]);
+    let i = 0; let j = 0;
+    while (i < A.length && j < B.length) {
+      if (A[i] === B[j]) { ops.push(['=', A[i]]); i += 1; j += 1; } else if (L[(i + 1) * m + j] >= L[i * m + j + 1]) { ops.push(['-', A[i]]); i += 1; } else { ops.push(['+', B[j]]); j += 1; }
+    }
+    while (i < A.length) { ops.push(['-', A[i]]); i += 1; }
+    while (j < B.length) { ops.push(['+', B[j]]); j += 1; }
+  }
+  a.slice(ea).forEach((t) => ops.push(['=', t]));
+  const add = ops.filter((o) => o[0] === '+').length; const del = ops.filter((o) => o[0] === '-').length;
+  const show = new Array(ops.length).fill(false);
+  ops.forEach((o, i) => { if (o[0] !== '=') for (let k = Math.max(0, i - 2); k <= Math.min(ops.length - 1, i + 2); k += 1) show[k] = true; });
+  const lines = []; let gap = false;
+  ops.forEach((o, i) => { if (show[i]) { lines.push(o); gap = false; } else if (!gap) { lines.push(['…', '']); gap = true; } });
+  return { add, del, lines: lines.slice(0, 400), cut: lines.length > 400 };
+}
+
+const BOT_OK = [/^src\/./, /^assets\/./, /^package\.json$/, /^README\.md$/, /^CHANGELOG\.js$/];
+const BOT_NO = [/^ayarlar\.js$/i, /^\.env/i, /^data\//i, /^node_modules\//i, /(^|\/)\./];
+const SITE_NO = [/(^|\/)\./, /(^|\/)node_modules(\/|$)/];
+
+async function pDeploy(m) {
+  const v = (await snap())?.value; const upd = v?.update; const sc = v?.sched;
+  let plan = null; const out = el('div'); const hist = el('div');
+  const stepRow = (txt, st) => el('div', { class: `stp ${st || ''}` }, el('i', {}, st === 'ok' ? '✓' : st === 'er' ? '!' : '·'), el('span', {}, txt));
+
+  async function classify(f, info) {
+    if (!info) return { s: 'unk' };
+    if (info.state === 'new') return { s: 'new' };
+    if (info.state === 'blocked' || info.state === 'error') return { s: 'unk' };
+    const same = info.sha && (info.git ? (await gitSha(f.data)) : (await sha1hex(f.data))) === info.sha;
+    if (same) return { s: 'same' };
+    if (info.old != null && TEXTF.test(f.path)) { const d = lineDiff(info.old, new TextDecoder().decode(f.data)); return { s: 'chg', d }; }
+    return { s: 'bin' };
+  }
+  async function fetchDiff(pl) {
+    const run = async (arr, getInfo) => {
+      if (!arr.length) return;
+      let map = {}; try { map = Object.fromEntries((await getInfo(arr.map((f) => f.path))).map((x) => [x.path, x])); } catch { /* bot ya da site yanıt vermediyse fark gösterilmez */ }
+      for (const f of arr) pl.cls[f.path] = await classify(f, map[f.path]);
+    };
+    await Promise.all([
+      run(pl.bot, async (paths) => (await job('update-diff', { paths }, null, true, 40)).files),
+      run(pl.site, async (paths) => { const r = await (await api('/api/moe-site', { method: 'POST', body: { action: 'diff', paths } })).json(); if (r.error) throw new Error(r.error); return r.files; }),
+    ]);
+    if (plan === pl && !pl.busy) drawPlan();
+  }
+
+  async function load(file) {
+    out.replaceChildren(el('p', { class: 's' }, 'Zip açılıyor…'));
+    try {
+      const entries = await readZip(await file.arrayBuffer()); const bot = []; const site = []; const skipped = [];
+      for (const en of entries) {
+        const mm = /^(bot|site)\/(.+)$/.exec(en.name);
+        if (!mm) { skipped.push({ path: en.name, why: 'bot/ ya da site/ klasöründe değil' }); continue; }
+        const f = { path: mm[2], size: en.data.length, data: en.data };
+        if (mm[1] === 'bot') {
+          if (BOT_NO.some((r) => r.test(f.path))) skipped.push({ path: `bot/${f.path}`, why: 'güvenlik için atlanır' });
+          else if (!BOT_OK.some((r) => r.test(f.path))) skipped.push({ path: `bot/${f.path}`, why: 'izin verilmeyen yer' });
+          else bot.push(f);
+        } else if (SITE_NO.some((r) => r.test(f.path))) skipped.push({ path: `site/${f.path}`, why: 'güvenlik için atlanır' });
+        else site.push(f);
+      }
+      const total = [...bot, ...site].reduce((a, f) => a + f.size, 0);
+      if (!bot.length && !site.length) throw new Error('Zip içinde bot/ ya da site/ klasörü bulunamadı');
+      if (total > 3e6) throw new Error('Zip 3 MB üstü: bunu elle kur');
+      plan = { name: file.name.replace(/\.zip$/i, ''), bot, site, skipped, cls: {}, open: {}, busy: false }; drawPlan(); fetchDiff(plan);
+    } catch (e) { plan = null; out.replaceChildren(el('p', { class: 'bad' }, e.message)); }
+  }
+
+  const BADGE = { new: ['yeni', '#5fae7a'], same: ['aynı', '#a88c8f'], bin: ['değişti', '#e0a85a'], unk: ['karşılaştırılamadı', '#a88c8f'] };
+  function fileRow(pl, f) {
+    const c = pl.cls[f.path];
+    const [txt, col] = !c ? ['fark hesaplanıyor…', '#a88c8f'] : c.s === 'chg' ? [`+${c.d.add} −${c.d.del}`, '#e0a85a'] : BADGE[c.s];
+    const row = el('div', {}, el('div', { class: 'stp', style: 'cursor:' + (c?.s === 'chg' ? 'pointer' : 'default') + ';padding:5px 0', onclick: () => { if (c?.s === 'chg') { pl.open[f.path] = !pl.open[f.path]; drawPlan(); } } },
+      el('span', { style: 'flex:1;font:12px ui-monospace,Consolas,monospace' }, f.path), el('span', { style: `font-size:12px;color:${col}` }, txt), c?.s === 'chg' ? el('span', { class: 's' }, pl.open[f.path] ? '▴' : '▾') : null));
+    if (c?.s === 'chg' && pl.open[f.path]) {
+      row.append(el('div', { class: 'df' }, ...c.d.lines.map(([k, t]) => el('div', { class: k === '+' ? 'a' : k === '-' ? 'd' : 'g' }, k === '…' ? '⋯' : `${k} ${t}`)), c.d.cut ? el('div', { class: 'g' }, '⋯ (devamı gösterilmedi)') : null));
+    }
+    return row;
+  }
+
+  function drawPlan() {
+    const pl = plan; if (!pl) return;
+    const todo = (arr) => arr.filter((f) => pl.cls[f.path]?.s !== 'same');
+    const bot = todo(pl.bot); const site = todo(pl.site);
+    const steps = el('div');
+    const go = el('button', {}, bot.length + site.length ? `Uygula${bot.length ? ` • bot ${bot.length}` : ''}${site.length ? ` • site ${site.length}` : ''}` : 'Hepsi zaten güncel');
+    if (!bot.length && !site.length) go.disabled = true;
+    const notes = el('textarea', { placeholder: 'Sürüm notu (isteğe bağlı): duyuru kanalına bu yazılır', style: 'min-height:70px;margin-top:12px', maxlength: 1500 }); notes.value = pl.notes ?? ''; notes.oninput = () => { pl.notes = notes.value; };
+    const canAnn = Boolean(sc?.announce?.on && sc?.announce?.channelId && bot.length);
+    const ann = el('input', { type: 'checkbox', checked: pl.ann ?? canAnn, disabled: !canAnn, style: 'width:auto' }); ann.onchange = () => { pl.ann = ann.checked; };
+    go.onclick = async () => {
+      const sure = await ask('Güncelleme uygulansın mı?', `${bot.length ? 'Bot dosyaları uygulanıp bot yeniden başlayacak.\n' : ''}${site.length ? 'Site dosyaları GitHub\'a yüklenecek.\n' : ''}Hatalı çıkarsa geri alabilirsin.`);
+      if (!sure) return;
+      pl.busy = true; go.disabled = true; steps.replaceChildren();
+      const say = (t, st) => steps.append(stepRow(t, st));
+      let botOk = !bot.length;
+      if (bot.length) {
+        say('Bot: dosyalar gönderiliyor, sözdizimi denetleniyor…');
+        try {
+          const r = await job('update-apply', { name: pl.name, notes: pl.notes ?? '', announce: Boolean(ann.checked && canAnn), files: bot.map((f) => ({ path: f.path, b64: b64u(f.data) })) }, null, true, 400);
+          steps.lastChild.remove(); say(`Bot: ${r.applied} dosya uygulandı, bot yeniden başlıyor`, 'ok'); botOk = true;
+        } catch (e) { steps.lastChild.remove(); say(`Bot: ${e.message}`, 'er'); }
+      }
+      if (botOk && site.length) {
+        say('Site: GitHub\'a yükleniyor…');
+        try {
+          const r = await (await api('/api/moe-site', { method: 'POST', body: { action: 'push', name: pl.name, files: site.map((f) => ({ path: f.path, b64: b64u(f.data) })) } })).json();
+          if (r.error) throw new Error(r.error);
+          steps.lastChild.remove(); say(`Site: ${r.files} dosya GitHub'a yüklendi, yaklaşık 1 dakikada yayında`, 'ok');
+        } catch (e) { steps.lastChild.remove(); say(`Site: ${e.message}`, 'er'); }
+      } else if (!botOk && site.length) say('Site: bot hatası yüzünden atlandı', 'er');
+      dropCache(); plan = null; setTimeout(() => pDeploy(m), 6000);
+    };
+    const cancel = el('button', { class: 'g', onclick: () => { plan = null; out.replaceChildren(); } }, 'Vazgeç');
+    out.replaceChildren(el('div', { class: 'box spot', style: 'margin-top:14px' },
+      el('b', {}, pl.name),
+      pl.bot.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, `Bot • ${pl.bot.length} dosya`), ...pl.bot.map((f) => fileRow(pl, f))) : null,
+      pl.site.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, `Site • ${pl.site.length} dosya`), ...pl.site.map((f) => fileRow(pl, f))) : null,
+      pl.skipped.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, 'Atlanacaklar'), el('div', { class: 'fl' }, ...pl.skipped.map((f) => el('span', { class: 'sk', title: f.why }, f.path)))) : null,
+      bot.length ? notes : null,
+      bot.length ? el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:8px' }, ann, canAnn ? 'Duyuru kanalına sürüm notunu gönder' : 'Duyuru kanalı seçili değil (Zamanlayıcı sayfasından seç)') : null,
+      el('div', { class: 'row', style: 'margin-top:14px' }, go, cancel), steps));
+  }
+
+  const inp = el('input', { type: 'file', accept: '.zip', style: 'display:none' });
+  inp.onchange = () => { if (inp.files[0]) load(inp.files[0]); inp.value = ''; };
+  const dz = el('div', { class: 'dz' }, el('b', {}, 'Zip dosyasını buraya bırak'), 'ya da tıklayıp seç');
+  dz.onclick = () => inp.click();
+  dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('on'); };
+  dz.ondragleave = () => dz.classList.remove('on');
+  dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) load(f); };
+
+  const warn = upd ? null : el('div', { class: 'box spot', style: 'margin-bottom:14px' }, el('b', {}, 'Bot güncelleyicisi henüz kurulu değil'),
+    el('p', { class: 's', style: 'margin-top:6px' }, 'Bu sayfanın çalışması için güncelleyici zip\'ini bir kereye mahsus VDS\'e elle kur. Sonra bir daha VDS\'e girmen gerekmez.'));
+
+  const botRows = (upd?.list ?? []); const firstLive = botRows.findIndex((x) => !x.rolledBack);
+  const botCol = el('div', { class: 'box spot' }, el('b', {}, 'Bot güncellemeleri'), botRows.length ? el('div', {}, ...botRows.map((x, i) => el('div', { class: 'stp' }, el('span', { style: 'flex:1' }, el('div', {}, x.name), el('div', { class: 's' }, `${fmtT(x.ts)} • ${x.n} dosya${x.auto ? ' • açılış bozuldu, otomatik geri alındı' : x.rolledBack ? ' • geri alındı' : ''}`)),
+    i === firstLive ? el('button', { class: 'g', onclick: async () => { if (!(await ask('Geri alınsın mı?', `"${x.name}" öncesine dönülecek, bot yeniden başlayacak.`))) return; await job('update-rollback', { dir: x.dir }, null, false, 200).catch(() => {}); dropCache(); setTimeout(() => pDeploy(m), 5000); } }, 'Geri al') : null))) : el('p', { class: 's', style: 'margin-top:8px' }, 'Henüz güncelleme yok.'));
+  const siteCol = el('div', { class: 'box spot' }, el('b', {}, 'Site güncellemeleri'), el('p', { class: 's', style: 'margin-top:8px' }, 'Yükleniyor…'));
+  hist.replaceChildren(el('div', { class: 'g2c', style: 'margin-top:14px' }, botCol, siteCol));
+  api('/api/moe-site').then((r) => r.json()).then((d) => {
+    if (!d.configured) { siteCol.replaceChildren(el('b', {}, 'Site güncellemeleri'), el('p', { class: 's', style: 'margin-top:8px' }, 'Siteyi de panelden güncellemek için Vercel\'de GITHUB_TOKEN tanımla (Contents: Read and write). Bot tarafı token olmadan da çalışır.')); return; }
+    const first = d.commits.findIndex((x) => !x.back);
+    siteCol.replaceChildren(el('b', {}, 'Site güncellemeleri'), d.commits.length ? el('div', {}, ...d.commits.map((x, i) => el('div', { class: 'stp' }, el('span', { style: 'flex:1' }, el('div', {}, x.msg.replace(/^Panel: /, '')), el('div', { class: 's' }, fmtT(new Date(x.at).getTime()))),
+      i === first ? el('button', { class: 'g', onclick: async () => { if (!(await ask('Geri alınsın mı?', 'Site bu güncellemeden önceki hâline döner (yeni bir commit olarak).'))) return; const r = await (await api('/api/moe-site', { method: 'POST', body: { action: 'rollback', sha: x.sha } })).json(); toast(r.error || 'Site geri alındı', r.error ? 'err' : 'ok'); setTimeout(() => pDeploy(m), 1500); } }, 'Geri al') : null))) : el('p', { class: 's', style: 'margin-top:8px' }, 'Henüz güncelleme yok.'));
+  }).catch(() => siteCol.replaceChildren(el('b', {}, 'Site güncellemeleri'), el('p', { class: 's', style: 'margin-top:8px' }, 'Alınamadı.')));
+
+  m.replaceChildren(head('Güncelle', 'Zip dosyasını bırak: bot dosyaları bota, site dosyaları siteye gider. Önce neyin değişeceğini görürsün. Hatalı kod uygulanmaz, bozuk açılışta bot kendini geri alır.'),
+    el('div', { style: 'margin-top:14px' }, warn, dz, inp), out, hist);
+}
+
+// ───────── Zamanlayıcı (zamanlanmış görevler, bildirimler, duyuru kanalı) ─────────
+const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+async function pSched(m) {
+  const v = (await snap())?.value; const c = v?.sched; const chans = v?.chans ?? [];
+  if (!c) { m.replaceChildren(head('Zamanlayıcı', 'Bot güncellendikten sonra burada görünür.', 'Zamanlayıcı')); return; }
+  const chk = (val) => el('input', { type: 'checkbox', checked: Boolean(val), style: 'width:auto' });
+  const time = (val) => el('input', { type: 'time', value: val, style: 'width:150px' });
+  const task = (label, sub, t, extra) => { const on = chk(t.on); const tm = time(t.time); return { on, tm, row: el('div', { class: 'stp', style: 'padding:10px 0' }, on, el('span', { style: 'flex:1' }, el('div', {}, label), el('div', { class: 's' }, sub)), extra ?? null, tm) }; };
+  const dayInp = el('select', { style: 'width:130px' }, ...DAYS.map((d, i) => el('option', { value: i, selected: i === c.weekly.day }, d)));
+  const tR = task('Botu yeniden başlat', 'RAM temizlenir, baslat.bat ile kendiliğinden açılır', c.restart);
+  const tB = task('Yedek al', 'Yerel yedek + bulut yedeği', c.backup);
+  const tW = task('Haftalık özet', 'Sana DM olarak gelir', c.weekly, dayInp);
+  const tz = el('input', { value: c.tz, style: 'width:220px' });
+  const annOn = chk(c.announce.on);
+  const chSel = el('select', {}, el('option', { value: '' }, 'Kanal seç'), ...chans.map((x) => el('option', { value: x.id, selected: x.id === c.announce.channelId }, `#${x.name}`)));
+  const nG = chk(c.notify.guard); const nP = chk(c.notify.panic); const nD = chk(c.notify.down);
+  const nrow = (box, label, sub) => el('label', { class: 'stp', style: 'padding:10px 0;cursor:pointer' }, box, el('span', {}, el('div', {}, label), el('div', { class: 's' }, sub)));
+  const save = el('button', {}, 'Kaydet');
+  save.onclick = async () => {
+    save.disabled = true;
+    try {
+      await job('sched-save', { tz: tz.value.trim(), restart: { on: tR.on.checked, time: tR.tm.value }, backup: { on: tB.on.checked, time: tB.tm.value }, weekly: { on: tW.on.checked, time: tW.tm.value, day: Number(dayInp.value) }, announce: { on: annOn.checked, channelId: chSel.value || null }, notify: { guard: nG.checked, panic: nP.checked, down: nD.checked } }, null, true);
+      toast('Kaydedildi');
+    } catch { /* job zaten hata gösterdi */ } finally { save.disabled = false; }
+  };
+  const url = `${location.origin}/api/durum`;
+  m.replaceChildren(head('Zamanlayıcı', `Saat dilimi: ${c.tz}. Şu an orada ${c.now?.hm ?? '-'}.`, 'Zamanlayıcı'),
+    el('div', { class: 'box spot' }, el('b', {}, 'Zamanlanmış görevler'), tR.row, tB.row, tW.row, el('div', { class: 'stp', style: 'padding:10px 0' }, el('span', { style: 'flex:1' }, el('div', {}, 'Saat dilimi'), el('div', { class: 's' }, 'Europe/Istanbul, Europe/Vienna gibi')), tz)),
+    el('div', { class: 'box spot' }, el('b', {}, 'Güncelleme duyurusu'), el('label', { class: 'stp', style: 'padding:10px 0;cursor:pointer' }, annOn, el('span', { style: 'flex:1' }, 'Panelden güncelleme yapınca sürüm notunu bu kanala gönder')), chSel),
+    el('div', { class: 'box spot' }, el('b', {}, 'DM bildirimleri (telefonuna Discord bildirimi olarak düşer)'), nrow(nG, 'Guard ceza verdi', 'Kim, neden, sonuç'), nrow(nP, 'Panik modu açıldı', 'Sebebiyle birlikte'), nrow(nD, 'Bot düşüp geri geldi', 'Ne kadar kapalı kaldığı')),
+    el('div', { class: 'row', style: 'margin-top:14px' }, save),
+    el('div', { class: 'box spot' }, el('b', {}, 'Bot tamamen kapalıyken telefona uyarı'), el('p', { class: 's', style: 'margin:8px 0' }, 'Bot kapalıyken kendi kendine DM atamaz. Bunun için ücretsiz bir ping servisi (UptimeRobot gibi) bu adrese bakar, cevap gelmezse seni uyarır:'),
+      el('div', { class: 'row' }, el('input', { value: url, readOnly: true, style: 'flex:1' }), el('button', { class: 'g', onclick: () => { navigator.clipboard?.writeText(url); toast('Kopyalandı'); } }, 'Kopyala')),
+      el('p', { class: 's', style: 'margin-top:8px' }, 'Servise "HTTP(s) monitor" olarak ekle, 5 dakikada bir baksın. Bot 3 dakikadır veri yazmıyorsa adres 503 döner.')));
+}
+
+// ───────── Sunucu sağlık taraması ─────────
+let LASTSCAN = null;
+async function pScan(m) {
+  const days = el('select', { style: 'width:170px' }, ...[30, 60, 90, 180].map((d) => el('option', { value: d, selected: d === 60 }, `${d} gün sessiz`)));
+  const body = el('div'); const btn = el('button', {}, 'Taramayı başlat');
+  const draw = () => {
+    const r = LASTSCAN; if (!r) { body.replaceChildren(el('p', { class: 's', style: 'margin-top:14px' }, 'Henüz tarama yapılmadı.')); return; }
+    const sec = (title, n, tone, items) => el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('b', {}, title), el('span', { class: 'badge', style: `color:${tone}` }, String(n))),
+      n ? el('div', { class: 'fl' }, ...items.map((t) => el('span', {}, t))) : el('p', { class: 's', style: 'margin-top:6px' }, 'Sorun yok'));
+    body.replaceChildren(el('p', { class: 's', style: 'margin-top:14px' }, `Tarama: ${fmtT(r.at)}`),
+      sec(`Son ${r.days} gündür sessiz kanallar`, r.silentN, '#e0a85a', r.silent.map((x) => `#${x.name} (${x.age === null ? 'hiç mesaj yok' : `${x.age} gün`})`)),
+      sec('Kimsede olmayan roller', r.emptyRolesN, '#e0a85a', r.emptyRoles),
+      sec('Yönetici izni olan roller', r.adminRoles.length, '#e0626d', r.adminRoles.map((x) => `${x.name} (${x.n} kişi)`)),
+      sec('Yönetici izni olan botlar', r.adminBots.length, '#e0626d', r.adminBots),
+      sec('@everyone tehlikeli izinleri', (r.everyoneGuild ? 1 : 0) + r.everyoneChN, '#e0626d', [...(r.everyoneGuild ? [`Sunucu geneli: ${r.everyoneGuild}`] : []), ...r.everyoneCh.map((x) => `#${x.name}: ${x.perms}`)]),
+      el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { class: 'g', onclick: () => {
+        const L = [`Sunucu taraması ${fmtT(r.at)}`, '', `Sessiz kanallar (${r.silentN}):`, ...r.silent.map((x) => `  #${x.name} ${x.age === null ? '(hiç mesaj yok)' : `(${x.age} gün)`}`), '', `Boş roller (${r.emptyRolesN}):`, ...r.emptyRoles.map((x) => `  ${x}`), '', 'Yönetici roller:', ...r.adminRoles.map((x) => `  ${x.name} (${x.n} kişi)`), '', 'Yönetici botlar:', ...r.adminBots.map((x) => `  ${x}`), '', '@everyone:', ...(r.everyoneGuild ? [`  Sunucu geneli: ${r.everyoneGuild}`] : []), ...r.everyoneCh.map((x) => `  #${x.name}: ${x.perms}`)];
+        const a = el('a', { href: URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/plain' })), download: 'sunucu-taramasi.txt' }); a.click();
+      } }, 'Raporu indir')));
+  };
+  btn.onclick = async () => { btn.disabled = true; btn.textContent = 'Taranıyor…'; try { LASTSCAN = await job('scan', { days: Number(days.value) }, null, true, 60); draw(); } catch { /* job hata gösterdi */ } finally { btn.disabled = false; btn.textContent = 'Taramayı başlat'; } };
+  m.replaceChildren(head('Sunucu taraması', 'Dağınıklık ve güvenlik açıklarına tek bakış. Hiçbir şey değiştirmez, sadece okur.', 'Tarama'), el('div', { class: 'row', style: 'margin-top:14px' }, days, btn), body); draw();
+}
+
+// ───────── Komut istatistiği ─────────
+async function pCmds(m) {
+  const list = (await snap())?.value?.cmds ?? []; const max = Math.max(1, ...list.map((x) => x.n));
+  m.replaceChildren(head('Komutlar', 'Hangi komut ne kadar kullanılıyor, hangisi yavaş. Süre, komutun bota ulaşmasından cevap vermesine kadar geçen süredir.', 'Komutlar'),
+    list.length ? el('div', { class: 'box spot' }, el('div', { class: 'tw' }, el('table', {}, el('tr', {}, ...['Komut', 'Kullanım', 'Ortalama', 'En yavaş', 'Hata'].map((h) => el('th', {}, h))),
+      ...list.map((x) => el('tr', {}, el('td', {}, x.name), el('td', { style: 'min-width:140px' }, el('div', { class: 's' }, String(x.n)), el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, (x.n / max) * 100)}%` }))),
+        el('td', { style: `color:${x.avg > 1500 ? '#e0626d' : x.avg > 700 ? '#e0a85a' : 'inherit'}` }, `${x.avg} ms`), el('td', {}, `${x.max} ms`), el('td', { style: x.err ? 'color:#e0626d' : '' }, String(x.err))))))) : el('p', { class: 's', style: 'margin-top:14px' }, 'Henüz kayıt yok. Komutlar kullanıldıkça burada görünür.'));
+}
+
 async function pNotes(m) {
   const n = (await snap())?.value?.notes ?? { text: '', at: 0 };
   const status = el('span', { class: 's' }, n.at ? `Son kayıt: ${fmtT(n.at)}` : 'Henüz not yok');
