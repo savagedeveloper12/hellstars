@@ -415,6 +415,15 @@ input[type=checkbox]{accent-color:#d9707a;width:auto}
 @keyframes tpb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes tshake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 @media (max-width:760px){.toasts{left:12px;right:12px;bottom:84px;align-items:stretch}.toast{max-width:none;min-width:0}}
+
+.modal.sure{animation:sfade .18s both}.modal.sure.bye{opacity:0;transition:opacity .18s}
+.sbox{width:min(420px,calc(100vw - 32px));background:linear-gradient(135deg,rgba(40,21,24,.99),rgba(24,12,14,.99));border:1px solid var(--ln);border-radius:20px;padding:26px 24px 22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 40px -10px var(--r);animation:spop .28s cubic-bezier(.2,.9,.3,1.25) both}
+.sbox h2{font-size:19px;margin:14px 0 6px}.sbox .s{white-space:pre-line;line-height:1.5}
+.sic{width:58px;height:58px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(217,112,122,.15);color:var(--r);box-shadow:0 0 0 7px rgba(217,112,122,.08)}
+.sic.dg{background:rgba(255,59,74,.16);color:#ff5663;box-shadow:0 0 0 7px rgba(255,59,74,.08)}
+.sic svg{width:28px;height:28px}
+.sbtn{justify-content:center;margin-top:20px}.sbtn button{min-width:130px}
+@keyframes sfade{from{opacity:0}to{opacity:1}}@keyframes spop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -550,6 +559,21 @@ function ask(title, body, fields = []) {
       el('button', { onclick: () => close(inputs.map((i) => i.value)) }, 'Tamam'), el('button', { class: 'g', onclick: () => close(null) }, 'Vazgeç'))));
     document.body.append(m); inputs[0]?.focus();
     inputs[0]?.addEventListener('keydown', (e) => { if (e.key === 'Enter') close(inputs.map((i) => i.value)); });
+  });
+}
+
+/** Chrome'un varsayılan onay kutusu yerine site temalı onay penceresi: await sure('Başlık?\nAçıklama') → true/false */
+function sure(text, opt = {}) {
+  const lines = String(text).split('\n'); const title = lines[0]; const body = lines.slice(1).join('\n');
+  const danger = opt.danger ?? /silin|sil\b|ban|panik|geri al|yeniden başlat|temizle|kilit/i.test(text);
+  return new Promise((res) => {
+    const done = (v) => { document.removeEventListener('keydown', key, true); m.classList.add('bye'); setTimeout(() => m.remove(), 180); res(v); };
+    const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } else if (e.key === 'Enter') { e.preventDefault(); done(true); } };
+    const yes = el('button', { class: danger ? 'd' : '', onclick: () => done(true) }, opt.ok || (danger ? 'Evet, devam et' : 'Onayla'));
+    const no = el('button', { class: 'g', onclick: () => done(false) }, 'Vazgeç');
+    const ic = el('div', { class: `sic ${danger ? 'dg' : ''}` }); ic.innerHTML = danger ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.5v.01"/><path d="M10.3 3.9L2.5 17.5A2 2 0 004.2 20.5h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 16.5v.01"/></svg>';
+    const m = el('div', { class: 'modal sure', onclick: (e) => { if (e.target === m) done(false); } }, el('div', { class: 'sbox' }, ic, el('h2', {}, title), body ? el('p', { class: 's' }, body) : null, el('div', { class: 'row sbtn' }, no, yes)));
+    document.body.append(m); document.addEventListener('keydown', key, true); (danger ? no : yes).focus();
   });
 }
 function countUp(r) {
@@ -715,7 +739,7 @@ function searchView(m) {
           el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { class: 'd', onclick: async (e) => {
             const b = e.currentTarget;
             if (!reason.value.trim()) { msg.textContent = 'Sebep zorunlu.'; msg.className = 'bad'; return; }
-            if (!confirm(`${u.name} için "${acts.find((a) => a[0] === act)[1]}" uygulanacak. Emin misin?`)) return;
+            if (!await sure(`${u.name} için "${acts.find((a) => a[0] === act)[1]}" uygulanacak. Emin misin?`)) return;
             b.disabled = true;
             try { const r = await job('punish', { userId: u.id, action: act, minutes: Number(mins.value), reason: reason.value.trim() }, msg, true); msg.textContent = ''; toast(`Tamam: ${r.res}`); } catch (er) { msg.textContent = er.message; msg.className = 'bad'; }
             b.disabled = false;
@@ -755,7 +779,7 @@ async function pMod(m, every) {
         d.warned.length ? el('table', {}, el('tr', {}, ...['Üye', 'Uyarı', 'Son sebep', 'Tarih', ''].map((h) => el('th', {}, h))), ...d.warned.map((w) => el('tr', {},
           el('td', {}, el('div', { class: 'row', style: 'gap:10px' }, el('div', { class: 'av', style: 'width:30px;height:30px;font-size:13px' }, (w.name || '?')[0].toUpperCase()), w.name)),
           el('td', {}, el('span', { class: `badge ${w.count >= 3 ? 'bad' : 'warnc'}` }, w.count)), el('td', { style: 'max-width:280px' }, w.items.at(-1)?.reason ?? '-'), el('td', {}, fmtT(w.last)),
-          el('td', {}, el('button', { class: 'g sm', onclick: async () => { if (confirm(`${w.name} kişisinin ${w.count} uyarısı silinsin mi?`)) { mut((x) => { x.warned = x.warned.filter((q) => q.id !== w.id); }); await run('warn-clear', { userId: w.id }, 'Uyarılar silindi'); } } }, ico('trash'), 'Sil'))))) : empty('Uyarılı üye yok')));
+          el('td', {}, el('button', { class: 'g sm', onclick: async () => { if (await sure(`${w.name} kişisinin ${w.count} uyarısı silinsin mi?`)) { mut((x) => { x.warned = x.warned.filter((q) => q.id !== w.id); }); await run('warn-clear', { userId: w.id }, 'Uyarılar silindi'); } } }, ico('trash'), 'Sil'))))) : empty('Uyarılı üye yok')));
     } else if (tab === 'muted') {
       body.replaceChildren(el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:6px' }, el('h3', { style: 'margin:0' }, ico('clock'), `Susturulanlar (${d.muted.length})`),
         d.muted.length ? el('button', { class: 'd sm', onclick: async () => { if (await typed('Tüm susturmaları kaldır', `${d.muted.length} kişinin susturması kaldırılacak.`, 'EVET')) { mut((x) => { x.muted = []; }); await run('unmute-all', {}, (r) => `${r.removed} kişinin susturması kalktı`, 200); } } }, 'Hepsini kaldır') : null),
@@ -772,7 +796,7 @@ async function pMod(m, every) {
       const paint = () => {
         const f = (bans ?? []).filter((b) => `${b.name} ${b.id} ${b.reason}`.toLowerCase().includes(banQ.toLowerCase()));
         list.replaceChildren(f.length ? el('table', {}, el('tr', {}, ...['Kullanıcı', 'ID', 'Sebep', ''].map((h) => el('th', {}, h))), ...f.map((b) => el('tr', {}, el('td', {}, b.name), el('td', { class: 's' }, b.id), el('td', { style: 'max-width:300px' }, b.reason || '-'),
-          el('td', {}, el('button', { class: 'g sm', onclick: async () => { if (confirm(`${b.name} banı açılsın mı?`)) { const r = await run('unban', { userId: b.id }, 'Ban açıldı'); if (r) { bans = bans.filter((x) => x.id !== b.id); paint(); } } } }, 'Banı aç'))))) : empty(bans?.length ? 'Sonuç yok' : 'Banlı kimse yok'));
+          el('td', {}, el('button', { class: 'g sm', onclick: async () => { if (await sure(`${b.name} banı açılsın mı?`)) { const r = await run('unban', { userId: b.id }, 'Ban açıldı'); if (r) { bans = bans.filter((x) => x.id !== b.id); paint(); } } } }, 'Banı aç'))))) : empty(bans?.length ? 'Sonuç yok' : 'Banlı kimse yok'));
       };
       q.addEventListener('input', () => { banQ = q.value; paint(); });
       body.replaceChildren(el('div', { class: 'box spot' }, el('h3', {}, ico('Guard'), `Banlar (${(bans ?? []).length})`), q, el('div', { style: 'margin-top:12px' }, list))); paint();
@@ -796,9 +820,9 @@ async function pGuard(m) {
   const s = (await snap())?.value; const g = s?.guard ?? {}; const note = el('p', { class: 's' });
   const on = g.enabled === true; const held = g.held ?? [];
   const PUN = { 'rolleri-al': 'Rolleri al + Suspect', timeout: '1 saat timeout', at: 'Sunucudan at', banla: 'Banla' };
-  const run = (v) => async () => { if (!confirm(v ? 'Panik modu AÇILSIN mı? Sunucu kilitlenir.' : 'Panik modu kapatılsın mı?')) return; try { await job('panic', { on: v }, note, true); note.textContent = ''; toast(v ? 'Panik modu açıldı' : 'Panik modu kapatıldı'); dropCache(); goPage('Guard'); } catch { /* toast */ } };
+  const run = (v) => async () => { if (!await sure(v ? 'Panik modu AÇILSIN mı? Sunucu kilitlenir.' : 'Panik modu kapatılsın mı?')) return; try { await job('panic', { on: v }, note, true); note.textContent = ''; toast(v ? 'Panik modu açıldı' : 'Panik modu kapatıldı'); dropCache(); goPage('Guard'); } catch { /* toast */ } };
   const back = async (h, b) => {
-    if (!confirm(`${h.name} için guard cezası geri alınsın mı?\nEski rolleri geri verilir, Suspect rolü alınır.`)) return;
+    if (!await sure(`${h.name} için guard cezası geri alınsın mı?\nEski rolleri geri verilir, Suspect rolü alınır.`)) return;
     b.disabled = true;
     try { await job('punish', { userId: h.id, action: 'restore', reason: 'Panelden guard cezası geri alındı' }, note, true); note.textContent = ''; toast(`${h.name}: ceza geri alındı`); dropCache(); goPage('Guard'); }
     catch { b.disabled = false; }
@@ -1154,7 +1178,7 @@ async function pBackups(m) {
       el('a', { href: URL.createObjectURL(new Blob([zip], { type: 'application/zip' })), download: b.name.replace('.hsb', '.zip') }).click(); note.textContent = ''; toast('İndirildi');
     } catch (e) { note.textContent = ''; toast(e.message, 'err'); }
   };
-  const del = async (b) => { if (!confirm(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); toast('Silindi'); dropCache(); pBackups(m); };
+  const del = async (b) => { if (!await sure(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); toast('Silindi'); dropCache(); pBackups(m); };
   m.replaceChildren(head('Yedekler', 'Her pazar 04:00 otomatik, son 3 yedek tutulur. Dosyalar şifreli saklanır.'),
     el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('div', {}, el('b', {}, 'Elle yedek al'), el('div', { class: 's' }, arr[0] ? `Son yedek: ${ago(new Date(arr[0].created_at).getTime())}` : 'Henüz yedek yok')),
       el('button', { onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await job('backup', {}, note, true); note.textContent = ''; toast(`Yedek alındı: ${r.name}`); dropCache(); pBackups(m); } catch { note.textContent = ''; b.disabled = false; } } }, ico('save'), 'Şimdi yedek al')), note),
@@ -1257,7 +1281,7 @@ async function pConsole(m, every) {
   const drawSeg = () => segs.replaceChildren(...[['all', 'Hepsi'], ['warn', 'Uyarı'], ['error', 'Hata']].map(([v, l]) => el('button', { class: `g sm ${filter === v ? 'on' : ''}`, onclick: () => { filter = v; drawSeg(); paint(); } }, l)));
   drawSeg();
   const load = async () => { const r = await getJson('/api/moe-data?k=logs'); rows = Array.isArray(r) ? r.slice().reverse() : []; paint(); };
-  const act = (type, label, danger) => el('button', { class: danger ? 'd' : 'g', onclick: async () => { if (danger && !confirm(`${label}?`)) return; try { await job(type, {}, note, true); note.textContent = ''; toast('Tamam'); } catch { note.textContent = ''; } } }, label);
+  const act = (type, label, danger) => el('button', { class: danger ? 'd' : 'g', onclick: async () => { if (danger && !await sure(`${label}?`)) return; try { await job(type, {}, note, true); note.textContent = ''; toast('Tamam'); } catch { note.textContent = ''; } } }, label);
   const ch = el('input', { placeholder: 'Kanal ID', value: localStorage.getItem('moe_ch') || '' }); const tx = el('input', { placeholder: 'Bota yazdırılacak mesaj' });
   m.replaceChildren(head('Konsol', 'Botun canlı kaydı (5 sn\'de bir yenilenir).'), el('div', { class: 'row', style: 'margin-top:14px' }, segs),
     el('div', { class: 'term', style: 'margin-top:12px' }, el('div', { class: 'bar2' }, el('i'), el('i'), el('i'), el('span', {}, 'hellstars-bot — canlı')), box),
@@ -1359,7 +1383,7 @@ function pBuilder(m) {
   };
   const send = async () => {
     localStorage.setItem('moe_ch', ch.value);
-    if (!confirm('Mesaj bu kanala gönderilsin mi?')) return;
+    if (!await sure('Mesaj bu kanala gönderilsin mi?')) return;
     const payload = st.mode === 'text' ? { mode: 'text', channelId: ch.value.trim(), content: st.content } : { mode: 'card', channelId: ch.value.trim(), card: { accent: st.accent, spoiler: st.spoiler, blocks: st.blocks } };
     try { await job('send', payload, note, true); note.textContent = ''; toast('Mesaj gönderildi'); } catch { note.textContent = ''; }
   };
