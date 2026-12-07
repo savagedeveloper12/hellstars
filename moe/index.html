@@ -424,6 +424,8 @@ input[type=checkbox]{accent-color:#d9707a;width:auto}
 .sic svg{width:28px;height:28px}
 .sbtn{justify-content:center;margin-top:20px}.sbtn button{min-width:130px}
 @keyframes sfade{from{opacity:0}to{opacity:1}}@keyframes spop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+
+.tag.ok{border-color:rgba(61,220,132,.55);color:#6fe3a0}.tag.bad{border-color:rgba(255,59,74,.6);color:#ff7380}.tag.warn{border-color:rgba(245,165,36,.55);color:#f5b84a}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -468,6 +470,7 @@ const sz = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e
 const hexc = (n) => `#${Number(n || 0).toString(16).padStart(6, '0')}`;
 
 const ICONS = {
+  'Üye Dosyası': '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="2"/><path d="M8.5 17c.6-1.5 1.8-2 3.5-2s2.9.5 3.5 2"/></svg>',
   Loglar: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>',
   Genel: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
   Moderasyon: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
@@ -609,7 +612,7 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
@@ -1195,6 +1198,52 @@ async function pUpdates(m) {
     arr.length ? el('div', { class: 'tl' }, ...arr.map((u) => el('div', { class: 'it' }, el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('b', {}, `${u.version || ''} ${u.title || ''}`.trim() || 'Güncelleme'), el('span', { class: 's' }, fmtT(new Date(u.created_at).getTime()))),
       el('p', { class: 's', style: 'margin:6px 0' }, `${u.added?.length ?? 0} eklendi • ${u.changed?.length ?? 0} değişti • ${u.removed?.length ?? 0} silindi`),
       el('div', {}, ...chips(u.added, 'a', '+'), ...chips(u.changed, 'c', '~'), ...chips(u.removed, 'r', '−')))))) : el('p', { class: 's', style: 'margin-top:14px' }, 'Henüz kayıt yok. Bot dosyalar değişince açılışta kaydeder.'));
+}
+
+// ───────── Üye Dosyası ─────────
+const spanTxt = (ms) => { const d = Math.floor(Math.max(0, ms) / 864e5); const y = Math.floor(d / 365); const mo = Math.floor((d % 365) / 30); return y ? `${y} yıl${mo ? ` ${mo} ay` : ''}` : mo ? `${mo} ay` : `${d} gün`; };
+async function pFile(m, every) {
+  const out = el('div'); const note = el('p', { class: 's', style: 'margin-top:8px' }); let last = '';
+  const q = el('input', { placeholder: 'Kullanıcı adı ya da ID ile ara…', onkeydown: (e) => { if (e.key === 'Enter') go(q.value); } });
+  const v = (await snap())?.value; const seen = new Set();
+  const sug = [...(v?.mod?.warned ?? []).slice(0, 6).map((w) => ({ id: w.id, name: w.name, tag: `${w.count} uyarı` })), ...(v?.levels ?? []).slice(0, 8).map((l) => ({ id: l.id, name: l.name, tag: `Sv ${l.lvl}` }))].filter((x) => !seen.has(x.id) && seen.add(x.id));
+  const chips = el('div', { class: 'seg', style: 'margin-top:12px' }, ...sug.map((x) => el('button', { class: 'g sm', onclick: () => go(x.id) }, x.name, el('em', { style: 'font-style:normal;color:var(--dim);margin-left:6px;font-size:11px' }, x.tag))));
+  const dl = (name, text) => { const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name }); document.body.append(a); a.click(); a.remove(); };
+  const draw = (u, logs) => {
+    const tags = []; const t = (txt, cls) => tags.push(el('span', { class: `tag ${cls || ''}` }, txt));
+    if (u.bot) t('Bot'); if (u.boost) t('Boost'); if (u.left && !u.banned) t('Sunucuda değil', 'warn'); if (u.banned) t('Banlı', 'bad');
+    if (u.timeoutUntil && u.timeoutUntil > Date.now()) t(`Susturulmuş · ${fmtT(u.timeoutUntil)}`, 'bad'); if (u.voice) t(`Sesli kanalda: ${u.voice}`, 'ok');
+    const lv = u.level; const ok = u.okey;
+    const stats = [stat('Hesap yaşı', spanTxt(Date.now() - u.created), 'clock', true), stat('Sunucuda', u.joined ? spanTxt(Date.now() - u.joined) : '-', 'users', true), stat('Uyarı', (u.warns || []).length, 'Moderasyon'),
+      stat('Seviye', lv ? lv.lvl : '-', 'Seviyeler'), stat('Mesaj', lv ? lv.m : 0, 'send'), stat('Ses', lv ? `${Math.round((lv.v || 0) / 60 * 10) / 10} sa` : '-', 'clock', true)];
+    if (ok) stats.push(stat('Okey altın', ok.gold, 'star'), stat('Okey galibiyet', `${ok.wins}/${ok.games}`, 'check', true));
+    const box = (title, icon, ...kids) => el('div', { class: 'box spot' }, el('h3', {}, ico(icon), title), ...kids);
+    out.replaceChildren(
+      el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('img', { src: u.avatar, width: 76, height: 76, style: `border-radius:50%;border:3px solid ${u.color || '#d9707a'};object-fit:cover` }),
+        el('div', { style: 'flex:1;min-width:180px' }, el('b', { style: 'font-size:21px' }, u.name), el('div', { class: 's' }, `${u.username}${u.nick ? ` · takma ad: ${u.nick}` : ''} · ${u.id}`), el('div', { style: 'margin-top:8px' }, ...tags))),
+        el('div', { class: 'row', style: 'margin-top:14px' },
+          el('button', { class: 'g sm', onclick: () => { navigator.clipboard?.writeText(u.id).then(() => toast('ID kopyalandı')); } }, 'ID kopyala'),
+          el('a', { class: 'btn g sm', href: `https://discord.com/users/${u.id}`, target: '_blank', rel: 'noopener' }, 'Discord profili'),
+          el('button', { class: 'g sm', onclick: () => goPage('Moderasyon') }, 'Ceza işlemleri'),
+          el('button', { class: 'g sm', onclick: () => dl(`uye-${u.id}.json`, JSON.stringify({ ...u, logs }, null, 2)) }, 'Dosyayı indir'))),
+      el('div', { class: 'grid' }, ...stats),
+      u.banned ? box('Ban', 'Moderasyon', el('p', {}, u.banned.reason || 'Sebep yazılmamış.')) : null,
+      box('Roller', 'Genel', u.roles.length ? el('div', {}, ...u.roles.map((r) => el('span', { class: 'tag' }, r))) : el('p', { class: 's' }, 'Rol yok.')),
+      box('Uyarı geçmişi', 'Moderasyon', (u.warns || []).length ? el('div', { class: 'tw' }, el('table', {}, ...u.warns.slice().reverse().map((w) => el('tr', {}, el('td', {}, fmtT(w.at)), el('td', {}, w.reason || '-'), el('td', { class: 's' }, w.mod || ''))))) : el('p', { class: 's' }, 'Temiz sicil, uyarı yok.')),
+      box('Son loglar', 'Loglar', logs.length ? el('div', {}, ...logs.slice(0, 25).map((r) => { const c = LOGCAT[r.category] ?? [r.category, r.category, '#a8323d']; return el('div', { class: 'lgrow', style: `--c:${c[2]};cursor:default` }, el('div', { class: 'lgt' }, el('span', { class: 'lgc' }, c[1]), el('b', {}, r.title || '-'), el('span', { class: 'lgtime', title: new Date(r.created_at).toLocaleString('tr-TR') }, ago(new Date(r.created_at).getTime()))), r.description ? el('div', { class: 'lgd' }, lgMd(r.description)) : null); })) : el('p', { class: 's' }, 'Bu üyeyle ilgili kayıtlı log yok (loglar sadece Loglar sayfası kurulduktan sonra birikir).')));
+    countUp(out);
+  };
+  const go = async (query) => {
+    query = String(query || '').trim(); if (!query) return; q.value = query; last = query;
+    out.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
+    let u; try { u = await job('lookup', { query, full: true }, note, true); note.textContent = ''; } catch { out.replaceChildren(); return; }
+    if (last !== query) return;
+    if (!u.found) return out.replaceChildren(el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Bulunamadı'), 'Kullanıcı adını ya da 18 haneli ID\'yi kontrol et.'));
+    let logs = []; try { const r = await (await api(`/api/moe-data?k=dclogs&limit=40&q=${encodeURIComponent(u.id)}`)).json(); if (Array.isArray(r)) logs = r; } catch { /* log yok */ }
+    draw(u, logs);
+  };
+  m.replaceChildren(head('Üye Dosyası', 'Bir üyenin tüm geçmişi tek sayfada. Ara ya da aşağıdan seç.'),
+    el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('div', { class: 'fl', style: 'flex:1;min-width:220px' }, q), el('button', { onclick: () => go(q.value) }, 'Dosyayı aç')), sug.length ? chips : null, note), out);
 }
 
 // ───────── Loglar (Discord loglarının site kopyası) ─────────
