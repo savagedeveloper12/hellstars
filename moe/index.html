@@ -1536,11 +1536,11 @@ async function pBackups(m) {
     } catch (e) { note.textContent = ''; toast(e.message, 'err'); }
   };
   const del = async (b) => { if (!await sure(`${b.name} silinsin mi?`)) return; await api(`/api/moe-backup?name=${encodeURIComponent(b.name)}`, { method: 'DELETE' }); toast('Silindi'); dropCache(); pBackups(m); };
-  m.replaceChildren(head('Yedekler', 'Her pazar 04:00 otomatik, son 3 yedek tutulur. Dosyalar şifreli saklanır.'),
+  m.replaceChildren(head('Yedekler', 'Her pazar 04:00 otomatik. Bot ve web sitesi (GitHub + Vercel kodu) ayrı ayrı yedeklenir, her türden son 3 yedek tutulur. Dosyalar şifreli saklanır.'),
     el('div', { class: 'box spot' }, el('div', { class: 'row', style: 'justify-content:space-between' }, el('div', {}, el('b', {}, 'Elle yedek al'), el('div', { class: 's' }, arr[0] ? `Son yedek: ${ago(new Date(arr[0].created_at).getTime())}` : 'Henüz yedek yok')),
-      el('button', { onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await job('backup', {}, note, true); note.textContent = ''; toast(`Yedek alındı: ${r.name}`); dropCache(); pBackups(m); } catch { note.textContent = ''; b.disabled = false; } } }, ico('save'), 'Şimdi yedek al')), note),
-    el('div', { class: 'box spot' }, el('h3', {}, ico('Yedekler'), `Yedekler (${arr.length}/3)`),
-      ...(arr.length ? arr.map((b) => el('div', { class: 'bk' }, el('div', { class: 'ic2' }, ico('Yedekler')), el('div', { class: 'inf' }, el('b', {}, b.name), el('div', { class: 's' }, `${sz(b.size)} • ${b.files} dosya • ${ago(new Date(b.created_at).getTime())} • ${b.reason || ''}`)),
+      el('button', { onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await job('backup', {}, note, true); note.textContent = ''; if (r.site?.error) toast(`Bot yedeği alındı, site yedeği alınamadı: ${r.site.error}`, 'err'); else toast(r.site?.name ? 'Bot ve web sitesi yedeği alındı' : `Yedek alındı: ${r.name}`); dropCache(); pBackups(m); } catch { note.textContent = ''; b.disabled = false; } } }, ico('save'), 'Şimdi yedek al')), note),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('Yedekler'), `Yedekler (${arr.length}/6)`),
+      ...(arr.length ? arr.map((b) => el('div', { class: 'bk' }, el('div', { class: 'ic2' }, ico('Yedekler')), el('div', { class: 'inf' }, el('b', {}, b.name, el('span', { class: 'pill2', style: 'margin-left:8px' }, b.name.startsWith('site-') ? 'Web sitesi' : 'Bot')), el('div', { class: 's' }, `${sz(b.size)} • ${b.files} dosya • ${ago(new Date(b.created_at).getTime())} • ${b.reason || ''}`)),
         el('button', { class: 'g sm', onclick: () => dl(b) }, ico('save'), 'İndir'), el('button', { class: 'g sm', onclick: () => del(b) }, ico('trash')))) : [el('p', { class: 's' }, 'Yedek yok.')])));
 }
 
