@@ -842,7 +842,7 @@ async function pGenel(m, every) {
     el('span', { class: `pill ${stale ? 'off' : ''}` }, el('i'), stale ? 'Bot yanıt vermiyor' : 'Bot çevrimiçi'), el('span', { class: 'pill' }, `Güncellendi: ${ago(new Date(s.updated_at).getTime())}`), el('span', { class: 'pill' }, `${v.members} üye`))));
   m.replaceChildren(hero,
     stale ? el('p', { class: 'bad', style: 'margin-top:10px' }, 'Bot 3 dakikadır veri göndermiyor, kapalı olabilir.') : null,
-    el('div', { class: 'grid' }, stat('Üye', v.members, 'users'), stat('Ping', `${v.ping} ms`, 'ping', false, v.ping < 120 ? 'ok' : v.ping < 300 ? 'warn' : 'bad'), stat('Açık süre', up, 'clock', true), stat('Açık ticket', v.tickets.open, 'open', false, v.tickets.open ? 'warn' : 'ok'), stat('Kapalı ticket', v.tickets.closed, 'check')),
+    el('div', { class: 'grid' }, stat('Üye', v.members, 'users'), stat('Ping', `${v.ping} ms`, 'ping', false, v.ping < 160 ? 'ok' : v.ping < 300 ? 'warn' : 'bad'), stat('Açık süre', up, 'clock', true), stat('Açık ticket', v.tickets.open, 'open', false, v.tickets.open ? 'warn' : 'ok'), stat('Kapalı ticket', v.tickets.closed, 'check')),
     el('div', { class: 'cols' },
       el('div', { class: 'box spot' }, el('h3', {}, ico('ping'), 'Ping (canlı)'), el('div', { class: 'pv' }, el('b', {}, `${v.ping}`), el('span', { class: 's' }, 'ms')), spark, el('p', { class: 's' }, 'Panel açıkken 15 saniyede bir ölçülür.')),
       el('div', { class: 'box spot' }, el('h3', {}, ico('Seviyeler'), 'Rütbe dağılımı (ilk 50)'),
@@ -1549,6 +1549,22 @@ async function pHealth(m) {
     const bad = (Array.isArray(rows) ? rows : []).filter((j) => j.status === 'error').slice(0, 6);
     jobsBox.replaceChildren(el('h3', {}, 'Son başarısız panel işleri'), ...(bad.length ? bad.map((j) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, (JOBTXT[j.type] && JOBTXT[j.type][1]) || j.type), el('div', { class: 's' }, String(j.result?.error ?? 'Bilinmeyen hata').slice(0, 160))), el('div', { class: 's' }, fmtT(Date.parse(j.created_at))))) : [el('p', { class: 's' }, 'Başarısız iş yok.')]));
   }).catch(() => jobsBox.replaceChildren(el('h3', {}, 'Son başarısız panel işleri'), el('p', { class: 's' }, 'Okunamadı.')));
+  const dg = h.diag || {};
+  const upMs = h.uptime || 0;
+  const verdict = (() => {
+    if (h.ping < 0) return ['warn', 'Ping henüz ölçülmedi', 'Bot yeni bağlandı, birkaç dakika sonra tekrar bak.'];
+    if (upMs < 600000 && h.ping > 100) return ['warn', 'Bot yeni açıldı', 'İlk 10 dakikada ping yüksek görünür, bağlantı oturunca düşer. 10 dakika sonra tekrar bak.'];
+    if (dg.loopMean > 40 || dg.loopMax > 800) return ['bad', 'Bot kendisi yoğun', `Botun iç gecikmesi yüksek (ortalama ${dg.loopMean} ms, en yüksek ${dg.loopMax} ms). Sunucunun işlemcisi ya da belleği doluyor olabilir. Bellek ve Sistem kutularına bak, gerekirse botu yeniden başlat.`];
+    if (dg.dbMs > 600) return ['warn', 'Veritabanı yavaş', `Supabase'e gidiş-dönüş ${dg.dbMs} ms. Panel verisinin gecikmesi buradan gelir, bot ve Discord sağlıklı.`];
+    if (h.ping > 160) return ['bad', 'Discord bağlantısı yavaş', `Bot sağlıklı (iç gecikme ${dg.loopMean} ms), ama sunucudan Discord'a ${h.ping} ms. Bu sunucunun ağından ya da konumundan geliyor, kodla düzelmez.`];
+    if (h.ping > 100) return ['ok', 'Normal, Discord uzaklığı', `Discord ağ geçidi ABD doğu kıyısında. Avrupa'daki sunucularda 80-140 ms normal. Bot ve veritabanı sağlıklı, kullanıcılar farkı hissetmez. Daha düşük istersen botu ABD doğu konumlu bir sunucuya taşımak gerekir.`];
+    return ['ok', 'Gecikme normal', 'Bot, veritabanı ve Discord bağlantısı sağlıklı.'];
+  })();
+  const diagBox = el('div', { class: 'box spot' }, el('h3', {}, 'Gecikme teşhisi', el('span', { class: `vb ${verdict[0] === 'ok' ? 'live' : verdict[0] === 'bad' ? 'red' : ''}`, style: 'margin-left:auto' }, verdict[1])),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, verdict[2]),
+    el('div', { class: 'vu' }, el('div', { class: 'vn s' }, 'Discord ping (sunucu → Discord)'), el('div', { style: 'margin-left:auto' }, h.ping < 0 ? '-' : `${h.ping} ms`)),
+    el('div', { class: 'vu' }, el('div', { class: 'vn s' }, 'Botun iç gecikmesi (ortalama / en yüksek)'), el('div', { style: 'margin-left:auto' }, dg.loopMean === undefined ? 'bot güncellenince görünür' : `${dg.loopMean} / ${dg.loopMax} ms`)),
+    el('div', { class: 'vu' }, el('div', { class: 'vn s' }, 'Veritabanı gidiş-dönüş (bot → Supabase)'), el('div', { style: 'margin-left:auto' }, !(dg.dbMs >= 0) ? '-' : `${dg.dbMs} ms`)));
   m.replaceChildren(head('Bot Sağlığı', 'Botun anlık durumu. Birkaç saniyede bir yenilenir.'),
     el('div', { class: 'grid' }, stat('Açık kalma', upTxt(h.uptime), 'clock', true, 'ok'), stat('Gecikme', h.ping < 0 ? '-' : `${h.ping} ms`, 'play', true, pingTone), stat('Bellek', `${h.rssMB} MB`, 'users', true, ramTone), stat('İşlemci', `%${h.cpu}`, 'Komutlar', true, h.cpu > 80 ? 'bad' : h.cpu > 50 ? 'warn' : 'ok'), stat('Oturum hatası', h.sessionErrors, 'Guard', true, h.sessionErrors ? 'warn' : 'ok')),
     el('div', { class: 'vgrid', style: 'margin-top:14px' }, spark('ping', 'Gecikme', 'ms', '#e0384e'), spark('rss', 'Bellek', 'MB', '#e6b07a')),
@@ -1557,7 +1573,7 @@ async function pHealth(m) {
         el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'g sm', onclick: () => act('backup', 'Yedek alınsın mı?') }, 'Yedek al'), el('button', { class: 'd sm', onclick: () => act('restart', 'Bot yeniden başlatılsın mı?\nBirkaç saniye kapalı kalır, açık okey masaları kapanır.', true) }, 'Botu yeniden başlat'))),
       el('div', { class: 'box spot' }, el('h3', {}, 'Son hatalar', el('span', { class: 's', style: 'margin-left:auto;font-weight:500' }, `${errs.length} kayıt`)),
         ...(errs.length ? errs.map((e) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, e.context || 'Hata'), el('div', { class: 's' }, String(e.message).slice(0, 140))), el('div', { class: 's' }, fmtT(e.ts)))) : [el('div', { class: 'empty' }, el('b', {}, 'Hata yok'), 'Bot temiz çalışıyor.')]))),
-    jobsBox);
+    diagBox, jobsBox);
 }
 
 // ───────── Rütbeler (seviye rolleri düzenleme) ─────────
