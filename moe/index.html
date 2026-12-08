@@ -1472,6 +1472,36 @@ async function pFile(m, every) {
   const sug = [...(v?.mod?.warned ?? []).slice(0, 6).map((w) => ({ id: w.id, name: w.name, tag: `${w.count} uyarı` })), ...(v?.levels ?? []).slice(0, 8).map((l) => ({ id: l.id, name: l.name, tag: `Sv ${l.lvl}` }))].filter((x) => !seen.has(x.id) && seen.add(x.id));
   const chips = el('div', { class: 'seg', style: 'margin-top:12px' }, ...sug.map((x) => el('button', { class: 'g sm', onclick: () => go(x.id) }, x.name, el('em', { style: 'font-style:normal;color:var(--dim);margin-left:6px;font-size:11px' }, x.tag))));
   const dl = (name, text) => { const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name }); document.body.append(a); a.click(); a.remove(); };
+  const punishBox = (u) => {
+    const box = (...kids) => el('div', { class: 'box spot' }, el('h3', {}, ico('Moderasyon'), 'Ceza işlemleri'), ...kids);
+    const msg = el('p', { class: 's', style: 'margin-top:8px' });
+    const refresh = () => { dropCache(); go(u.id); };
+    if (u.banned) {
+      return box(el('p', { class: 's' }, 'Bu üye banlı.'), el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { onclick: async (e) => {
+        if (!await sure(`${u.name} kişisinin banı açılsın mı?`)) return; const b = e.currentTarget; b.disabled = true;
+        try { await job('unban', { userId: u.id }, msg, true); toast('Ban açıldı'); refresh(); } catch (er) { msg.textContent = er.message; msg.className = 'bad'; b.disabled = false; }
+      } }, 'Banı kaldır')), msg);
+    }
+    const here = !u.left; const muted = u.timeoutUntil && u.timeoutUntil > Date.now();
+    const acts = here ? [['warn', 'Uyar'], ['timeout', 'Sustur'], ['strip', 'Rolleri al'], ['kick', 'At'], ['ban', 'Banla']] : [['ban', 'Banla']];
+    if (muted) acts.splice(2, 0, ['untimeout', 'Susturmayı kaldır']);
+    let act = acts[0][0]; const seg = el('div', { class: 'seg' });
+    const reason = el('input', { placeholder: 'Sebep (zorunlu)' }); const mins = el('input', { type: 'number', value: 10, min: 1 }); const minsW = el('div', { style: 'margin-top:10px;display:none' }, el('label', {}, 'Süre (dakika)'), mins);
+    const drawSeg = () => { seg.replaceChildren(...acts.map(([k, l]) => el('button', { class: `g sm ${act === k ? 'on' : ''}`, onclick: () => { act = k; minsW.style.display = k === 'timeout' ? 'block' : 'none'; drawSeg(); } }, l))); };
+    const quick = el('div', { style: 'margin-top:8px' }, ...['Spam', 'Küfür', 'Reklam', 'Kural ihlali', 'Tartışma'].map((t) => el('button', { class: 'g sm', style: 'margin:2px 6px 2px 0', onclick: () => { reason.value = t; reason.focus(); } }, t)));
+    drawSeg();
+    const apply = el('button', { class: 'd', onclick: async () => {
+      const why = reason.value.trim(); msg.className = 's';
+      if (act !== 'untimeout' && !why) { msg.textContent = 'Sebep zorunlu.'; msg.className = 'bad'; return; }
+      const label = acts.find((x) => x[0] === act)[1];
+      const ok = act === 'ban' ? await typed('Banla', `${u.name} sunucudan banlanacak.`, 'BANLA') : await sure(`${u.name} için "${label}" uygulanacak. Emin misin?`);
+      if (!ok) return; apply.disabled = true;
+      try { const r = await job('punish', { userId: u.id, action: act, minutes: Number(mins.value), reason: why || 'Susturma kaldırıldı' }, msg, true); toast(`Tamam: ${r.res}`); refresh(); } catch (er) { msg.textContent = er.message; msg.className = 'bad'; apply.disabled = false; }
+    } }, 'Uygula');
+    const clear = (u.warns || []).length ? el('button', { class: 'g sm', onclick: async () => { if (!await sure(`${u.name} kişisinin ${u.warns.length} uyarısı silinsin mi?`)) return; try { await job('warn-clear', { userId: u.id }, msg, true); toast('Uyarılar silindi'); refresh(); } catch (er) { msg.textContent = er.message; msg.className = 'bad'; } } }, 'Uyarıları sil') : null;
+    return box(el('p', { class: 's' }, 'Her işlem onay ister, sebep log kanalına yazılır.'), el('div', { style: 'margin-top:10px' }, seg), minsW, el('label', { style: 'margin-top:10px' }, 'Sebep'), reason, quick,
+      el('div', { class: 'row', style: 'margin-top:14px' }, apply, clear), msg);
+  };
   const draw = (u, logs) => {
     const tags = []; const t = (txt, cls) => tags.push(el('span', { class: `tag ${cls || ''}` }, txt));
     if (u.bot) t('Bot'); if (u.boost) t('Boost'); if (u.left && !u.banned) t('Sunucuda değil', 'warn'); if (u.banned) t('Banlı', 'bad');
@@ -1491,6 +1521,7 @@ async function pFile(m, every) {
           el('button', { class: 'g sm', onclick: () => dl(`uye-${u.id}.json`, JSON.stringify({ ...u, logs }, null, 2)) }, 'Dosyayı indir'))),
       el('div', { class: 'grid' }, ...stats),
       u.banned ? box('Ban', 'Moderasyon', el('p', {}, u.banned.reason || 'Sebep yazılmamış.')) : null,
+      punishBox(u),
       box('Roller', 'Genel', u.roles.length ? el('div', {}, ...u.roles.map((r) => el('span', { class: 'tag' }, r))) : el('p', { class: 's' }, 'Rol yok.')),
       box('Uyarı geçmişi', 'Moderasyon', (u.warns || []).length ? el('div', { class: 'tw' }, el('table', {}, ...u.warns.slice().reverse().map((w) => el('tr', {}, el('td', {}, fmtT(w.at)), el('td', {}, w.reason || '-'), el('td', { class: 's' }, w.mod || ''))))) : el('p', { class: 's' }, 'Temiz sicil, uyarı yok.')),
       box('Son loglar', 'Loglar', logs.length ? el('div', {}, ...logs.slice(0, 25).map((r) => { const c = LOGCAT[r.category] ?? [r.category, r.category, '#a8323d']; return el('div', { class: 'lgrow', style: `--c:${c[2]};cursor:default` }, el('div', { class: 'lgt' }, el('span', { class: 'lgc' }, c[1]), el('b', {}, r.title || '-'), el('span', { class: 'lgtime', title: new Date(r.created_at).toLocaleString('tr-TR') }, ago(new Date(r.created_at).getTime()))), r.description ? el('div', { class: 'lgd' }, lgMd(r.description)) : null); })) : el('p', { class: 's' }, 'Bu üyeyle ilgili kayıtlı log yok (loglar sadece Loglar sayfası kurulduktan sonra birikir).')));
