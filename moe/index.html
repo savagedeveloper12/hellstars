@@ -549,6 +549,14 @@ html{scroll-behavior:auto}
 .box,.stat,.pod .c{contain:layout style}
 @font-face{font-family:"Cru Jones";src:url("/assets/fonts/cru-jones.ttf") format("truetype");font-display:swap}
 nav .brand{font-family:"Cru Jones","Pirata One",system-ui,sans-serif}
+.botban{display:flex;align-items:flex-start;gap:12px;margin:12px 34px 0;padding:12px 16px;border-radius:10px;font-size:13.5px;line-height:1.45}
+.botban b{display:block;font-weight:700;margin-bottom:2px}
+.botban i{font-style:normal;font-size:18px;line-height:1.2}
+.botban.bad{background:rgba(226,75,74,.15);border:1px solid rgba(226,75,74,.55)}
+.botban.good{background:rgba(70,180,110,.15);border:1px solid rgba(70,180,110,.5)}
+.botban[hidden]{display:none}
+@media(max-width:860px){.botban{margin:10px 14px 0}}
+html[data-theme="steel"] .botban{border-radius:4px}
 html[data-theme="steel"]{--s0:22 24 27;--s1:29 32 36;--s2:34 38 43;--s3:42 46 52;--t0:238 240 243;--t1:138 145 155;--ac:201 206 214;--ac2:90 96 106;--bg:#16181b;--p:#1d2024;--p2:#22262b;--tx:#eef0f3;--dim:#8a919b;--r:#c9ced6;--r2:#8a919b;--ln:#2a2e34;--glow:none;--ok:#7fc48a;--warn:#d9b25f;color-scheme:dark}
 html[data-theme="steel"] body{background:#16181b}
 .aur,#fx,.hero2::before,.hero2 .wm,.shine,body::before,nav::after{display:none!important}
@@ -753,9 +761,32 @@ function countUp(r) {
   });
 }
 const pingHist = [];
+let BAN = null; let downSince = 0; let banTimer = 0;
+const dtxt = (ms) => { const sec = Math.round(ms / 1000); return sec < 90 ? `${sec} sn` : `${Math.round(sec / 60)} dk`; };
+function showBan(kind, title, text, autoHideMs) {
+  if (!BAN) return;
+  clearTimeout(banTimer);
+  BAN.className = `botban ${kind}`; BAN.hidden = false;
+  BAN.replaceChildren(el('i', {}, kind === 'bad' ? '⚠' : '✓'), el('div', {}, el('b', {}, title), text));
+  if (autoHideMs) banTimer = setTimeout(() => { BAN.hidden = true; }, autoHideMs);
+}
+function banCheck(row) {
+  const last = row ? new Date(row.updated_at).getTime() : 0; const now = Date.now();
+  const down = !row || now - last > 90000;
+  if (down) {
+    if (!downSince) downSince = last || now;
+    const hhmm = last ? new Date(last).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '-';
+    const long = now - downSince > 300000;
+    showBan('bad', 'Bot yanıt vermiyor', long ? `Son sinyal ${hhmm} (${dtxt(now - downSince)} önce). 5 dakikadan uzun sürdü, otomatik açılmadıysa VDS'i ve baslat.bat penceresini kontrol et.` : `Son sinyal ${hhmm} (${dtxt(now - downSince)} önce). Bot kapandıysa baslat.bat kendiliğinden yeniden açar, birazdan geri gelmesi beklenir.`);
+  } else if (downSince) {
+    const gap = now - downSince; downSince = 0;
+    if (gap > 90000) { showBan('good', 'Bot geri geldi', `${dtxt(gap)} kapalı kaldı, şimdi çevrimiçi.`, 20000); toast('Bot geri geldi'); } else if (BAN) BAN.hidden = true;
+  }
+}
 async function botStatus(chip) {
   try {
     const r = await getJson('/api/moe-data?k=snapshot'); const row = r?.[0];
+    banCheck(row);
     const ok = row && Date.now() - new Date(row.updated_at).getTime() < 180000;
     chip.className = `chip ${ok ? 'on' : 'off'}`;
     chip.lastChild.textContent = ok ? `Bot çevrimiçi • ${row.value.ping} ms` : 'Bot yanıt vermiyor';
@@ -852,7 +883,7 @@ async function boot() {
   const topbar = el('div', { class: 'topbar' }, crumb, el('div', { class: 'sp2' }), el('div', { class: 'live' }, el('i'), 'Canlı'), bell, thm, clock, kb);
   setTheme(cur0);
   setCrumb = (n) => { crumb.lastChild.textContent = n; };
-  root.replaceChildren(el('div', { class: 'app' }, nav, el('div', { class: 'wrap' }, topbar, main, el('div', { class: 'foot' }, el('b', {}, '★'), ' Hellstars Yönetim Paneli • sadece sahip erişimi'))));
+  root.replaceChildren(el('div', { class: 'app' }, nav, el('div', { class: 'wrap' }, topbar, (BAN = el('div', { class: 'botban' }), BAN.hidden = true, BAN), main, el('div', { class: 'foot' }, el('b', {}, '★'), ' Hellstars Yönetim Paneli • sadece sahip erişimi'))));
   go('Genel');
 }
 
@@ -1596,6 +1627,10 @@ async function pHealth(m) {
     if (h.ping > 100) return ['ok', 'Normal, Discord uzaklığı', `Discord ağ geçidi ABD doğu kıyısında. Avrupa'daki sunucularda 80-140 ms normal. Bot ve veritabanı sağlıklı, kullanıcılar farkı hissetmez. Daha düşük istersen botu ABD doğu konumlu bir sunucuya taşımak gerekir.`];
     return ['ok', 'Gecikme normal', 'Bot, veritabanı ve Discord bağlantısı sağlıklı.'];
   })();
+  const wd = h.wd || { crashes: [], c24: 0 };
+  const crashBox = el('div', { class: 'box spot' }, el('h3', {}, 'Son kapanmalar', el('span', { class: `vb ${wd.c24 ? 'red' : 'live'}`, style: 'margin-left:auto' }, wd.c24 ? `Son 24 saatte ${wd.c24}` : 'Son 24 saatte yok')),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'Bot beklenmedik şekilde kapanırsa ya da takılırsa buraya yazılır. Bot kendisi de takılma ya da bağlantı kopması görürse otomatik yeniden başlar.'),
+    ...(wd.crashes.length ? wd.crashes.map((c) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, c.auto ? 'Otomatik yeniden başlatma' : 'Beklenmedik kapanma'), el('div', { class: 's' }, String(c.why).slice(0, 160))), el('div', { class: 's', style: 'text-align:right' }, fmtT(c.ts), el('div', {}, `${dtxt(Math.max(0, c.backAt - c.ts))} kapalı`)))) : [el('div', { class: 'empty' }, el('b', {}, 'Kayıt yok'), 'Bot şimdiye kadar temiz çalıştı.')]));
   const diagBox = el('div', { class: 'box spot' }, el('h3', {}, 'Gecikme teşhisi', el('span', { class: `vb ${verdict[0] === 'ok' ? 'live' : verdict[0] === 'bad' ? 'red' : ''}`, style: 'margin-left:auto' }, verdict[1])),
     el('p', { class: 's', style: 'margin:4px 0 10px' }, verdict[2]),
     el('div', { class: 'vu' }, el('div', { class: 'vn s' }, 'Discord ping (sunucu → Discord)'), el('div', { style: 'margin-left:auto' }, h.ping < 0 ? '-' : `${h.ping} ms`)),
@@ -1609,7 +1644,7 @@ async function pHealth(m) {
         el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'g sm', onclick: () => act('backup', 'Yedek alınsın mı?') }, 'Yedek al'), el('button', { class: 'd sm', onclick: () => act('restart', 'Bot yeniden başlatılsın mı?\nBirkaç saniye kapalı kalır, açık okey masaları kapanır.', true) }, 'Botu yeniden başlat'))),
       el('div', { class: 'box spot' }, el('h3', {}, 'Son hatalar', el('span', { class: 's', style: 'margin-left:auto;font-weight:500' }, `${errs.length} kayıt`)),
         ...(errs.length ? errs.map((e) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, e.context || 'Hata'), el('div', { class: 's' }, String(e.message).slice(0, 140))), el('div', { class: 's' }, fmtT(e.ts)))) : [el('div', { class: 'empty' }, el('b', {}, 'Hata yok'), 'Bot temiz çalışıyor.')]))),
-    diagBox, jobsBox);
+    crashBox, diagBox, jobsBox);
 }
 
 // ───────── Rütbeler (seviye rolleri düzenleme) ─────────
