@@ -1,0 +1,8 @@
+/* ===== hız: pahalı efektler ===== */
+.grain{animation:none!important}
+.card{animation:none!important}
+.fire{filter:none!important}
+.fire,.fire-back,.smoke,.ribbon span{will-change:transform}
+body::before{will-change:opacity}
+.spotify::before{filter:none;opacity:.2}
+.ascii,.embers{transform:translateZ(0)}

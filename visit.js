@@ -6,7 +6,7 @@
   var box = document.createElement("div");
   box.className = "vis"; box.hidden = true;
   box.innerHTML = '<span class="vis-l">ziyaretçi</span><span class="vis-n" id="vis-n">0</span><span class="vis-m" id="vis-m"></span>';
-  card.parentNode.insertBefore(box, card.nextSibling);
+  document.body.appendChild(box);
   var nEl = document.getElementById("vis-n"), mEl = document.getElementById("vis-m");
   var fmt = function (x) { return x.toLocaleString("tr-TR"); };
   function count(to) {
@@ -26,7 +26,7 @@
       if (d.mine) { try { localStorage.setItem(KEY, String(d.mine)); } catch (e) {} seen = String(d.mine); }
       box.hidden = false; box.classList.add("in");
       count(d.total);
-      if (seen) mEl.textContent = "sen " + fmt(Number(seen)) + ". ziyaretçisin";
+      if (seen) { box.title = "Sen " + fmt(Number(seen)) + ". ziyaretçisin"; mEl.textContent = ""; }
     })
     .catch(function () {});
 })();

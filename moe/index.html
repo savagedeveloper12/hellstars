@@ -432,7 +432,7 @@ main>*{animation:up .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(
 main>*:nth-child(n){animation-delay:calc(var(--i,0)*55ms)}
 .grid>*,.cols>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--j,0)*45ms + 120ms)}
 main.noanim .grid>*,main.noanim .cols>*{animation:none!important}
-main.leave{opacity:0;transform:translateY(-6px);transition:opacity .13s ease-in,transform .13s ease-in;pointer-events:none}
+main.leave{opacity:0;transform:translateY(-4px);transition:opacity .06s ease-in,transform .06s ease-in;pointer-events:none}
 main{transition:opacity .2s ease,transform .2s ease}
 button,.btn{transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,border-color .2s,background .25s,opacity .2s}
 button:active,.btn:active{transform:scale(.96)!important}
@@ -538,6 +538,15 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:rgb(var(--ac,217 112 122)/.07)}
 .chk{display:flex;align-items:center;gap:10px;padding:6px 2px;cursor:pointer;font-size:14px}
 .chk input{width:16px;height:16px;flex:none;accent-color:var(--r)}
 .bellm .sub{margin-left:6px;padding-left:10px;border-left:2px solid var(--ln);margin-top:4px}
+
+/* ===== hız: pahalı efektler kapalı ===== */
+.aur i{filter:none!important;will-change:transform}
+.aur i:nth-child(1){background:radial-gradient(closest-side,rgb(var(--ac2,138 42 51)/.55),transparent)!important}
+.aur i:nth-child(2){background:radial-gradient(closest-side,rgb(var(--ac2,91 34 54)/.55),transparent)!important}
+.aur i:nth-child(3){background:radial-gradient(closest-side,rgb(var(--ac2,107 46 38)/.55),transparent)!important}
+nav,.box,.stat,.pod .c,button.g,.topbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html{scroll-behavior:auto}
+.box,.stat,.pod .c{contain:layout style}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -546,22 +555,25 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:rgb(var(--ac,217 112 122)/.07)}
   const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
   addEventListener('resize', rs); rs();
   const mk = (init) => ({ x: Math.random() * w, y: init ? Math.random() * h : h + 10, r: Math.random() * 1.8 + 0.4, v: Math.random() * 0.5 + 0.15, a: Math.random() * 0.6 + 0.2, d: Math.random() * 6.28, s: Math.random() < 0.18 });
-  for (let i = 0; i < 32; i += 1) ps.push(mk(true));
+  for (let i = 0; i < 18; i += 1) ps.push(mk(true));
   const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 10; i += 1) { const a = -Math.PI / 2 + i * Math.PI / 5; const rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); };
+  let skip = 0;
   (function loop(t) {
     if (document.hidden) { requestAnimationFrame(loop); return; }
+    if ((skip ^= 1)) { requestAnimationFrame(loop); return; }
     x.clearRect(0, 0, w, h);
     for (const p of ps) {
       p.y -= p.v; p.x += Math.sin(t / 1500 + p.d) * 0.25;
       const tw = 0.6 + 0.4 * Math.sin(t / 700 + p.d);
       if (p.s) { x.fillStyle = `rgba(${window.__ac || '217,112,122'},${p.a * tw * 0.7})`; star(p.x, p.y, p.r * 3.2); }
-      else { x.fillStyle = `rgba(217,${100 + p.r * 10},110,${p.a * tw})`; x.shadowColor = `rgb(${window.__ac2 || '168,50,61'})`; x.shadowBlur = 4; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); x.shadowBlur = 0; }
+      else { x.fillStyle = `rgba(217,${100 + p.r * 10},110,${p.a * tw})`; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); x.shadowBlur = 0; }
       if (p.y < -12) Object.assign(p, mk(false));
     }
     requestAnimationFrame(loop);
   })(0);
 })();
 </script>
+<script>['scroll','pointerdown','keydown','wheel','touchmove'].forEach((e) => addEventListener(e, () => { window.__act = Date.now(); }, { passive: true, capture: true }));</script>
 <div id="root"></div>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
@@ -583,6 +595,8 @@ const hexc = (n) => `#${Number(n || 0).toString(16).padStart(6, '0')}`;
 
 const ICONS = {
   bell: '<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
+  'Bot Sağlığı': '<svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
+  Rütbeler: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.2l5.9-.9z"/></svg>',
   Okey: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="7" height="10" rx="1.5"/><rect x="13" y="9" width="7" height="10" rx="1.5"/></svg>',
   'Ses Odaları': '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
   'İşlem Geçmişi': '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
@@ -729,17 +743,17 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, 'Ses Odaları': pVoice, Okey: pOkey, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, 'Ses Odaları': pVoice, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
   let timers = []; let cur = ''; let busy = false;
-  const live = new Set(['Ses Odaları', 'Okey', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
+  const live = new Set(['Ses Odaları', 'Okey', 'Bot Sağlığı', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
   const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
     clear(); cur = name; setCrumb(name);
     const had = main.children.length > 0 && !main.querySelector(':scope > .skel');
-    if (had) { main.classList.add('leave'); await new Promise((r) => setTimeout(r, 130)); if (cur !== name) return; main.classList.remove('leave'); }
+    if (had) { main.classList.add('leave'); await new Promise((r) => setTimeout(r, 60)); if (cur !== name) return; main.classList.remove('leave'); }
     if (!fresh()) main.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
     [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
     try {
@@ -748,7 +762,7 @@ async function boot() {
       if (live.has(name)) {
         let last = main.innerHTML;
         timers.push(setInterval(async () => {
-          if (busy || cur !== name || document.hidden || document.querySelector('.modal')) return;
+          if (busy || cur !== name || document.hidden || document.querySelector('.modal') || Date.now() - (window.__act || 0) < 1800 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
           busy = true;
           try {
             const tmp = el('main'); await pages[name](tmp, () => {});
@@ -787,7 +801,7 @@ async function boot() {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     const n = Number(e.key); if (n >= 1 && n <= names.length) go(names[n - 1]);
   });
-  loadAll().catch(() => {}); setInterval(() => { if (!document.hidden) loadAll().catch(() => {}); }, 2500);
+  loadAll().catch(() => {}); setInterval(() => { if (!document.hidden) loadAll().catch(() => {}); }, 5000);
   for (const [g, items] of groups) { nav.append(el('div', { class: 'grp' }, g)); for (const n of Object.keys(items)) nav.append(el('a', { 'data-p': n, onclick: () => go(n) }, ico(n), n)); }
   nav.append(el('div', { class: 'sp' }), el('a', { href: '/moe/cikis' }, ico('Çıkış'), 'Çıkış'));
   const crumb = el('div', { class: 'crumb' }, el('span', {}, 'Hellstars'), el('i', {}, '/'), el('b', {}, 'Genel'));
@@ -1404,7 +1418,7 @@ const JOBTXT = {
   punish: ['Ceza', 'Üye işlemi'], 'warn-clear': ['Ceza', 'Uyarılar silindi'], 'warn-clear-all': ['Ceza', 'Tüm uyarılar silindi'], unban: ['Ceza', 'Ban kaldırıldı'], 'unban-all': ['Ceza', 'Tüm banlar kaldırıldı'], unmute: ['Ceza', 'Susturma kaldırıldı'], 'unmute-all': ['Ceza', 'Tüm susturmalar kaldırıldı'],
   'notes-save': ['Sistem', 'Not kaydedildi'], 'sched-save': ['Sistem', 'Zamanlayıcı kaydedildi'], 'update-apply': ['Sistem', 'Güncelleme uygulandı'], 'update-rollback': ['Sistem', 'Güncelleme geri alındı'], scan: ['Sistem', 'Tarama çalıştırıldı'],
 };
-const PUNISH = { warn: 'Uyarıldı', timeout: 'Susturuldu', untimeout: 'Susturma kaldırıldı', strip: 'Roller alındı', restore: 'Cezası geri alındı', kick: 'Atıldı', ban: 'Banlandı', vdisc: 'Sesten çıkarıldı', vmute: 'Sesi kapatıldı', vunmute: 'Sesi açıldı', okclose: 'Okey masası kapatıldı', okkick: 'Okey masasından çıkarıldı', okgold: 'Okey altını düzenlendi' };
+const PUNISH = { warn: 'Uyarıldı', timeout: 'Susturuldu', untimeout: 'Susturma kaldırıldı', strip: 'Roller alındı', restore: 'Cezası geri alındı', kick: 'Atıldı', ban: 'Banlandı', vdisc: 'Sesten çıkarıldı', vmute: 'Sesi kapatıldı', vunmute: 'Sesi açıldı', okclose: 'Okey masası kapatıldı', okkick: 'Okey masasından çıkarıldı', okgold: 'Okey altını düzenlendi', rkcfg: 'Rütbe ayarları kaydedildi' };
 async function pHistory(m) {
   const raw = await api('/api/moe-data?k=jobs').then((r) => r.json()).catch(() => null);
   const v = (await snap())?.value;
@@ -1506,6 +1520,91 @@ async function pOkey(m) {
     !o.on ? el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Okey sunucusu kapalı görünüyor'), 'Bot yeniden başlayınca ya da okey açılınca burada görünür.')) : null,
     o.on ? (o.rooms.length ? el('div', { class: 'vgrid' }, ...o.rooms.map(card)) : el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Şu an açık masa yok'), 'Biri okey açınca masa burada görünür.'))) : null,
     el('div', { style: 'margin-top:14px' }, list));
+}
+
+// ───────── Bot Sağlığı (canlı) ─────────
+async function pHealth(m) {
+  const v = (await snap())?.value; const h = v?.health;
+  if (!h) { m.replaceChildren(head('Bot Sağlığı', 'Botun durumu.'), el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Veri henüz gelmedi'), 'Bot yeni sürümle yeniden başlayınca burada görünür.'))); return; }
+  const upTxt = (ms) => { const s = Math.floor(ms / 1000); const d = Math.floor(s / 86400); const hr = Math.floor((s % 86400) / 3600); const mi = Math.floor((s % 3600) / 60); return d ? `${d}g ${hr}s` : hr ? `${hr}s ${mi}dk` : `${mi} dk`; };
+  const pingTone = h.ping < 0 ? 'warn' : h.warn?.ping && h.ping > h.warn.ping ? 'bad' : h.ping > 400 ? 'warn' : 'ok';
+  const ramTone = h.warn?.ram && h.rssMB > h.warn.ram ? 'bad' : h.warn?.ram && h.rssMB > h.warn.ram * 0.8 ? 'warn' : 'ok';
+  const spark = (key, label, unit, color) => {
+    const pts = (h.hist || []).map((x) => x[key]).filter((x) => x >= 0);
+    const box = el('div', { class: 'box spot' }, el('h3', {}, label, el('span', { class: 's', style: 'margin-left:auto;font-weight:500' }, pts.length ? `${pts[pts.length - 1]} ${unit}` : '-')));
+    if (pts.length < 2) { box.append(el('p', { class: 's' }, 'Grafik birkaç dakika içinde dolacak.')); return box; }
+    const W = 300; const H = 70; const mx = Math.max(...pts) || 1; const mn = Math.min(...pts);
+    const y = (n) => H - 6 - ((n - mn) / Math.max(1, mx - mn)) * (H - 14);
+    const d = pts.map((n, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1)) * W},${y(n)}`).join(' ');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.style.cssText = 'width:100%;height:70px;display:block;margin-top:6px';
+    svg.innerHTML = `<path d="${d} L${W},${H} L0,${H} Z" fill="${color}" fill-opacity=".14"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    box.append(svg, el('p', { class: 's', style: 'margin-top:4px' }, `Son ${Math.max(1, Math.round(pts.length * 15 / 60))} dk · en düşük ${mn} · en yüksek ${mx} ${unit}`));
+    return box;
+  };
+  const act = async (type, text, danger) => { if (!await sure(text, { danger })) return; try { await job(type, {}, null, true); toast('İşlem bota iletildi'); } catch { /* toast */ } };
+  const errs = h.errors || [];
+  const row = (k, val) => el('div', { class: 'vu' }, el('div', { class: 'vn s' }, k), el('div', { style: 'margin-left:auto' }, String(val)));
+  const jobsBox = el('div', { class: 'box spot' }, el('h3', {}, 'Son başarısız panel işleri'), el('p', { class: 's' }, 'Yükleniyor…'));
+  api('/api/moe-data?k=jobs').then((r) => r.json()).then((rows) => {
+    const bad = (Array.isArray(rows) ? rows : []).filter((j) => j.status === 'error').slice(0, 6);
+    jobsBox.replaceChildren(el('h3', {}, 'Son başarısız panel işleri'), ...(bad.length ? bad.map((j) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, (JOBTXT[j.type] && JOBTXT[j.type][1]) || j.type), el('div', { class: 's' }, String(j.result?.error ?? 'Bilinmeyen hata').slice(0, 160))), el('div', { class: 's' }, fmtT(Date.parse(j.created_at))))) : [el('p', { class: 's' }, 'Başarısız iş yok.')]));
+  }).catch(() => jobsBox.replaceChildren(el('h3', {}, 'Son başarısız panel işleri'), el('p', { class: 's' }, 'Okunamadı.')));
+  m.replaceChildren(head('Bot Sağlığı', 'Botun anlık durumu. Birkaç saniyede bir yenilenir.'),
+    el('div', { class: 'grid' }, stat('Açık kalma', upTxt(h.uptime), 'clock', true, 'ok'), stat('Gecikme', h.ping < 0 ? '-' : `${h.ping} ms`, 'play', true, pingTone), stat('Bellek', `${h.rssMB} MB`, 'users', true, ramTone), stat('İşlemci', `%${h.cpu}`, 'Komutlar', true, h.cpu > 80 ? 'bad' : h.cpu > 50 ? 'warn' : 'ok'), stat('Oturum hatası', h.sessionErrors, 'Guard', true, h.sessionErrors ? 'warn' : 'ok')),
+    el('div', { class: 'vgrid', style: 'margin-top:14px' }, spark('ping', 'Gecikme', 'ms', '#e0384e'), spark('rss', 'Bellek', 'MB', '#e6b07a')),
+    el('div', { class: 'vgrid', style: 'margin-top:14px' },
+      el('div', { class: 'box spot' }, el('h3', {}, 'Sistem'), row('Sunucu RAM', `${h.sysUsedMB}/${h.sysTotalMB} MB (%${h.sysPct})`), row('Sunucu / üye / kanal', `${h.guilds} / ${h.members} / ${h.channels}`), row('Veri dosyası', `${h.dataKB} KB`), row('Son yedek', h.lastBackup ? fmtT(h.lastBackup) : 'yok'), row('Yedek sayısı', h.backups), row('Node', `${h.node} · ${h.platform}`),
+        el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'g sm', onclick: () => act('backup', 'Yedek alınsın mı?') }, 'Yedek al'), el('button', { class: 'd sm', onclick: () => act('restart', 'Bot yeniden başlatılsın mı?\nBirkaç saniye kapalı kalır, açık okey masaları kapanır.', true) }, 'Botu yeniden başlat'))),
+      el('div', { class: 'box spot' }, el('h3', {}, 'Son hatalar', el('span', { class: 's', style: 'margin-left:auto;font-weight:500' }, `${errs.length} kayıt`)),
+        ...(errs.length ? errs.map((e) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, e.context || 'Hata'), el('div', { class: 's' }, String(e.message).slice(0, 140))), el('div', { class: 's' }, fmtT(e.ts)))) : [el('div', { class: 'empty' }, el('b', {}, 'Hata yok'), 'Bot temiz çalışıyor.')]))),
+    jobsBox);
+}
+
+// ───────── Rütbeler (seviye rolleri düzenleme) ─────────
+async function pRanks(m) {
+  const v = (await snap())?.value; const c = v?.rankcfg;
+  if (!c) { m.replaceChildren(head('Rütbeler', 'Seviye rütbeleri.'), el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Veri henüz gelmedi'), 'Bot yeni sürümle yeniden başlayınca burada görünür.'))); return; }
+  const hex = (n) => `#${Number(n).toString(16).padStart(6, '0')}`;
+  const rows = c.ranks.map((r) => ({ key: r.key, name: r.name, level: r.level, color: r.color, role: r.role }));
+  const num = (val, min, max, w) => el('input', { type: 'number', value: val, min, max, style: `width:${w || 90}px` });
+  const f = { base: num(c.base, 1, 1000), maxLevel: num(c.maxLevel, 1, 200), msgCooldownSec: num(c.msgCooldownSec, 10, 3600), announceEvery: num(c.announceEvery, 1, 100) };
+  const on = el('input', { type: 'checkbox' }); on.checked = c.enabled;
+  const sync = el('input', { type: 'checkbox' }); sync.checked = true;
+  const list = el('div'); const prev = el('p', { class: 's', style: 'margin-top:10px' });
+  const xp = (n) => (n <= 0 ? 0 : Math.round(Number(f.base.value || 40) * n ** 1.5));
+  const paint = () => {
+    list.replaceChildren(...rows.map((r, i) => {
+      const nm = el('input', { value: r.name, maxlength: 32, placeholder: 'Rütbe adı', style: 'flex:1;min-width:120px', oninput: (e) => { r.name = e.target.value; showPrev(); } });
+      const lv = el('input', { type: 'number', value: r.level, min: 0, max: 200, style: 'width:80px', oninput: (e) => { r.level = Number(e.target.value); showPrev(); } });
+      if (i === 0 && rows.length) { lv.value = 0; lv.disabled = true; lv.title = 'İlk rütbe herkesin başlangıcıdır'; }
+      const col = el('input', { type: 'color', value: hex(r.color), style: 'width:42px;height:36px;padding:2px;flex:none', oninput: (e) => { r.color = parseInt(e.target.value.slice(1), 16); } });
+      const st = r.role ? (r.role.ok && !r.role.above ? el('span', { class: 'vb live' }, 'Rol hazır') : el('span', { class: 'vb red' }, 'Bot rolü yukarıda değil')) : el('span', { class: 'vb' }, 'Rol yok, kaydedince açılır');
+      return el('div', { class: 'vu', style: 'flex-wrap:wrap' }, col, nm, el('span', { class: 's' }, 'Seviye'), lv, st,
+        el('button', { class: 'd sm', disabled: rows.length < 2, onclick: () => { rows.splice(i, 1); paint(); showPrev(); } }, 'Sil'));
+    }), el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'g sm', disabled: rows.length >= 12, onclick: () => { rows.push({ key: '', name: '', level: (rows[rows.length - 1]?.level || 0) + 10, color: 0xe0343f, role: null }); paint(); showPrev(); } }, '+ Rütbe ekle')));
+  };
+  const showPrev = () => {
+    const s = [...rows].sort((a, b) => a.level - b.level);
+    prev.textContent = s.map((r) => `${r.name || '?'}: seviye ${r.level} (${xp(r.level).toLocaleString('tr-TR')} XP)`).join(' · ');
+  };
+  const save = async () => {
+    const sorted = [...rows].sort((a, b) => a.level - b.level);
+    if (!await sure(`Rütbe ayarları kaydedilsin mi?\n${sync.checked ? 'Discord rolleri de oluşturulup güncellenecek.' : 'Roller değiştirilmeyecek.'}`, { danger: false })) return;
+    try {
+      const r = await job('punish', { action: 'rkcfg', enabled: on.checked, sync: sync.checked, base: Number(f.base.value), maxLevel: Number(f.maxLevel.value), msgCooldownSec: Number(f.msgCooldownSec.value), announceEvery: Number(f.announceEvery.value), ranks: sorted.map((x) => ({ key: x.key, name: x.name, level: x.level, color: x.color })) }, null, true);
+      toast(r?.res || 'Kaydedildi'); dropCache(); goPage('Rütbeler');
+    } catch { /* toast */ }
+  };
+  paint(); showPrev();
+  const fld = (label, input, hint) => el('div', { style: 'display:flex;flex-direction:column;gap:4px;min-width:150px' }, el('label', { class: 's' }, label), input, hint ? el('span', { class: 's', style: 'font-size:11px' }, hint) : null);
+  m.replaceChildren(head('Rütbeler', 'Hangi seviyede hangi rütbe gelecek, XP ayarları ve rol renkleri. Kaydedince bot anında uygular.'),
+    el('div', { class: 'box spot' }, el('h3', {}, ico('Seviyeler'), 'Rütbe listesi', c.custom ? el('span', { class: 'vb live', style: 'margin-left:auto' }, 'Panelden ayarlı') : el('span', { class: 'vb', style: 'margin-left:auto' }, 'Varsayılan')), list, prev),
+    el('div', { class: 'box spot', style: 'margin-top:14px' }, el('h3', {}, 'XP ayarları'),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:14px;align-items:flex-start' }, fld('Taban XP', f.base, 'Gereken XP = taban × seviye^1,5'), fld('En yüksek seviye', f.maxLevel), fld('Mesaj bekleme (sn)', f.msgCooldownSec, 'Bu sürede en fazla 1 mesaj XP verir'), fld('Kutlama aralığı', f.announceEvery, 'Her kaç seviyede bir kutlama')),
+      el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, on, 'Seviye sistemi açık'),
+      el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:6px' }, sync, 'Kaydedince Discord rollerini de oluştur ve güncelle'),
+      el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { onclick: save }, 'Kaydet'), el('button', { class: 'g', onclick: () => goPage('Rütbeler') }, 'Değişiklikleri geri al'))),
+    el('p', { class: 's', style: 'margin-top:12px' }, 'Not: Üyelerin rütbesi, bir sonraki XP kazanışlarında yeni ayara göre güncellenir. Silinen rütbenin Discord rolü silinmez, istersen elle silebilirsin.'));
 }
 
 // ───────── Üye Dosyası ─────────

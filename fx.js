@@ -1,4 +1,32 @@
 (function () {
+  /* ---- otomatik hafif mod: telefon kasıyorsa ağır efektleri (duman, ateş, kıvılcım) kapatır ---- */
+  var root = document.documentElement;
+  function goLite() {
+    root.classList.add("lite");
+    try { if (typeof particles !== "undefined") particles.length = 0; } catch (e) {}
+  }
+  var forced = null;
+  try { forced = localStorage.getItem("hs_lite"); } catch (e) {}
+  if (forced === "1") { goLite(); }
+  else if (forced !== "0") {
+    var ov = document.getElementById("overlay");
+    var started = false;
+    function probe() {
+      if (started) return; started = true;
+      setTimeout(function () {
+        var last = 0, n = 0, sum = 0;
+        function f(t) {
+          if (last) { sum += t - last; n++; }
+          last = t;
+          if (n < 90) return requestAnimationFrame(f);
+          if (document.hidden) return;
+          if (sum / n > 24) { goLite(); try { localStorage.setItem("hs_lite", "1"); } catch (e) {} }
+        }
+        requestAnimationFrame(f);
+      }, 1500);
+    }
+    if (ov) { if (ov.classList.contains("is-hidden")) probe(); else new MutationObserver(function () { if (ov.classList.contains("is-hidden")) probe(); }).observe(ov, { attributes: true, attributeFilter: ["class"] }); }
+  }
   var card = document.querySelector(".card.user");
   if (!card) return;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

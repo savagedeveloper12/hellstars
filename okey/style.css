@@ -269,3 +269,50 @@ body{background:radial-gradient(ellipse at 50% -10%,#3a0f18 0%,#140809 55%,#0a04
 @keyframes wglow{50%{box-shadow:0 0 0 2px #e8c35acc,0 0 90px #e8c35a77,0 20px 50px #000c}}
 .ver{text-align:center;font-size:10px;letter-spacing:.3em;color:#6b4f53;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.lz *,.load *{animation-duration:0s!important}}
+
+/* ===== v10: büyük ıstaka, toplu sürükleme, geri alma ===== */
+:root{--tw:clamp(30px,min(calc((min(100vw,1040px) - 84px)/12),calc((100vh - 400px)/2.76)),66px)}
+#app{max-width:1040px}
+.rack{grid-template-columns:repeat(var(--cols,12),var(--tw));gap:4px;row-gap:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.rack .tile{touch-action:none;cursor:grab}
+.rack .tile:active{cursor:grabbing}
+.rackwrap{padding:12px 10px 18px}
+.pp{font-size:12.5px;color:#7be0a1;text-align:center;padding:2px 0}
+.pp b{font-size:14px}
+.meld .tile[data-jk]{cursor:pointer;outline:1px dashed #e8c35a99;outline-offset:1px}
+#bUndo{border-color:#e8c35a;color:#e8c35a}
+@media (max-width:559px){
+  :root{--tw:clamp(30px,calc((100vw - 76px)/8),54px)}
+}
+@media (min-width:760px){
+  .pile .tile,.mid .tile{--tw:36px}
+  .tile.mini{--tw:25px}
+  .felt{padding:14px 16px;gap:10px;grid-template-columns:90px 1fr 90px}
+}
+
+.tile.tkn{outline:2px solid #e8c35a;outline-offset:1px;box-shadow:0 0 12px #e8c35a99}
+
+/* ===== v12: Altınstar cilası ===== */
+.msg{margin:2px auto;padding:6px 14px;border-radius:999px;background:#00000055;border:1px solid #ffffff14;color:#e9d3d5;max-width:94%;transition:.25s}
+.msg.mine{background:linear-gradient(#3a2a08cc,#241804cc);border-color:#e8c35a99;color:#ffe9a8;animation:turnp 1.8s ease-in-out infinite}
+@keyframes turnp{50%{box-shadow:0 0 14px #e8c35a66}}
+.opn{font-size:9px;font-weight:800;padding:1px 5px;border-radius:6px;background:#1d6b3d;color:#c9ffe0;letter-spacing:.05em}
+.opn.pairb{background:linear-gradient(#f1d27a,#c9a23a);color:#2a1d05}
+.pen{font-size:10px;font-weight:800;color:#ff8a96;background:#4a0f18;border-radius:6px;padding:0 5px}
+.meld.pairm{border-color:#e8c35a99;background:linear-gradient(#3a2a0866,#0005)}
+.meld{transition:.15s}.meld:hover{border-color:#ffffff55}
+.mt{background:linear-gradient(#00000055,#0000003a);box-shadow:inset 0 2px 8px #0008}
+.tile.mini{--tw:21px}
+.ctl .btn{min-height:40px;border-radius:14px;background:linear-gradient(#2a1719,#1a1012);box-shadow:0 3px 0 #0008,inset 0 1px 0 #ffffff14}
+.ctl .btn.pr{background:linear-gradient(#e58590,#c4586a);box-shadow:0 3px 0 #7a2a36,0 6px 12px #d9707a44}
+.ctl .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0008}
+#bPut{border-color:#e8c35a;color:#f0d37a;background:linear-gradient(#3a2a08,#241804)}
+#bUnadd,#bUndo{border-color:#7be0a1aa;color:#9af0b8}
+.tile.tkn{outline:2px solid #f0d37a;outline-offset:2px;animation:tk 1.4s ease-in-out infinite}
+@keyframes tk{50%{box-shadow:0 0 18px #f0d37acc}}
+.stgp{background:linear-gradient(#0a3a1f66,#0a3a1f33);border:1px solid #3fae6a88}
+.stgp .sh{color:#aef0c4}
+.pp{background:#0a3a1f55;border-radius:999px;padding:4px 12px;width:max-content;max-width:96%;margin:0 auto}
+.slot{transition:background .15s}
+.rack .tile{transition:transform .12s}
+.felt{box-shadow:inset 0 0 60px #000d,inset 0 0 0 2px #00000066,0 10px 30px #000a}
