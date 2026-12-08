@@ -520,6 +520,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:rgb(var(--ac,217 112 122)/.07)}
 .hs.done{background:rgb(74 222 128/.13);color:var(--ok)}.hs.error{background:rgb(255 90 104/.16);color:#ff6b78}.hs.pending,.hs.running{background:rgb(245 184 74/.15);color:var(--warn)}
 .ht{min-width:78px;text-align:right}
 .lgday{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px}
+.ok-bot{width:30px;height:30px;border-radius:50%;background:rgb(var(--ac,192 40 60)/.25);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}.ok-empty{background:transparent;border:1px dashed rgb(var(--t0,255 255 255)/.25);color:rgb(var(--t1,170 140 146))}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:6px}
 .vroom h3{display:flex;align-items:center;gap:8px}
 .vu{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgb(var(--t0,255 255 255)/.06)}
@@ -582,6 +583,7 @@ const hexc = (n) => `#${Number(n || 0).toString(16).padStart(6, '0')}`;
 
 const ICONS = {
   bell: '<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
+  Okey: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="7" height="10" rx="1.5"/><rect x="13" y="9" width="7" height="10" rx="1.5"/></svg>',
   'Ses Odaları': '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
   'İşlem Geçmişi': '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
   'Üye Dosyası': '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="2"/><path d="M8.5 17c.6-1.5 1.8-2 3.5-2s2.9.5 3.5 2"/></svg>',
@@ -727,12 +729,12 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, 'Ses Odaları': pVoice, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, 'Ses Odaları': pVoice, Okey: pOkey, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
   let timers = []; let cur = ''; let busy = false;
-  const live = new Set(['Ses Odaları', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
+  const live = new Set(['Ses Odaları', 'Okey', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
   const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
     clear(); cur = name; setCrumb(name);
@@ -1402,7 +1404,7 @@ const JOBTXT = {
   punish: ['Ceza', 'Üye işlemi'], 'warn-clear': ['Ceza', 'Uyarılar silindi'], 'warn-clear-all': ['Ceza', 'Tüm uyarılar silindi'], unban: ['Ceza', 'Ban kaldırıldı'], 'unban-all': ['Ceza', 'Tüm banlar kaldırıldı'], unmute: ['Ceza', 'Susturma kaldırıldı'], 'unmute-all': ['Ceza', 'Tüm susturmalar kaldırıldı'],
   'notes-save': ['Sistem', 'Not kaydedildi'], 'sched-save': ['Sistem', 'Zamanlayıcı kaydedildi'], 'update-apply': ['Sistem', 'Güncelleme uygulandı'], 'update-rollback': ['Sistem', 'Güncelleme geri alındı'], scan: ['Sistem', 'Tarama çalıştırıldı'],
 };
-const PUNISH = { warn: 'Uyarıldı', timeout: 'Susturuldu', untimeout: 'Susturma kaldırıldı', strip: 'Roller alındı', restore: 'Cezası geri alındı', kick: 'Atıldı', ban: 'Banlandı', vdisc: 'Sesten çıkarıldı', vmute: 'Sesi kapatıldı', vunmute: 'Sesi açıldı' };
+const PUNISH = { warn: 'Uyarıldı', timeout: 'Susturuldu', untimeout: 'Susturma kaldırıldı', strip: 'Roller alındı', restore: 'Cezası geri alındı', kick: 'Atıldı', ban: 'Banlandı', vdisc: 'Sesten çıkarıldı', vmute: 'Sesi kapatıldı', vunmute: 'Sesi açıldı', okclose: 'Okey masası kapatıldı', okkick: 'Okey masasından çıkarıldı', okgold: 'Okey altını düzenlendi' };
 async function pHistory(m) {
   const raw = await api('/api/moe-data?k=jobs').then((r) => r.json()).catch(() => null);
   const v = (await snap())?.value;
@@ -1460,6 +1462,50 @@ async function pVoice(m) {
     el('div', { class: 'grid' }, stat('Sesteki üye', total, 'users'), stat('Dolu oda', live.length, 'Ses Odaları'), stat('Yayın / kamera', streams, 'play')),
     live.length ? el('div', { class: 'vgrid' }, ...live.map(card)) : el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Şu an kimse sesli kanalda değil'), 'Biri girince burada görünür.')),
     rooms.length > live.length ? el('p', { class: 's', style: 'margin-top:14px' }, `Boş odalar: ${rooms.filter((r) => !r.members.length).map((r) => r.name).join(', ')}`) : null);
+}
+
+// ───────── Okey yönetimi (canlı) ─────────
+async function pOkey(m) {
+  const v = (await snap())?.value; const o = v?.okey ?? { on: false, rooms: [], players: [], total: 0 };
+  const ST = { lobby: ['Bekliyor', 'warn'], playing: ['Oyunda', 'ok'], over: ['Bitti', ''] };
+  const run = async (payload, okText) => {
+    try { await job('punish', { ...payload, reason: 'Panel okey yönetimi' }, null, true); toast(okText); dropCache(); goPage('Okey'); } catch { /* toast */ }
+  };
+  const closeRoom = async (r) => { if (await sure(`Masa ${r.id} kapatılsın mı?\nOturan herkes masadan çıkar, oyun biter.`)) run({ action: 'okclose', room: r.id }, 'Masa kapatıldı'); };
+  const kick = async (r, s) => { if (await sure(`${s.name} masadan çıkarılsın mı?\n${r.status === 'playing' ? 'Yerine bot geçer. ' : ''}5 dakika bu masaya giremez.`)) run({ action: 'okkick', room: r.id, uid: s.uid }, 'Oyuncu çıkarıldı'); };
+  const gold = async (p) => {
+    const a = await ask(`${p.name} için altın`, `Şu an ${p.gold} altını var. Eklemek için sayı, çıkarmak için eksi sayı yaz (örnek: 500 ya da -200).`, [{ type: 'number', ph: 'Miktar' }]);
+    const n = Math.round(Number(a?.[0])); if (!a || !n) return;
+    run({ action: 'okgold', uid: p.uid, amount: n }, 'Altın güncellendi');
+  };
+  const seat = (r, s) => s
+    ? el('div', { class: 'vu' }, s.av ? el('img', { src: s.av, width: 30, height: 30, alt: '', onerror: (e) => { e.target.style.visibility = 'hidden'; } }) : el('div', { class: 'ok-bot' }, s.bot ? 'B' : '?'),
+      el('div', { class: 'vn' }, s.bot ? el('span', {}, s.name) : el('a', { class: 'who', onclick: () => openFile(s.uid) }, s.name), el('div', {}, s.bot ? el('span', { class: 'vb' }, 'Bot') : el('span', { class: `vb ${s.on ? 'live' : 'red'}` }, s.on ? 'Çevrimiçi' : 'Bağlantı yok'), r.host === s.uid ? el('span', { class: 'vb' }, 'Masayı kuran') : null)),
+      s.bot ? null : el('div', { class: 'vact' }, el('button', { class: 'd sm', onclick: () => kick(r, s) }, 'Çıkar')))
+    : el('div', { class: 'vu' }, el('div', { class: 'ok-bot ok-empty' }, '+'), el('div', { class: 'vn s' }, 'Boş koltuk'));
+  const card = (r) => el('div', { class: 'box spot vroom' },
+    el('h3', {}, ico('Okey'), `Masa ${String(r.id).slice(0, 12)}`, el('span', { class: `vb ${ST[r.status]?.[1] ?? ''}`, style: 'margin-left:auto' }, ST[r.status]?.[0] ?? r.status)),
+    el('div', { class: 's', style: 'margin-bottom:4px' }, `${r.mode === '101' ? '101 Okey' : 'Düz okey'} · bahis ${r.stake} altın · ${Math.max(1, Math.round(r.age / 60))} dk önce açıldı${r.msg ? ` · ${r.msg}` : ''}`),
+    ...r.seats.map((s) => seat(r, s)),
+    el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'd sm', onclick: () => closeRoom(r) }, 'Masayı kapat')));
+  const players = o.players;
+  const q = el('input', { placeholder: 'Oyuncu ara…', oninput: () => draw() });
+  const list = el('div', { class: 'box spot' });
+  const draw = () => {
+    const t = q.value.trim().toLowerCase(); const arr = players.filter((p) => !t || p.name.toLowerCase().includes(t) || p.uid.includes(t)).slice(0, 40);
+    list.replaceChildren(el('h3', {}, ico('Seviyeler'), 'Oyuncular', el('span', { class: 's', style: 'margin-left:auto;font-weight:500' }, `${o.total} kayıtlı`)), q,
+      ...(arr.length ? arr.map((p) => el('div', { class: 'vu' }, p.av ? el('img', { src: p.av, width: 30, height: 30, alt: '', onerror: (e) => { e.target.style.visibility = 'hidden'; } }) : el('div', { class: 'ok-bot' }, (p.name[0] || '?').toUpperCase()),
+        el('div', { class: 'vn' }, el('a', { class: 'who', onclick: () => openFile(p.uid) }, p.name), el('div', { class: 's' }, `${p.rank} · ${p.wins}/${p.games} galibiyet · ${p.gold} altın`)),
+        el('div', { class: 'vact' }, el('button', { class: 'g sm', onclick: () => gold(p) }, 'Altın')))) : [el('div', { class: 'empty' }, 'Oyuncu bulunamadı.')]));
+  };
+  draw();
+  const playing = o.rooms.filter((r) => r.status === 'playing').length;
+  const seated = o.rooms.reduce((a, r) => a + r.seats.filter((s) => s && !s.bot).length, 0);
+  m.replaceChildren(head('Okey', 'Açık masalar ve oyuncular, canlı. Masayı kapatabilir, oyuncuyu çıkarabilir, altın düzenleyebilirsin.'),
+    el('div', { class: 'grid' }, stat('Açık masa', o.rooms.length, 'Okey'), stat('Oyunda', playing, 'play', null, playing ? 'ok' : ''), stat('Masadaki oyuncu', seated, 'users')),
+    !o.on ? el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Okey sunucusu kapalı görünüyor'), 'Bot yeniden başlayınca ya da okey açılınca burada görünür.')) : null,
+    o.on ? (o.rooms.length ? el('div', { class: 'vgrid' }, ...o.rooms.map(card)) : el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Şu an açık masa yok'), 'Biri okey açınca masa burada görünür.'))) : null,
+    el('div', { style: 'margin-top:14px' }, list));
 }
 
 // ───────── Üye Dosyası ─────────
