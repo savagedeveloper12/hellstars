@@ -48,3 +48,13 @@
 @keyframes fxpop{40%{transform:scale(1.25);color:#ffb3c0}}
 @media (max-width:380px){.fx-eq{display:none}}
 @media (prefers-reduced-motion:reduce){.fx-vol *,.fx-vol{animation:none!important}}
+/* ziyaretçi sayacı */
+.vis{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 26px 11px;border-radius:14px;background:linear-gradient(160deg,rgba(60,16,26,.6),rgba(10,6,14,.7));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(236,232,225,.22);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);opacity:0;transform:translateY(12px)}
+.vis[hidden]{display:none}
+.vis.in{animation:visin .8s cubic-bezier(.2,.8,.2,1) .2s forwards}
+@keyframes visin{to{opacity:1;transform:none}}
+.vis-l{font:700 10px var(--mono);letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:var(--steel)}
+.vis-n{font-family:var(--font);font-size:40px;line-height:1.05;letter-spacing:.06em;color:var(--white);text-shadow:0 0 16px rgba(255,60,90,.6),0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+.vis-m{font:700 10px var(--mono);letter-spacing:.12em;color:rgba(162,178,202,.7)}
+.vis-m:empty{display:none}
+@media (prefers-reduced-motion:reduce){.vis{opacity:1;transform:none}.vis.in{animation:none}}
