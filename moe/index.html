@@ -549,6 +549,24 @@ html{scroll-behavior:auto}
 .box,.stat,.pod .c{contain:layout style}
 @font-face{font-family:"Cru Jones";src:url("/assets/fonts/cru-jones.ttf") format("truetype");font-display:swap}
 nav .brand{font-family:"Cru Jones","Pirata One",system-ui,sans-serif}
+.rl{display:grid;grid-template-columns:minmax(260px,5fr) 7fr;gap:14px;margin-top:14px;align-items:start}
+@media(max-width:900px){.rl{grid-template-columns:1fr}}
+.rrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.rrow:hover{background:rgb(var(--t0,255 255 255)/.05)}
+.rrow.on{background:rgb(var(--t0,255 255 255)/.09);border-color:rgb(var(--t0,255 255 255)/.14)}
+.rdot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgb(var(--t0,255 255 255)/.25)}
+.rn{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
+.rbar{height:3px;border-radius:2px;background:rgb(var(--t0,255 255 255)/.08);margin-top:5px;overflow:hidden}
+.rbar i{display:block;height:3px;border-radius:2px}
+.rlist{max-height:620px;overflow:auto;margin-top:8px}
+.mrow{display:flex;align-items:center;gap:12px;padding:8px 6px;border-top:1px solid rgb(var(--t0,255 255 255)/.06);cursor:pointer;border-radius:6px}
+.mrow:hover{background:rgb(var(--t0,255 255 255)/.05)}
+.mrow img{width:34px;height:34px;border-radius:50%;flex:none;background:rgb(var(--t0,255 255 255)/.08)}
+.mrow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill2{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgb(var(--t0,255 255 255)/.18);color:var(--dim);white-space:nowrap}
+.pill2.red{border-color:rgba(226,75,74,.6);color:#f0a0a0}
+.pill2.grn{border-color:rgba(70,180,110,.6);color:#9ad8b0}
 .botban{display:flex;align-items:flex-start;gap:12px;margin:12px 34px 0;padding:12px 16px;border-radius:10px;font-size:13.5px;line-height:1.45}
 .botban b{display:block;font-weight:700;margin-bottom:2px}
 .botban i{font-style:normal;font-size:18px;line-height:1.2}
@@ -659,6 +677,7 @@ const ICONS = {
   Zamanlayıcı: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>',
   Tarama: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11l2 2 4-4"/></svg>',
   Komutlar: '<svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V4M16 19v-7M22 19H2"/></svg>',
+  Roller: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 4l3.5 1.2v3.3c0 2.5-1.5 4.2-3.5 5.2-2-1-3.5-2.700-3.5-5.200V5.200z"/></svg>',
   Notlar: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
   Çıkış: '<svg viewBox="0 0 24 24"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>',
   users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5a3.5 3.5 0 010 6M18 14.5c2 .6 3.2 2.3 3.5 5.5"/></svg>',
@@ -810,7 +829,7 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, 'Ses Odaları': pVoice, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Ses Odaları': pVoice, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
@@ -1692,6 +1711,71 @@ async function pRanks(m) {
       el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:6px' }, sync, 'Kaydedince Discord rollerini de oluştur ve güncelle'),
       el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { onclick: save }, 'Kaydet'), el('button', { class: 'g', onclick: () => goPage('Rütbeler') }, 'Değişiklikleri geri al'))),
     el('p', { class: 's', style: 'margin-top:12px' }, 'Not: Üyelerin rütbesi, bir sonraki XP kazanışlarında yeni ayara göre güncellenir. Silinen rütbenin Discord rolü silinmez, istersen elle silebilirsin.'));
+}
+
+
+// ───────── Roller ─────────
+const ROLES = { t: 0, data: null, sel: null, rq: '', mq: '', filter: 'all', members: new Map(), shown: 120 };
+async function pRoles(m) {
+  const body = el('div'); const side = el('div', { class: 'box spot' }); const main2 = el('div', { class: 'box spot' });
+  m.replaceChildren(head('Roller', 'Bir role bas, o roldeki herkesi gör. Bir kişiye basınca üye dosyası açılır.', 'Roller'), body);
+  const load = async (force) => {
+    if (!force && ROLES.data && Date.now() - ROLES.t < 45000) return;
+    body.replaceChildren(el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Roller yükleniyor…'), 'Bot sunucudaki rolleri sayıyor.')));
+    ROLES.data = await job('roles', {}, null, true).catch(() => null); ROLES.t = Date.now(); if (force) ROLES.members.clear();
+  };
+  await load(false);
+  const d = ROLES.data;
+  if (!d) { body.replaceChildren(el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Roller alınamadı'), 'Bot kapalı ya da henüz yeni sürümle açılmadı.', el('button', { class: 'g sm', style: 'margin-top:10px', onclick: () => pRoles(m) }, 'Tekrar dene')))); return; }
+  const people = d.roles.filter((r) => !r.managed);
+  const stats = el('div', { class: 'grid' }, stat('Rol', String(d.roles.length), 'Roller'), stat('Üye', String(d.total), 'Üye Dosyası'), stat('Yetkili rol', String(d.roles.filter((r) => r.admin).length), 'Guard', false, 'warn'), stat('Bot rolü', String(d.roles.length - people.length), 'Komutlar'));
+  const max = Math.max(1, ...d.roles.map((r) => r.count));
+  const list = el('div', { class: 'rlist' }); const right = el('div');
+  const rq = el('input', { placeholder: 'Rol ara…', value: ROLES.rq, style: 'width:100%', oninput: () => { ROLES.rq = rq.value; drawList(); } });
+  const seg = el('div', { class: 'seg', style: 'margin:10px 0 4px' }, ...[['all', 'Hepsi'], ['admin', 'Yetkili'], ['bot', 'Botlar']].map(([k, t]) => el('button', { class: `g sm ${ROLES.filter === k ? 'on' : ''}`, onclick: (e) => { ROLES.filter = k; seg.querySelectorAll('button').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on'); drawList(); } }, t)));
+  function drawList() {
+    const q = ROLES.rq.trim().toLocaleLowerCase('tr');
+    const rows = d.roles.filter((r) => (!q || r.name.toLocaleLowerCase('tr').includes(q)) && (ROLES.filter === 'all' || (ROLES.filter === 'admin' && r.perms.length) || (ROLES.filter === 'bot' && r.managed)));
+    list.replaceChildren(...(rows.length ? rows.map((r) => el('div', { class: `rrow ${ROLES.sel === r.id ? 'on' : ''}`, onclick: () => { ROLES.sel = r.id; ROLES.mq = ''; ROLES.shown = 120; drawList(); drawRight(); if (innerWidth <= 900) main2.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+      el('span', { class: 'rdot', style: `background:${r.color || 'transparent'}` }),
+      el('div', { class: 'rn' }, r.name, el('div', { class: 'rbar' }, el('i', { style: `width:${Math.round((r.count / max) * 100)}%;background:${r.color || '#8a919b'}` }))),
+      r.admin ? el('span', { class: 'pill2 red' }, 'Yönetici') : r.managed ? el('span', { class: 'pill2' }, 'Bot') : '',
+      el('span', { class: 'rc' }, String(r.count)))) : [el('div', { class: 'empty' }, 'Eşleşen rol yok.')]));
+  }
+  async function drawRight() {
+    const r = d.roles.find((x) => x.id === ROLES.sel);
+    if (!r) { right.replaceChildren(el('div', { class: 'empty' }, el('b', {}, 'Soldan bir rol seç'), 'O roldeki kişiler burada listelenir.')); return; }
+    right.replaceChildren(el('div', { class: 'empty' }, el('b', {}, `${r.name} yükleniyor…`)));
+    let data = ROLES.members.get(r.id);
+    if (!data) { data = await job('rolemembers', { roleId: r.id }, null, true).catch(() => null); if (data) ROLES.members.set(r.id, data); }
+    if (ROLES.sel !== r.id) return;
+    if (!data) { right.replaceChildren(el('div', { class: 'empty' }, el('b', {}, 'Üyeler alınamadı'), 'Bot yanıt vermedi.')); return; }
+    const mq = el('input', { placeholder: `${r.name} içinde ara…`, value: ROLES.mq, style: 'width:100%', oninput: () => { ROLES.mq = mq.value; ROLES.shown = 120; drawMembers(); } });
+    const rowsBox = el('div', { class: 'rlist', style: 'max-height:520px' });
+    const copy = el('button', { class: 'g sm', onclick: async () => { try { await navigator.clipboard.writeText(data.members.map((x) => `${x.name} (${x.user})`).join('\n')); toast('Liste kopyalandı'); } catch { toast('Kopyalanamadı', 'err'); } } }, 'Listeyi kopyala');
+    function drawMembers() {
+      const q = ROLES.mq.trim().toLocaleLowerCase('tr');
+      const ms = data.members.filter((x) => !q || x.name.toLocaleLowerCase('tr').includes(q) || x.user.toLocaleLowerCase('tr').includes(q) || x.id === q);
+      const part = ms.slice(0, ROLES.shown);
+      rowsBox.replaceChildren(...(part.length ? part.map((x) => el('div', { class: 'mrow', onclick: () => openFile(x.id) },
+        el('img', { src: x.avatar || '', alt: '', loading: 'lazy' }),
+        el('div', { style: 'flex:1;min-width:0' }, el('div', { class: 'nm' }, x.name), el('div', { class: 's' }, `@${x.user}`)),
+        x.voice ? el('span', { class: 'pill2 grn' }, 'Seste') : '', x.bot ? el('span', { class: 'pill2' }, 'Bot') : '',
+        el('span', { class: 's', style: 'white-space:nowrap' }, x.joined ? `${spanTxt(Date.now() - x.joined)} önce` : '-'))) : [el('div', { class: 'empty' }, el('b', {}, 'Kimse yok'), q ? 'Aramayla eşleşen kişi bulunamadı.' : 'Bu rolde kimse yok.')]),
+        ...(ms.length > part.length ? [el('button', { class: 'g sm', style: 'margin:10px auto 0;display:block', onclick: () => { ROLES.shown += 200; drawMembers(); } }, `Daha fazla göster (${ms.length - part.length})`)] : []));
+    }
+    right.replaceChildren(
+      el('div', { style: 'display:flex;align-items:center;gap:10px;margin-bottom:6px' }, el('span', { class: 'rdot', style: `background:${r.color || 'transparent'};width:16px;height:16px` }), el('h3', { style: 'margin:0' }, r.name), el('span', { class: 's', style: 'margin-left:auto' }, `${data.role.count} kişi`)),
+      r.perms.length ? el('div', { class: 'seg', style: 'margin-bottom:10px;gap:6px' }, ...r.perms.map((x) => el('span', { class: `pill2 ${x === 'Yönetici' ? 'red' : ''}` }, x))) : '',
+      el('div', { class: 'row', style: 'gap:8px;margin-bottom:8px' }, mq, copy),
+      rowsBox, data.truncated ? el('p', { class: 's', style: 'margin-top:8px' }, 'İlk 500 kişi gösteriliyor.') : '');
+    drawMembers();
+  }
+  side.append(el('div', { class: 'row', style: 'gap:8px' }, rq, el('button', { class: 'g sm', title: 'Rolleri yeniden say', onclick: async () => { await load(true); pRoles(m); } }, 'Yenile')), seg, list);
+  main2.append(right);
+  body.replaceChildren(stats, el('div', { class: 'rl' }, side, main2));
+  drawList(); drawRight();
+  if (Date.now() - ROLES.t < 5000 && d.cached < d.total * 0.98) body.append(el('p', { class: 's', style: 'margin-top:10px' }, `Not: ${d.cached}/${d.total} üye yüklenebildi, sayılar eksik olabilir.`));
 }
 
 // ───────── Üye Dosyası ─────────
