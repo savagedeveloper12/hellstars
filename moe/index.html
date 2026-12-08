@@ -558,6 +558,14 @@ nav .brand{font-family:"Cru Jones","Pirata One",system-ui,sans-serif}
 .rrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .rrow:hover{background:rgb(var(--t0,255 255 255)/.05)}
 .rrow.on{background:rgb(var(--t0,255 255 255)/.09);border-color:rgb(var(--t0,255 255 255)/.14)}
+.tlv{position:relative;margin:4px 0 0 6px;padding-left:20px;border-left:2px solid rgb(var(--s3))}
+.tli{position:relative;padding:0 0 14px}
+.tli:last-child{padding-bottom:2px}
+.tli i{position:absolute;left:-27px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--c,#8a919b);border:2px solid rgb(var(--s1))}
+.tli b{font-weight:600;font-size:14px}
+.tli .tt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tli .tt span{margin-left:auto;font-size:12px;color:rgb(var(--t1));white-space:nowrap}
+.tli .ts{font-size:13px;color:rgb(var(--t1));margin-top:2px;word-break:break-word}
 .rdot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgb(var(--t0,255 255 255)/.25)}
 .rn{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
@@ -1825,9 +1833,9 @@ async function pRoles(m) {
   await load(false);
   const d = ROLES.data;
   if (!d) { body.replaceChildren(el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Roller alınamadı'), 'Bot kapalı ya da henüz yeni sürümle açılmadı.', el('button', { class: 'g sm', style: 'margin-top:10px', onclick: () => pRoles(m) }, 'Tekrar dene')))); return; }
-  const people = d.roles.filter((r) => !r.managed);
-  const stats = el('div', { class: 'grid' }, stat('Rol', String(d.roles.length), 'Roller'), stat('Üye', String(d.total), 'Üye Dosyası'), stat('Yetkili rol', String(d.roles.filter((r) => r.admin).length), 'Guard', false, 'warn'), stat('Bot rolü', String(d.roles.length - people.length), 'Komutlar'));
-  const max = Math.max(1, ...d.roles.map((r) => r.count));
+  const real = d.roles.filter((r) => !r.none); const noRole = d.roles.find((r) => r.none); const people = real.filter((r) => !r.managed);
+  const stats = el('div', { class: 'grid' }, stat('Rol', String(real.length), 'Roller'), stat('Üye', String(d.total), 'Üye Dosyası'), stat('Yetkili rol', String(real.filter((r) => r.admin).length), 'Guard', false, 'warn'), stat('Rolsüz üye', String(noRole ? noRole.count : 0), 'Üye Dosyası', false, noRole && noRole.count ? 'warn' : undefined, noRole && noRole.count ? 'Listeyi aç' : undefined, noRole ? () => { ROLES.sel = 'none'; ROLES.mq = ''; ROLES.shown = 120; ROLES.rq = ''; ROLES.filter = 'all'; pRoles(m); } : undefined));
+  const max = Math.max(1, ...d.roles.filter((r) => !r.none).map((r) => r.count));
   const list = el('div', { class: 'rlist' }); const right = el('div');
   const rq = el('input', { placeholder: 'Rol ara…', value: ROLES.rq, style: 'width:100%', oninput: () => { ROLES.rq = rq.value; drawList(); } });
   const seg = el('div', { class: 'seg', style: 'margin:10px 0 4px' }, ...[['all', 'Hepsi'], ['admin', 'Yetkili'], ['bot', 'Botlar']].map(([k, t]) => el('button', { class: `g sm ${ROLES.filter === k ? 'on' : ''}`, onclick: (e) => { ROLES.filter = k; seg.querySelectorAll('button').forEach((b) => b.classList.remove('on')); e.currentTarget.classList.add('on'); drawList(); } }, t)));
@@ -1835,8 +1843,8 @@ async function pRoles(m) {
     const q = ROLES.rq.trim().toLocaleLowerCase('tr');
     const rows = d.roles.filter((r) => (!q || r.name.toLocaleLowerCase('tr').includes(q)) && (ROLES.filter === 'all' || (ROLES.filter === 'admin' && r.perms.length) || (ROLES.filter === 'bot' && r.managed)));
     list.replaceChildren(...(rows.length ? rows.map((r) => el('div', { class: `rrow ${ROLES.sel === r.id ? 'on' : ''}`, onclick: () => { ROLES.sel = r.id; ROLES.mq = ''; ROLES.shown = 120; drawList(); drawRight(); if (innerWidth <= 900) main2.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
-      el('span', { class: 'rdot', style: `background:${r.color || 'transparent'}` }),
-      el('div', { class: 'rn' }, r.name, el('div', { class: 'rbar' }, el('i', { style: `width:${Math.round((r.count / max) * 100)}%;background:${r.color || '#8a919b'}` }))),
+      el('span', { class: 'rdot', style: `background:${r.none ? '#e0a040' : r.color || 'transparent'}` }),
+      el('div', { class: 'rn' }, r.name, el('div', { class: 'rbar' }, el('i', { style: `width:${Math.min(100, Math.round((r.count / max) * 100))}%;background:${r.none ? '#e0a040' : r.color || '#8a919b'}` }))),
       r.admin ? el('span', { class: 'pill2 red' }, 'Yönetici') : r.managed ? el('span', { class: 'pill2' }, 'Bot') : '',
       el('span', { class: 'rc' }, String(r.count)))) : [el('div', { class: 'empty' }, 'Eşleşen rol yok.')]));
   }
@@ -1859,11 +1867,12 @@ async function pRoles(m) {
         el('img', { src: x.avatar || '', alt: '', loading: 'lazy' }),
         el('div', { style: 'flex:1;min-width:0' }, el('div', { class: 'nm' }, x.name), el('div', { class: 's' }, `@${x.user}`)),
         x.voice ? el('span', { class: 'pill2 grn' }, 'Seste') : '', x.bot ? el('span', { class: 'pill2' }, 'Bot') : '',
-        el('span', { class: 's', style: 'white-space:nowrap' }, x.joined ? `${spanTxt(Date.now() - x.joined)} önce` : '-'))) : [el('div', { class: 'empty' }, el('b', {}, 'Kimse yok'), q ? 'Aramayla eşleşen kişi bulunamadı.' : 'Bu rolde kimse yok.')]),
+        el('span', { class: 's', style: 'white-space:nowrap' }, x.joined ? `${spanTxt(Date.now() - x.joined)} önce` : '-'))) : [el('div', { class: 'empty' }, el('b', {}, 'Kimse yok'), q ? 'Aramayla eşleşen kişi bulunamadı.' : r.none ? 'Herkesin bir rolü var.' : 'Bu rolde kimse yok.')]),
         ...(ms.length > part.length ? [el('button', { class: 'g sm', style: 'margin:10px auto 0;display:block', onclick: () => { ROLES.shown += 200; drawMembers(); } }, `Daha fazla göster (${ms.length - part.length})`)] : []));
     }
     right.replaceChildren(
       el('div', { style: 'display:flex;align-items:center;gap:10px;margin-bottom:6px' }, el('span', { class: 'rdot', style: `background:${r.color || 'transparent'};width:16px;height:16px` }), el('h3', { style: 'margin:0' }, r.name), el('span', { class: 's', style: 'margin-left:auto' }, `${data.role.count} kişi`)),
+      r.none ? el('p', { class: 's', style: 'margin-bottom:10px' }, 'Hiçbir rolü olmayan üyeler (botlar hariç). En yeni katılan en üstte.') : '',
       r.perms.length ? el('div', { class: 'seg', style: 'margin-bottom:10px;gap:6px' }, ...r.perms.map((x) => el('span', { class: `pill2 ${x === 'Yönetici' ? 'red' : ''}` }, x))) : '',
       el('div', { class: 'row', style: 'gap:8px;margin-bottom:8px' }, mq, copy),
       rowsBox, data.truncated ? el('p', { class: 's', style: 'margin-top:8px' }, 'İlk 500 kişi gösteriliyor.') : '');
@@ -1937,6 +1946,7 @@ async function pFile(m, every) {
       u.banned ? box('Ban', 'Moderasyon', el('p', {}, u.banned.reason || 'Sebep yazılmamış.')) : null,
       punishBox(u),
       box('Roller', 'Genel', u.roles.length ? el('div', {}, ...u.roles.map((r) => el('span', { class: 'tag' }, r))) : el('p', { class: 's' }, 'Rol yok.')),
+      box('Zaman çizelgesi', 'Loglar', (() => { const ev = memberTimeline(u, logs); return el('div', { class: 'tlv' }, ...ev.slice(0, 40).map((e) => el('div', { class: 'tli', style: `--c:${e.c}` }, el('i'), el('div', { class: 'tt' }, el('b', {}, e.title), el('span', { title: fmtT(e.at) }, `${fmtT(e.at)} · ${ago(e.at)}`)), e.sub ? el('div', { class: 'ts' }, e.sub) : null)), ev.length > 40 ? el('p', { class: 's' }, `Son 40 olay gösteriliyor (toplam ${ev.length}).`) : null); })()),
       box('Uyarı geçmişi', 'Moderasyon', (u.warns || []).length ? el('div', { class: 'tw' }, el('table', {}, ...u.warns.slice().reverse().map((w) => el('tr', {}, el('td', {}, fmtT(w.at)), el('td', {}, w.reason || '-'), el('td', { class: 's' }, w.mod || ''))))) : el('p', { class: 's' }, 'Temiz sicil, uyarı yok.')),
       box('Son loglar', 'Loglar', logs.length ? el('div', {}, ...logs.slice(0, 25).map((r) => { const c = LOGCAT[r.category] ?? [r.category, r.category, '#a8323d']; return el('div', { class: 'lgrow', style: `--c:${c[2]};cursor:default` }, el('div', { class: 'lgt' }, el('span', { class: 'lgc' }, c[1]), el('b', {}, r.title || '-'), el('span', { class: 'lgtime', title: new Date(r.created_at).toLocaleString('tr-TR') }, ago(new Date(r.created_at).getTime()))), r.description ? el('div', { class: 'lgd' }, lgMd(r.description)) : null); })) : el('p', { class: 's' }, 'Bu üyeyle ilgili kayıtlı log yok (loglar sadece Loglar sayfası kurulduktan sonra birikir).')));
     countUp(out);
@@ -1953,6 +1963,28 @@ async function pFile(m, every) {
   m.replaceChildren(head('Üye Dosyası', 'Bir üyenin tüm geçmişi tek sayfada. Ara ya da aşağıdan seç.'),
     el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('div', { class: 'fl', style: 'flex:1;min-width:220px' }, q), el('button', { onclick: () => go(q.value) }, 'Dosyayı aç')), sug.length ? chips : null, note), out);
   if (window.__fileQ) { const q0 = window.__fileQ; window.__fileQ = null; go(q0); }
+}
+
+/** Üye zaman çizelgesi: hesap, katılım, uyarılar, cezalar ve rol/üye logları tek akışta (yeniden eskiye) */
+function memberTimeline(u, logs) {
+  const ev = [];
+  const add = (at, c, title, sub) => { if (at && !Number.isNaN(at)) ev.push({ at, c, title, sub }); };
+  add(u.created, '#8a919b', 'Discord hesabı açıldı');
+  add(u.joined, '#378ADD', 'Sunucuya katıldı');
+  for (const w of u.warns || []) add(w.at, '#EF9F27', 'Uyarı aldı', `${w.reason || 'Sebep yok'}${w.mod ? ` · ${w.mod}` : ''}`);
+  if (u.timeoutUntil && u.timeoutUntil > Date.now()) add(Date.now(), '#E24B4A', 'Şu an susturulmuş', `${fmtT(u.timeoutUntil)} tarihine kadar`);
+  if (u.banned) add(Date.now() + 1, '#E24B4A', 'Banlı', u.banned.reason || '');
+  if (u.boost) add(u.boost, '#d4537e', 'Sunucuyu boostladı');
+  const warned = (u.warns || []).length > 0;
+  for (const r of logs || []) {
+    if (!['moderation', 'member', 'role'].includes(r.category)) continue;
+    if (warned && /uyar/i.test(r.title || '')) continue;
+    const at = new Date(r.created_at).getTime();
+    if (u.joined && Math.abs(at - u.joined) < 120000 && /katıl|join/i.test(r.title || '')) continue;
+    add(at, r.category === 'moderation' ? '#E24B4A' : r.category === 'role' ? '#7F77DD' : '#8a919b', r.title || '-', String(r.description || '').replace(/[*_`>]/g, '').replace(/\s+/g, ' ').slice(0, 140));
+  }
+  ev.sort((a, b) => b.at - a.at);
+  return ev;
 }
 
 // ───────── Loglar (Discord loglarının site kopyası) ─────────
