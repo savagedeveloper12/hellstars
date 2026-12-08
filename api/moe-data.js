@@ -4,6 +4,7 @@ const Q = {
   logs: () => rest('GET', 'logs', 'order=id.desc&limit=200'),
   updates: () => rest('GET', 'updates', 'order=id.desc&limit=30'),
   backups: () => rest('GET', 'backups', 'order=created_at.desc&limit=10'),
+  jobs: () => rest('GET', 'jobs', 'select=*&order=id.desc&limit=200'),
   transcripts: () => rest('GET', 'transcripts', 'select=token,expires_at,created_at,data->>number,data->>type&order=created_at.desc&limit=30'),
 };
 
@@ -37,7 +38,7 @@ module.exports = async (req, res) => {
   if (!owner(req, res)) return;
   if (req.query.k === 'all') {
     // Tüm panel verisi tek istekte (tek fonksiyon çağrısı, sorgular paralel)
-    const keys = Object.keys(Q);
+    const keys = Object.keys(Q).filter((k) => k !== 'jobs');
     const r = await Promise.allSettled(keys.map((k) => Q[k]()));
     return res.status(200).json(Object.fromEntries(keys.map((k, i) => [k, r[i].status === 'fulfilled' ? r[i].value : null])));
   }
