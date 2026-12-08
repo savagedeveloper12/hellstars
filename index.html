@@ -18,9 +18,29 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="spotify.css">
-  <noscript><style>.overlay, .mute { display: none !important; }</style></noscript>
+  <link rel="stylesheet" href="gate.css">
+  <link rel="stylesheet" href="fx.css">
+  <script>try{document.documentElement.className+=sessionStorage.getItem("hs_gate")?" gate-pass":" gating"}catch(e){document.documentElement.className+=" gating"}</script>
+  <noscript><style>.overlay, .mute { display: none !important; } .gate { display: none !important; }</style></noscript>
 </head>
 <body>
+  <div class="gate" id="gate" role="dialog" aria-label="Güvenlik kontrolü">
+    <div class="gate-card">
+      <div class="gate-head">
+        <span class="gate-mark" aria-hidden="true"></span>
+        <div class="gate-ht"><b>Hellstars</b><small>Güvenlik kontrolü</small></div>
+        <span class="gate-live"><i></i>Aktif</span>
+      </div>
+      <p class="gate-p">Devam etmeden önce bağlantını doğrulamamız gerekiyor. Birkaç saniye sürer.</p>
+      <button type="button" class="gate-chk" id="gate-chk"><span class="gate-bx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="gate-txt" id="gate-txt">Ben robot değilim</span><i class="gate-bar"></i></button>
+      <ul class="gate-steps" id="gate-steps">
+        <li><i></i>Tarayıcı doğrulanıyor</li>
+        <li><i></i>Bağlantı güvenliği denetleniyor</li>
+        <li><i></i>Erişim izni veriliyor</li>
+      </ul>
+      <div class="gate-meta"><span id="gate-id">Oturum</span><span>hellstars.net</span></div>
+    </div>
+  </div>
   <button type="button" class="overlay" id="overlay">
     <svg class="overlay-star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.2 9.2 9.8.2-7.8 5.9 2.8 9.4L16 22.1l-8 5.6 2.8-9.4L3 12.4l9.8-.2z"/></svg>
     <span class="overlay-brand">Hellstars</span>
@@ -85,6 +105,8 @@
   <canvas class="embers" id="embers" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <script src="ascii.js"></script>
+  <script src="gate.js"></script>
   <script src="app.js"></script>
+  <script src="fx.js"></script>
 </body>
 </html>
