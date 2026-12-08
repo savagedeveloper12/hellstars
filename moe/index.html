@@ -566,6 +566,11 @@ nav .brand{font-family:"Cru Jones","Pirata One",system-ui,sans-serif}
 .tli .tt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .tli .tt span{margin-left:auto;font-size:12px;color:rgb(var(--t1));white-space:nowrap}
 .tli .ts{font-size:13px;color:rgb(var(--t1));margin-top:2px;word-break:break-word}
+.sdp{position:relative;display:inline-block;flex:none;line-height:0}
+.sdp img{border-radius:50%;object-fit:cover;display:block;border:0!important}
+.sdp svg{position:absolute;right:-3px;bottom:-3px}
+.stl{display:inline-flex;align-items:center;gap:5px}
+.stl svg{width:14px;height:14px}
 .rdot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgb(var(--t0,255 255 255)/.25)}
 .rn{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
@@ -975,6 +980,7 @@ async function boot() {
   setCrumb = (n) => { crumb.lastChild.textContent = n; };
   root.replaceChildren(el('div', { class: 'app' }, nav, el('div', { class: 'wrap' }, topbar, (BAN = el('div', { class: 'botban' }), BAN.hidden = true, BAN), main, el('div', { class: 'foot' }, el('b', {}, '★'), ' Hellstars Yönetim Paneli • sadece sahip erişimi'))));
   go('Genel');
+  { const hm = /#uye=(\d{15,25})/.exec(location.hash); if (hm) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openFile(hm[1]), 300); } }
 }
 
 // ───────── Genel ─────────
@@ -1023,7 +1029,9 @@ async function pGenel(m, every) {
   if (v.mod?.warned?.length) issues.push(row2('info', 'Uyarı almış üye', v.mod.warned.length, () => goPage('Moderasyon')));
   const inVoice = (v.voice ?? []).reduce((a, c) => a + (c.members?.length || 0), 0); const vCh = (v.voice ?? []).filter((c) => c.members?.length).length;
   const okRooms = (v.okey?.rooms ?? []).filter((r) => r.members?.length);
-  const live = [row2(inVoice ? 'ok' : 'info', 'Seste', inVoice ? `${inVoice} kişi · ${vCh} kanal` : 'kimse yok', () => goPage('Ses Odaları')), row2(okRooms.length ? 'ok' : 'info', 'Okey masası', okRooms.length ? `${okRooms.length} aktif` : 'oynayan yok', () => goPage('Okey')), row2(v.ping < 160 ? 'ok' : v.ping < 300 ? 'warn' : 'bad', 'Discord ping', `${v.ping} ms`, () => goPage('Bot Sağlığı')), row2(v.tickets?.open ? 'warn' : 'info', 'Kapalı ticket', v.tickets?.closed ?? 0, () => goPage('Ticketlar'))];
+  const pr = v.pres && v.pres.ok ? v.pres : null;
+  const prRow = pr ? el('div', { class: 'rrow', style: 'cursor:default' }, el('div', { class: 'rn', style: 'font-weight:500' }, 'Üye durumu'), el('span', { class: 'stl rc', title: 'Çevrimiçi' }, stSvg('online', 14), String(pr.on)), el('span', { class: 'stl rc', title: 'Boşta' }, stSvg('idle', 14), String(pr.idle)), el('span', { class: 'stl rc', title: 'Rahatsız etme' }, stSvg('dnd', 14), String(pr.dnd))) : null;
+  const live = [prRow, row2(inVoice ? 'ok' : 'info', 'Seste', inVoice ? `${inVoice} kişi · ${vCh} kanal` : 'kimse yok', () => goPage('Ses Odaları')), row2(okRooms.length ? 'ok' : 'info', 'Okey masası', okRooms.length ? `${okRooms.length} aktif` : 'oynayan yok', () => goPage('Okey')), row2(v.ping < 160 ? 'ok' : v.ping < 300 ? 'warn' : 'bad', 'Discord ping', `${v.ping} ms`, () => goPage('Bot Sağlığı')), row2(v.tickets?.open ? 'warn' : 'info', 'Kapalı ticket', v.tickets?.closed ?? 0, () => goPage('Ticketlar'))];
   const attn = el('div', { class: 'cols' },
     el('div', { class: 'box spot' }, el('h3', {}, ico('Guard'), 'Dikkat edilecekler', el('span', { class: `vb ${issues.some((x) => x) ? '' : 'live'}`, style: 'margin-left:auto' }, issues.length ? `${issues.length} madde` : 'Temiz')), ...(issues.length ? issues : [el('div', { class: 'empty' }, el('b', {}, 'Her şey yolunda'), 'Şu an ilgilenmen gereken bir şey yok.')])),
     el('div', { class: 'box spot' }, el('h3', {}, ico('play'), 'Şu an canlı'), ...live));
@@ -1101,7 +1109,14 @@ async function pMod(m, every) {
   const run = async (type, payload, okMsg, polls) => { busy = true; try { const r = await job(type, payload, null, true, polls); toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; } catch { return null; } finally { busy = false; dropCache(); drawStats(); if (tab !== 'ara' && tab !== 'bans') drawBody(); } };
   const drawStats = async () => {
     const d = await getMod();
-    stats.replaceChildren(el('div', { class: 'grid' }, stat('Uyarılı üye', d.warned.length, 'Moderasyon'), stat('Toplam uyarı', d.totalWarns, 'Ticketlar'), stat('Susturulmuş', d.muted.length, 'clock'), stat('Banlı', d.bans ?? '-', 'Guard')));
+    const to = (k) => () => { tab = k; drawTabs(); drawBody(); };
+    const top = d.warned.slice().sort((a, b) => b.count - a.count)[0];
+    const soon = d.muted.length ? Math.min(...d.muted.map((u) => u.until)) : 0;
+    stats.replaceChildren(el('div', { class: 'grid' },
+      stat('Uyarılı üye', d.warned.length, 'Moderasyon', false, '', top ? `En çok: ${top.name} (${top.count})` : 'Temiz sicil', to('warns')),
+      stat('Toplam uyarı', d.totalWarns, 'Ticketlar', false, '', d.warned.length ? `Üye başı ort. ${(d.totalWarns / d.warned.length).toFixed(1)}` : '', to('warns')),
+      stat('Susturulmuş', d.muted.length, 'clock', false, d.muted.length ? 'warn' : '', soon ? `En yakın bitiş ${Math.max(1, Math.round((soon - Date.now()) / 60000))} dk sonra` : 'Kimse susturulmuş değil', to('muted')),
+      stat('Banlı', d.bans ?? '-', 'Guard', false, '', 'Listeyi gör', to('bans'))));
   };
   const drawTabs = () => tabs.replaceChildren(...TABS.map(([k, l]) => el('button', { class: `g sm ${tab === k ? 'on' : ''}`, onclick: () => { tab = k; drawTabs(); drawBody(); } }, l)));
   const empty = (t) => el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), t);
@@ -1494,7 +1509,10 @@ async function pLevels(m) {
   };
   const totalM = all.reduce((a, u) => a + (u.m || 0), 0); const totalV = all.reduce((a, u) => a + (u.v || 0), 0);
   m.replaceChildren(head('Seviyeler', 'En yüksek 50 üye. Satıra tıklayınca üyenin dosyası açılır.'),
-    el('div', { class: 'grid' }, stat('Listedeki üye', all.length, 'users'), stat('En yüksek seviye', all.length ? Math.max(...all.map((u) => u.lvl)) : '-', 'Seviyeler'), stat('Toplam mesaj', totalM, 'send'), stat('Toplam ses', `${Math.round(totalV / 6) / 10} sa`, 'clock', true)),
+    el('div', { class: 'grid' }, stat('Listedeki üye', all.length, 'users', false, '', all.length ? `Ort. seviye ${Math.round(all.reduce((a, u) => a + u.lvl, 0) / all.length)}` : ''),
+      stat('En yüksek seviye', all.length ? Math.max(...all.map((u) => u.lvl)) : '-', 'Seviyeler', false, '', all[0] ? `${all[0].name} önde` : '', all[0] ? () => openFile(all[0].id) : undefined),
+      stat('Toplam mesaj', totalM, 'send', false, '', all.length ? `Üye başı ort. ${Math.round(totalM / all.length)}` : ''),
+      stat('Toplam ses', `${Math.round(totalV / 6) / 10} sa`, 'clock', true, '', all.length ? `Üye başı ort. ${Math.round(totalV / all.length)} dk` : '')),
     el('div', { class: 'box spot', style: 'margin-top:16px' }, el('div', { class: 'row' }, el('div', { class: 'fl', style: 'flex:1;min-width:180px' }, q), sortSel, cnt), el('div', { style: 'margin-top:12px' }, chipW)),
     podW, tblW);
   drawChips(); draw();
@@ -1512,10 +1530,13 @@ async function pTickets(m) {
     let l = list; if (st.f !== 'all') l = l.filter((t) => (st.f === 'closed') === (t.status === 'closed'));
     if (st.q) l = l.filter((t) => `${t.n} ${t.type}`.toLowerCase().includes(st.q));
     cnt.textContent = `${l.length} ticket`;
-    tbl.replaceChildren(l.length ? el('div', { class: 'tw' }, el('table', {}, el('tr', {}, ...['#', 'Tür', 'Sahibi', 'Durum', 'Açılış'].map((h) => el('th', {}, h))), ...l.map((t) => el('tr', { class: t.owner ? 'clk' : '', onclick: () => t.owner && openFile(t.owner) }, el('td', {}, `#${t.n}`), el('td', {}, t.type), el('td', {}, names[t.owner] || (t.owner ? `…${String(t.owner).slice(-4)}` : '-')), el('td', {}, el('span', { class: `badge ${t.status === 'closed' ? 'warnc' : 'ok'}` }, t.status === 'closed' ? 'kapalı' : 'açık')), el('td', {}, fmtT(t.at)))))) : el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Ticket yok'), 'Bu filtreyle eşleşen kayıt bulunamadı.'));
+    tbl.replaceChildren(l.length ? el('div', { class: 'tw' }, el('table', {}, el('tr', {}, ...['#', 'Tür', 'Sahibi', 'Durum', 'Açılış'].map((h) => el('th', {}, h))), ...l.map((t) => el('tr', { class: t.owner ? 'clk' : '', onclick: () => t.owner && openFile(t.owner) }, el('td', {}, `#${t.n}`), el('td', {}, t.type), el('td', {}, names[t.owner] || (t.owner ? `…${String(t.owner).slice(-4)}` : '-')), el('td', {}, el('span', { class: `badge ${t.status === 'closed' ? 'warnc' : 'ok'}` }, t.status === 'closed' ? 'kapalı' : 'açık')), el('td', {}, fmtT(t.at), t.status !== 'closed' && t.at ? el('span', { class: 's' }, ` · ${ago(t.at)}`) : null))))) : el('div', { class: 'empty' }, el('div', { class: 'st' }, '★'), el('b', {}, 'Ticket yok'), 'Bu filtreyle eşleşen kayıt bulunamadı.'));
   };
   m.replaceChildren(head('Ticketlar', 'Son 40 ticket. Satıra tıklayınca sahibinin dosyası açılır.'),
-    el('div', { class: 'grid' }, stat('Açık', v?.tickets?.open ?? '-', 'open', false, v?.tickets?.open ? 'warn' : 'ok'), stat('Kapalı', v?.tickets?.closed ?? '-', 'check'), stat('Toplam', (v?.tickets?.open ?? 0) + (v?.tickets?.closed ?? 0), 'Ticketlar'), stat('Açık transcript', trs.length, 'save')),
+    el('div', { class: 'grid' }, stat('Açık', v?.tickets?.open ?? '-', 'open', false, v?.tickets?.open ? 'warn' : 'ok', (() => { const o = list.filter((t) => t.status !== 'closed' && t.at); return o.length ? `En eski ${ago(Math.min(...o.map((t) => t.at)))}` : 'Bekleyen yok'; })(), () => { st.f = 'open'; drawSeg(); draw(); }),
+      stat('Kapalı', v?.tickets?.closed ?? '-', 'check', false, '', (() => { const tot = (v?.tickets?.open ?? 0) + (v?.tickets?.closed ?? 0); return tot ? `%${Math.round(((v?.tickets?.closed ?? 0) / tot) * 100)} çözüldü` : ''; })(), () => { st.f = 'closed'; drawSeg(); draw(); }),
+      stat('Toplam', (v?.tickets?.open ?? 0) + (v?.tickets?.closed ?? 0), 'Ticketlar', false, '', (() => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const n = list.filter((t) => t.at >= d0.getTime()).length; return n ? `Bugün ${n} açıldı` : 'Bugün açılan yok'; })(), () => { st.f = 'all'; drawSeg(); draw(); }),
+      stat('Açık transcript', trs.length, 'save', false, '', '3 gün sonra silinir')),
     el('div', { class: 'box spot' }, el('h3', {}, ico('Ticketlar'), 'Ticket listesi'), el('div', { class: 'row', style: 'margin-bottom:12px' }, el('div', { class: 'fl', style: 'flex:1;min-width:180px' }, q), seg, cnt), tbl),
     el('div', { class: 'box spot' }, el('h3', {}, ico('save'), 'Açık transcriptler (3 gün)'), trs.length ? el('div', { class: 'tw' }, el('table', {}, ...trs.map((t) => el('tr', {}, el('td', {}, `#${t.number ?? '?'}`), el('td', {}, t.type || ''), el('td', {}, ago(new Date(t.created_at).getTime())), el('td', {}, el('a', { href: `/t/${t.token}`, target: '_blank', rel: 'noopener', style: 'color:var(--r)' }, 'Aç')))))) : el('p', { class: 's' }, 'Açık transcript yok.')));
   drawSeg(); draw();
@@ -1660,7 +1681,7 @@ async function pVoice(m) {
   };
   const badge = (txt, cls = '') => el('span', { class: `vb ${cls}` }, txt);
   const card = (r) => el('div', { class: 'box spot vroom' }, el('h3', {}, ico('Ses Odaları'), r.name, el('span', { class: 's', style: 'margin-left:auto;font-weight:500' }, `${r.members.length}${r.limit ? `/${r.limit}` : ''} kişi`)),
-    ...r.members.map((u) => el('div', { class: 'vu' }, el('img', { src: u.av, width: 34, height: 34, alt: '', onerror: (e) => { e.target.style.visibility = 'hidden'; } }),
+    ...r.members.map((u) => el('div', { class: 'vu' }, dav(u.av, u.st, 34),
       el('div', { class: 'vn' }, el('a', { class: 'who', onclick: () => openFile(u.id) }, u.name), el('div', {}, ...[u.smute && badge('Mikrofon kapalı'), u.sdeaf && badge('Kulaklık kapalı'), u.mute && badge('Sunucu susturdu', 'red'), u.stream && badge('Yayında', 'live'), u.cam && badge('Kamera', 'live')].filter(Boolean))),
       el('div', { class: 'vact' }, u.mute ? el('button', { class: 'g sm', onclick: () => act(u, 'vunmute', `${u.name} için sunucu susturması kaldırılsın mı?`) }, 'Sesi aç') : el('button', { class: 'g sm', onclick: () => act(u, 'vmute', `${u.name} sunucu tarafından susturulsun mu?`) }, 'Sustur'),
         el('button', { class: 'd sm', onclick: () => act(u, 'vdisc', `${u.name} sesli kanaldan çıkarılsın mı?`) }, 'Çıkar')))));
@@ -1864,7 +1885,7 @@ async function pRoles(m) {
       const ms = data.members.filter((x) => !q || x.name.toLocaleLowerCase('tr').includes(q) || x.user.toLocaleLowerCase('tr').includes(q) || x.id === q);
       const part = ms.slice(0, ROLES.shown);
       rowsBox.replaceChildren(...(part.length ? part.map((x) => el('div', { class: 'mrow', onclick: () => openFile(x.id) },
-        el('img', { src: x.avatar || '', alt: '', loading: 'lazy' }),
+        dav(x.avatar || '', x.st, 34),
         el('div', { style: 'flex:1;min-width:0' }, el('div', { class: 'nm' }, x.name), el('div', { class: 's' }, `@${x.user}`)),
         x.voice ? el('span', { class: 'pill2 grn' }, 'Seste') : '', x.bot ? el('span', { class: 'pill2' }, 'Bot') : '',
         el('span', { class: 's', style: 'white-space:nowrap' }, x.joined ? `${spanTxt(Date.now() - x.joined)} önce` : '-'))) : [el('div', { class: 'empty' }, el('b', {}, 'Kimse yok'), q ? 'Aramayla eşleşen kişi bulunamadı.' : r.none ? 'Herkesin bir rolü var.' : 'Bu rolde kimse yok.')]),
@@ -1927,6 +1948,7 @@ async function pFile(m, every) {
   };
   const draw = (u, logs) => {
     const tags = []; const t = (txt, cls) => tags.push(el('span', { class: `tag ${cls || ''}` }, txt));
+    if (u.status) tags.push(el('span', { class: `tag ${u.status === 'dnd' ? 'bad' : u.status === 'offline' ? '' : 'ok'}` }, el('span', { class: 'stl' }, stSvg(u.status, 14), STN[u.status])));
     if (u.bot) t('Bot'); if (u.boost) t('Boost'); if (u.left && !u.banned) t('Sunucuda değil', 'warn'); if (u.banned) t('Banlı', 'bad');
     if (u.timeoutUntil && u.timeoutUntil > Date.now()) t(`Susturulmuş · ${fmtT(u.timeoutUntil)}`, 'bad'); if (u.voice) t(`Sesli kanalda: ${u.voice}`, 'ok');
     const lv = u.level; const ok = u.okey;
@@ -1935,7 +1957,7 @@ async function pFile(m, every) {
     if (ok) stats.push(stat('Okey altın', ok.gold, 'star'), stat('Okey galibiyet', `${ok.wins}/${ok.games}`, 'check', true));
     const box = (title, icon, ...kids) => el('div', { class: 'box spot' }, el('h3', {}, ico(icon), title), ...kids);
     out.replaceChildren(
-      el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('img', { src: u.avatar, width: 76, height: 76, style: `border-radius:50%;border:3px solid ${u.color || 'var(--r)'};object-fit:cover` }),
+      el('div', { class: 'box spot' }, el('div', { class: 'row' }, dav(u.avatar, u.status, 76),
         el('div', { style: 'flex:1;min-width:180px' }, el('b', { style: 'font-size:21px' }, u.name), el('div', { class: 's' }, `${u.username}${u.nick ? ` · takma ad: ${u.nick}` : ''} · ${u.id}`), el('div', { style: 'margin-top:8px' }, ...tags))),
         el('div', { class: 'row', style: 'margin-top:14px' },
           el('button', { class: 'g sm', onclick: () => { navigator.clipboard?.writeText(u.id).then(() => toast('ID kopyalandı')); } }, 'ID kopyala'),
@@ -1963,6 +1985,27 @@ async function pFile(m, every) {
   m.replaceChildren(head('Üye Dosyası', 'Bir üyenin tüm geçmişi tek sayfada. Ara ya da aşağıdan seç.'),
     el('div', { class: 'box spot' }, el('div', { class: 'row' }, el('div', { class: 'fl', style: 'flex:1;min-width:220px' }, q), el('button', { onclick: () => go(q.value) }, 'Dosyayı aç')), sug.length ? chips : null, note), out);
   if (window.__fileQ) { const q0 = window.__fileQ; window.__fileQ = null; go(q0); }
+}
+
+/** Discord durum rozeti (çevrimiçi / boşta / rahatsız etme / yayında / çevrimdışı), avatarda çerçeve ve köşede simge */
+const STN = { online: 'Çevrimiçi', idle: 'Boşta', dnd: 'Rahatsız etme', stream: 'Yayında', offline: 'Çevrimdışı' };
+function stSvg(st, px) {
+  const NS = 'http://www.w3.org/2000/svg'; const k = (n, a) => { const e = document.createElementNS(NS, n); for (const [x, y] of Object.entries(a)) e.setAttribute(x, y); return e; };
+  const svg = k('svg', { viewBox: '0 0 16 16', width: px, height: px }); svg.setAttribute('aria-hidden', 'true');
+  if (st === 'online') svg.append(k('circle', { cx: 8, cy: 8, r: 5.5, fill: '#23a55a' }));
+  else if (st === 'idle') { svg.append(k('circle', { cx: 8, cy: 8, r: 5.5, fill: '#f0b232' }), k('circle', { cx: 5.2, cy: 5.2, r: 3.1, fill: 'rgb(var(--s1))' })); }
+  else if (st === 'dnd') svg.append(k('circle', { cx: 8, cy: 8, r: 5.5, fill: '#f23f43' }), k('rect', { x: 4.6, y: 6.9, width: 6.8, height: 2.2, rx: 1.1, fill: '#fff' }));
+  else if (st === 'stream') svg.append(k('circle', { cx: 8, cy: 8, r: 5.5, fill: '#8b5cf6' }), k('path', { d: 'M6.6 5.2 11 8 6.6 10.8z', fill: '#fff' }));
+  else svg.append(k('circle', { cx: 8, cy: 8, r: 4.2, fill: 'none', stroke: '#80848e', 'stroke-width': 2.4 }));
+  return svg;
+}
+function dav(src, st, size, style = '') {
+  const img = el('img', { src: src || '', width: size, height: size, alt: '', loading: 'lazy', style, onerror: (e) => { e.target.style.visibility = 'hidden'; } });
+  if (!st) return el('span', { class: 'sdp' }, img);
+  const w = el('span', { class: `sdp st-${st}`, title: STN[st] || '' }, img);
+  const bg = Math.max(12, Math.round(size * 0.42));
+  const back = el('span', { style: `position:absolute;right:-4px;bottom:-4px;width:${bg}px;height:${bg}px;border-radius:50%;background:rgb(var(--s1))` });
+  const ic = stSvg(st, bg); w.append(back, ic); return w;
 }
 
 /** Üye zaman çizelgesi: hesap, katılım, uyarılar, cezalar ve rol/üye logları tek akışta (yeniden eskiye) */
