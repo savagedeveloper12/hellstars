@@ -714,6 +714,8 @@ const ICONS = {
   Seviyeler: '<svg viewBox="0 0 24 24"><path d="M12 3l2.8 6 6.2.7-4.6 4.2 1.3 6.1L12 17l-5.7 3 1.3-6.1L3 9.7 9.2 9z"/></svg>',
   Ticketlar: '<svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 002-2V5h14v2a2 2 0 000 4v2a2 2 0 000 4v2H5v-2a2 2 0 00-2-2z"/><path d="M10 9h4M10 13h4"/></svg>',
   Yedekler: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+  Müzik: '<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+  Anahtarlar: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
   Güncellemeler: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>',
   Konsol: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>',
   'Mesaj Oluşturucu': '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
@@ -894,12 +896,12 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Ses Odaları': pVoice, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
   let timers = []; let cur = ''; let busy = false;
-  const live = new Set(['Ses Odaları', 'Okey', 'Bot Sağlığı', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
+  const live = new Set(['Ses Odaları', 'Müzik', 'Okey', 'Bot Sağlığı', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
   const clear = () => { timers.forEach(clearInterval); timers = []; };
   const go = async (name) => {
     clear(); cur = name; setCrumb(name);
@@ -1281,7 +1283,7 @@ async function pDeploy(m) {
       for (const f of arr) pl.cls[f.path] = await classify(f, map[f.path]);
     };
     await Promise.all([
-      run(pl.bot, async (paths) => (await job('update-diff', { paths }, null, true, 40)).files),
+      run([...pl.bot, ...pl.muz], async (paths) => (await job('update-diff', { paths }, null, true, 40)).files),
       run(pl.site, async (paths) => { const r = await (await api('/api/moe-site', { method: 'POST', body: { action: 'diff', paths } })).json(); if (r.error) throw new Error(r.error); return r.files; }),
     ]);
     if (plan === pl && !pl.busy) drawPlan();
@@ -1290,7 +1292,7 @@ async function pDeploy(m) {
   async function load(file) {
     out.replaceChildren(el('p', { class: 's' }, 'Zip açılıyor…'));
     try {
-      const entries = await readZip(await file.arrayBuffer()); const bot = []; const site = []; const skipped = [];
+      const entries = await readZip(await file.arrayBuffer()); const bot = []; const muz = []; const site = []; const skipped = [];
       for (const en of entries) {
         const mm = /^(bot|site)\/(.+)$/.exec(en.name);
         if (!mm) { skipped.push({ path: en.name, why: 'bot/ ya da site/ klasöründe değil' }); continue; }
@@ -1298,14 +1300,15 @@ async function pDeploy(m) {
         if (mm[1] === 'bot') {
           if (BOT_NO.some((r) => r.test(f.path))) skipped.push({ path: `bot/${f.path}`, why: 'güvenlik için atlanır' });
           else if (!BOT_OK.some((r) => r.test(f.path))) skipped.push({ path: `bot/${f.path}`, why: 'izin verilmeyen yer' });
+          else if (/^src\/muzik\//.test(f.path)) muz.push(f);
           else bot.push(f);
         } else if (SITE_NO.some((r) => r.test(f.path))) skipped.push({ path: `site/${f.path}`, why: 'güvenlik için atlanır' });
         else site.push(f);
       }
-      const total = [...bot, ...site].reduce((a, f) => a + f.size, 0);
-      if (!bot.length && !site.length) throw new Error('Zip içinde bot/ ya da site/ klasörü bulunamadı');
+      const total = [...bot, ...muz, ...site].reduce((a, f) => a + f.size, 0);
+      if (!bot.length && !muz.length && !site.length) throw new Error('Zip içinde bot/ ya da site/ klasörü bulunamadı');
       if (total > 3e6) throw new Error('Zip 3 MB üstü: bunu elle kur');
-      plan = { name: file.name.replace(/\.zip$/i, ''), bot, site, skipped, cls: {}, open: {}, busy: false }; drawPlan(); fetchDiff(plan);
+      plan = { name: file.name.replace(/\.zip$/i, ''), bot, muz, site, skipped, cls: {}, open: {}, busy: false }; drawPlan(); fetchDiff(plan);
     } catch (e) { plan = null; out.replaceChildren(el('p', { class: 'bad' }, e.message)); }
   }
 
@@ -1324,25 +1327,25 @@ async function pDeploy(m) {
   function drawPlan() {
     const pl = plan; if (!pl) return;
     const todo = (arr) => arr.filter((f) => pl.cls[f.path]?.s !== 'same');
-    const bot = todo(pl.bot); const site = todo(pl.site);
+    const bot = todo(pl.bot); const muz = todo(pl.muz); const site = todo(pl.site);
     const steps = el('div');
-    const go = el('button', {}, bot.length + site.length ? `Uygula${bot.length ? ` • bot ${bot.length}` : ''}${site.length ? ` • site ${site.length}` : ''}` : 'Hepsi zaten güncel');
-    if (!bot.length && !site.length) go.disabled = true;
+    const go = el('button', {}, bot.length + muz.length + site.length ? `Uygula${muz.length ? ` • müzik ${muz.length}` : ''}${bot.length ? ` • bot ${bot.length}` : ''}${site.length ? ` • site ${site.length}` : ''}` : 'Hepsi zaten güncel');
+    if (!bot.length && !muz.length && !site.length) go.disabled = true;
     const notes = el('textarea', { placeholder: 'Sürüm notu (isteğe bağlı): duyuru kanalına bu yazılır', style: 'min-height:70px;margin-top:12px', maxlength: 1500 }); notes.value = pl.notes ?? ''; notes.oninput = () => { pl.notes = notes.value; };
     const canAnn = Boolean(sc?.announce?.on && sc?.announce?.channelId && bot.length);
     const ann = el('input', { type: 'checkbox', checked: pl.ann ?? canAnn, disabled: !canAnn, style: 'width:auto' }); ann.onchange = () => { pl.ann = ann.checked; };
     go.onclick = async () => {
-      const sure = await ask('Güncelleme uygulansın mı?', `${bot.length ? 'Bot dosyaları uygulanıp bot yeniden başlayacak.\n' : ''}${site.length ? 'Site dosyaları GitHub\'a yüklenecek.\n' : ''}Hatalı çıkarsa geri alabilirsin.`);
+      const sure = await ask('Güncelleme uygulansın mı?', `${bot.length ? 'Bot dosyaları uygulanıp bot yeniden başlayacak (müzik de yeniden açılır).\n' : muz.length ? 'Müzik botu dosyaları uygulanır, yalnızca müzik botu yeniden başlar. Ana bot kapanmaz.\n' : ''}${site.length ? 'Site dosyaları GitHub\'a yüklenecek.\n' : ''}Hatalı çıkarsa geri alabilirsin.`);
       if (!sure) return;
       pl.busy = true; go.disabled = true; steps.replaceChildren();
       const say = (t, st) => steps.append(stepRow(t, st));
-      let botOk = !bot.length;
-      if (bot.length) {
-        say('Bot: dosyalar gönderiliyor, sözdizimi denetleniyor…');
+      const botFiles = [...bot, ...muz]; let botOk = !botFiles.length;
+      if (botFiles.length) {
+        say(`${bot.length ? 'Bot' : 'Müzik'}: dosyalar gönderiliyor, sözdizimi denetleniyor…`);
         try {
-          const r = await job('update-apply', { name: pl.name, notes: pl.notes ?? '', announce: Boolean(ann.checked && canAnn), files: bot.map((f) => ({ path: f.path, b64: b64u(f.data) })) }, null, true, 400);
-          steps.lastChild.remove(); say(`Bot: ${r.applied} dosya uygulandı, bot yeniden başlıyor`, 'ok'); botOk = true;
-        } catch (e) { steps.lastChild.remove(); say(`Bot: ${e.message}`, 'er'); }
+          const r = await job('update-apply', { name: pl.name, notes: pl.notes ?? '', announce: Boolean(ann.checked && canAnn), scope: bot.length ? undefined : 'muzik', files: botFiles.map((f) => ({ path: f.path, b64: b64u(f.data) })) }, null, true, 400);
+          steps.lastChild.remove(); say(bot.length ? `Bot: ${r.applied} dosya uygulandı, bot yeniden başlıyor${muz.length ? ` (müzik: ${muz.length} dosya dahil)` : ''}` : `Müzik: ${r.applied} dosya uygulandı, müzik botu yeniden başlıyor`, 'ok'); botOk = true;
+        } catch (e) { steps.lastChild.remove(); say(`${bot.length ? 'Bot' : 'Müzik'}: ${e.message}`, 'er'); }
       }
       if (botOk && site.length) {
         say('Site: GitHub\'a yükleniyor…');
@@ -1357,8 +1360,10 @@ async function pDeploy(m) {
     const cancel = el('button', { class: 'g', onclick: () => { plan = null; out.replaceChildren(); } }, 'Vazgeç');
     out.replaceChildren(el('div', { class: 'box spot', style: 'margin-top:14px' },
       el('b', {}, pl.name),
-      pl.bot.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, `Bot • ${pl.bot.length} dosya`), ...pl.bot.map((f) => fileRow(pl, f))) : null,
-      pl.site.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, `Site • ${pl.site.length} dosya`), ...pl.site.map((f) => fileRow(pl, f))) : null,
+      el('div', { class: 'row', style: 'margin:10px 0 2px' }, ...[[pl.muz.length, 'Müzik'], [pl.bot.length, 'Bot'], [pl.site.length, 'Site']].filter((x) => x[0]).map((x) => el('span', { class: 'vb live' }, `${x[1]} güncellemesi`))),
+      pl.muz.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, `Müzik botu • ${pl.muz.length} dosya • ${pl.bot.length ? 'bot ile birlikte yeniden başlar' : 'sadece müzik botu yeniden başlar'}`), ...pl.muz.map((f) => fileRow(pl, f))) : null,
+      pl.bot.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, `Bot • ${pl.bot.length} dosya • bot yeniden başlar`), ...pl.bot.map((f) => fileRow(pl, f))) : null,
+      pl.site.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, `Site • ${pl.site.length} dosya • GitHub'a yüklenir, siteye yansır`), ...pl.site.map((f) => fileRow(pl, f))) : null,
       pl.skipped.length ? el('div', {}, el('p', { class: 's', style: 'margin-top:10px' }, 'Atlanacaklar'), el('div', { class: 'fl' }, ...pl.skipped.map((f) => el('span', { class: 'sk', title: f.why }, f.path)))) : null,
       bot.length ? notes : null,
       bot.length ? el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:8px' }, ann, canAnn ? 'Duyuru kanalına sürüm notunu gönder' : 'Duyuru kanalı seçili değil (Zamanlayıcı sayfasından seç)') : null,
@@ -1388,7 +1393,7 @@ async function pDeploy(m) {
       i === first ? el('button', { class: 'g', onclick: async () => { if (!(await ask('Geri alınsın mı?', 'Site bu güncellemeden önceki hâline döner (yeni bir commit olarak).'))) return; const r = await (await api('/api/moe-site', { method: 'POST', body: { action: 'rollback', sha: x.sha } })).json(); toast(r.error || 'Site geri alındı', r.error ? 'err' : 'ok'); setTimeout(() => pDeploy(m), 1500); } }, 'Geri al') : null))) : el('p', { class: 's', style: 'margin-top:8px' }, 'Henüz güncelleme yok.'));
   }).catch(() => siteCol.replaceChildren(el('b', {}, 'Site güncellemeleri'), el('p', { class: 's', style: 'margin-top:8px' }, 'Alınamadı.')));
 
-  m.replaceChildren(head('Güncelle', 'Zip dosyasını bırak: bot dosyaları bota, site dosyaları siteye gider. Önce neyin değişeceğini görürsün. Hatalı kod uygulanmaz, bozuk açılışta bot kendini geri alır.'),
+  m.replaceChildren(head('Güncelle', 'Zip dosyasını bırak: müzik dosyaları müzik botuna, bot dosyaları bota, site dosyaları siteye gider. Önce neyin değişeceğini görürsün. Hatalı kod uygulanmaz, bozuk açılışta bot kendini geri alır.'),
     el('div', { style: 'margin-top:14px' }, warn, dz, inp), out, hist);
 }
 
@@ -1626,7 +1631,7 @@ function bellMenu(btn) {
 
 // ───────── İşlem Geçmişi ─────────
 const JOBTXT = {
-  restart: ['Sistem', 'Bot yeniden başlatıldı'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
+  restart: ['Sistem', 'Bot yeniden başlatıldı'], 'muzik-token': ['Müzik', 'Müzik token\'ı kaydedildi'], 'muzik-token-clear': ['Müzik', 'Müzik token\'ı silindi'], 'muzik-token2': ['Müzik', 'İkinci müzik botu token\'ı kaydedildi'], 'muzik-token2-clear': ['Müzik', 'İkinci müzik botu token\'ı silindi'], 'muzik-token3': ['Müzik', '7/24 botu token\'ı kaydedildi'], 'muzik-token3-clear': ['Müzik', '7/24 botu token\'ı silindi'], 'muzik-secret': ['Müzik', 'Spotify anahtarı değişti'], 'muzik-cookies': ['Müzik', 'YouTube çerezi değişti'], 'muzik-conf': ['Müzik', 'Müzik ayarları'], 'muzik-ctl': ['Müzik', 'Müzik botu işlemi'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
   panic: ['Guard', 'Panik modu'], say: ['Mesaj', 'Mesaj gönderildi'], send: ['Mesaj', 'Mesaj gönderildi'],
   punish: ['Ceza', 'Üye işlemi'], 'warn-clear': ['Ceza', 'Uyarılar silindi'], 'warn-clear-all': ['Ceza', 'Tüm uyarılar silindi'], unban: ['Ceza', 'Ban kaldırıldı'], 'unban-all': ['Ceza', 'Tüm banlar kaldırıldı'], unmute: ['Ceza', 'Susturma kaldırıldı'], 'unmute-all': ['Ceza', 'Tüm susturmalar kaldırıldı'],
   'notes-save': ['Sistem', 'Not kaydedildi'], 'sched-save': ['Sistem', 'Zamanlayıcı kaydedildi'], 'update-apply': ['Sistem', 'Güncelleme uygulandı'], 'update-rollback': ['Sistem', 'Güncelleme geri alındı'], scan: ['Sistem', 'Tarama çalıştırıldı'],
@@ -1791,6 +1796,127 @@ async function pHealth(m) {
       el('div', { class: 'box spot' }, el('h3', {}, 'Son hatalar', el('span', { class: 's', style: 'margin-left:auto;font-weight:500' }, `${errs.length} kayıt`)),
         ...(errs.length ? errs.map((e) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, e.context || 'Hata'), el('div', { class: 's' }, String(e.message).slice(0, 140))), el('div', { class: 's' }, fmtT(e.ts)))) : [el('div', { class: 'empty' }, el('b', {}, 'Hata yok'), 'Bot temiz çalışıyor.')]))),
     crashBox, diagBox, jobsBox);
+}
+
+// ───────── Müzik (müzik botunu yönet: token kilitli, başlat/durdur, ayarlar) ─────────
+const MZ = { draft: { id: '', secret: '', cookies: '', vol: '', max: '', empty: '', idle: '', cache: '' }, editTok: false, editTok2: false, editTok3: false, editSp: false, token: '', token2: '', token3: '' };
+async function pMuzik(m) {
+  const v = (await snap())?.value; const z = v?.muzik;
+  if (!z) { m.replaceChildren(head('Müzik', 'Müzik botunu buradan yönetirsin.'), el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Veri henüz gelmedi'), 'Müzik güncellemesini Güncelle sayfasından uyguladıktan sonra burada görünür.'))); return; }
+  const run = async (type, payload, okTxt, wait = 90) => { try { await job(type, payload, null, true, wait); toast(okTxt || 'Yapıldı'); dropCache(); goPage('Müzik'); return true; } catch { return false; } };
+  const row = (k, val) => el('div', { class: 'vu' }, el('div', { class: 'vn s' }, k), el('div', { style: 'margin-left:auto;text-align:right' }, val));
+  const up = z.since && z.running ? (() => { const s = Math.floor((Date.now() - z.since) / 1000); return s < 90 ? `${s} sn` : s < 5400 ? `${Math.round(s / 60)} dk` : `${Math.round(s / 3600)} saat`; })() : '-';
+  const state = z.running ? ['Çalışıyor', 'ok'] : z.connecting ? ['Açılıyor…', 'warn'] : z.tokenSet ? ['Kapalı', 'bad'] : ['Kurulmadı', 'warn'];
+
+  const stats = el('div', { class: 'grid' }, stat('Durum', state[0], 'play', true, state[1], z.reason || undefined), stat('Bot', z.tag || '-', 'Müzik', true), stat('Çalan oda', (z.players || []).filter((p) => p.title).length, 'Ses Odaları'), stat('Açık kalma', up, 'clock', true));
+
+  const tokenInp = el('input', { type: 'password', placeholder: 'Bot token\'ını yapıştır', autocomplete: 'off', value: MZ.token }); tokenInp.oninput = () => { MZ.token = tokenInp.value; };
+  const saveTok = el('button', { onclick: async () => { if (!MZ.token.trim()) return toast('Önce token yapıştır', 'err'); if (!await sure('Token kaydedilsin mi?\nMüzik botu bu token ile açılacak. Token kayıt sonrası bir daha gösterilmez.', { danger: false })) return; const t = MZ.token; if (await run('muzik-token', { token: t }, 'Token kaydedildi, bot açılıyor', 60)) { MZ.token = ''; MZ.editTok = false; } } }, 'Kaydet ve başlat');
+  const tokenBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Anahtarlar'), 'Bot token\'ı', el('span', { class: `vb ${z.tokenSet ? 'live' : 'red'}`, style: 'margin-left:auto' }, z.tokenSet ? 'Kayıtlı ve kilitli' : 'Girilmedi')),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, z.tokenSet ? 'Token botun içinde saklanır, panelde ve kayıtlarda bir daha gösterilmez. Değiştirmek için yeni token yapıştır.' : 'Developer Portal → Bot → Reset Token ile aldığın token\'ı buraya yapıştır. Kaydedince müzik botu kendiliğinden açılır.'),
+    z.tokenSet && !MZ.editTok
+      ? el('div', { class: 'row' }, el('button', { class: 'g sm', onclick: () => { MZ.editTok = true; goPage('Müzik'); } }, 'Token\'ı değiştir'), el('button', { class: 'd sm', onclick: async () => { if (await sure('Token silinsin mi?\nMüzik botu kapanır, yeniden token girene kadar çalmaz.', { danger: true })) run('muzik-token-clear', {}, 'Token silindi'); } }, 'Sil'))
+      : el('div', {}, tokenInp, el('div', { class: 'row', style: 'margin-top:10px' }, saveTok, z.tokenSet ? el('button', { class: 'g', onclick: () => { MZ.editTok = false; MZ.token = ''; goPage('Müzik'); } }, 'Vazgeç') : null)));
+
+  const ctl = (action, text, danger) => async () => { if (text && !await sure(text, { danger })) return; run('muzik-ctl', { action }, 'Yapıldı', 150); };
+  const ctlBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Müzik'), 'Müzik botu', el('span', { class: `vb ${z.running ? 'live' : 'red'}`, style: 'margin-left:auto' }, state[0])),
+    row('Sunucu sayısı', z.guilds ?? '-'), row('24/7 oda', (z.stay || []).length ? `${z.stay.length} sunucuda açık` : 'Kapalı (/muzik 247)'), row('Node sürümü', `${z.node}${z.nodeOk ? '' : ' (22 ya da üstü olmalı!)'}`), row('ffmpeg', z.versions ? (z.versions.ffmpeg ? 'var' : 'YOK') : '-'), row('yt-dlp', z.versions?.ytdlp ?? '-'), row('Beklenmedik yeniden açılma', z.restarts),
+    z.reason ? el('p', { class: 'bad', style: 'margin-top:8px' }, z.reason) : null,
+    z.nodeOk ? null : el('p', { class: 'bad', style: 'margin-top:8px' }, 'VDS\'teki Node 22\'den eski. YouTube çözücüsü için nodejs.org\'dan LTS sürümünü kur.'),
+    el('div', { class: 'row', style: 'margin-top:12px' },
+      el('button', { class: 'sm', disabled: z.running || !z.tokenSet, onclick: ctl('start') }, 'Başlat'),
+      el('button', { class: 'g sm', disabled: !z.running, onclick: ctl('restart', 'Müzik botu yeniden başlatılsın mı?\nÇalan müzik kesilir.', true) }, 'Yeniden başlat'),
+      el('button', { class: 'd sm', disabled: !z.running && !z.connecting, onclick: ctl('stop', 'Müzik botu durdurulsun mu?\nÇalan müzik kesilir.', true) }, 'Durdur'),
+      el('button', { class: 'g sm', disabled: !z.running, onclick: ctl('ytdlp') }, 'yt-dlp güncelle'),
+      z.invite ? el('a', { class: 'btn', href: z.invite, target: '_blank', rel: 'noopener', style: 'padding:6px 14px;font-size:13px' }, 'Botu sunucuya ekle') : null));
+
+  // ── Sağlık ──
+  const hs = z.stats; const ch = z.cache;
+  const ago = (t) => { if (!t) return '-'; const s2 = Math.floor((Date.now() - t) / 1000); return s2 < 90 ? `${s2} sn önce` : s2 < 5400 ? `${Math.round(s2 / 60)} dk önce` : s2 < 172800 ? `${Math.round(s2 / 3600)} saat önce` : `${Math.round(s2 / 86400)} gün önce`; };
+  const maxDay = hs ? Math.max(1, ...hs.days.map((d) => d.n)) : 1;
+  const healthBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Bot Sağlığı'), 'Müzik sağlığı', el('span', { class: `vb ${hs && hs.failRate <= 10 ? 'live' : 'red'}`, style: 'margin-left:auto' }, hs ? (hs.failRate <= 10 ? 'Sağlıklı' : 'Dikkat') : 'Veri yok')),
+    hs ? el('div', {},
+      row('Toplam çalınan parça', hs.plays), row('Açılamayan parça', `${hs.fails} (%${hs.failRate})`), row('Yedek kaynağa geçiş (YouTube ↔ SoundCloud)', hs.fallbacks),
+      row('Önbellekten çalan', hs.cacheHits), row('Boşluksuz geçiş (önceden hazırlanan)', hs.prefetchHits), row('Yeniden başlayınca devam eden kuyruk', hs.restores),
+      row('Önbellek', ch ? (ch.enabled ? `${ch.files} parça • ${ch.mb} / ${ch.maxMb} MB` : 'Kapalı') : '-'),
+      row('yt-dlp son güncelleme', hs.update ? `${ago(hs.update.t)} (${hs.update.reason})` : 'Henüz yok'),
+      el('div', { class: 's', style: 'margin:12px 0 6px' }, 'Son 14 gün: çalınan parça'),
+      el('div', { style: 'display:flex;gap:3px;align-items:flex-end;height:54px' }, ...hs.days.map((d) => el('div', { title: `${d.d}: ${d.n}`, style: `flex:1;background:${d.n ? 'var(--red,#d10f23)' : 'rgba(255,255,255,.08)'};height:${Math.max(4, Math.round((d.n / maxDay) * 54))}px;border-radius:3px` }))),
+      el('div', { class: 's', style: 'margin:12px 0 4px' }, 'En çok çalınanlar'),
+      ...(hs.top.length ? hs.top.map((t, n) => el('div', { class: 'vu' }, el('div', { class: 'vn s' }, `${n + 1}. ${t.title}${t.artist ? ` — ${t.artist}` : ''}`), el('div', { style: 'margin-left:auto' }, `${t.n}×`))) : [el('div', { class: 's' }, 'Henüz kayıt yok')]),
+      hs.errors.length ? el('div', {}, el('div', { class: 's', style: 'margin:12px 0 4px' }, 'Son hatalar'), ...hs.errors.map((e) => el('div', { class: 's', style: 'color:var(--dim)' }, `${ago(e.t)}: ${e.msg}`))) : null,
+      el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'g sm', disabled: !z.running, onclick: ctl('cache-clear', 'Ses önbelleği temizlensin mi?\nParçalar bir sonraki çalışta yeniden indirilir.', true) }, 'Önbelleği temizle')))
+      : el('div', { class: 'empty' }, el('b', {}, 'Henüz veri yok'), 'Müzik botu çalışınca ve ilk şarkı çalınınca burada görünür.'));
+
+  // ── İkinci müzik botu ──
+  const sb = z.second || {};
+  const sState = sb.running ? ['Çalışıyor', 'live'] : sb.connecting ? ['Açılıyor…', ''] : sb.tokenSet ? ['Kapalı', 'red'] : ['Kurulmadı', ''];
+  const t2Inp = el('input', { type: 'password', placeholder: 'İkinci botun token\'ı', autocomplete: 'off', value: MZ.token2 }); t2Inp.oninput = () => { MZ.token2 = t2Inp.value; };
+  const secondBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Müzik'), 'İkinci müzik botu', el('span', { class: `vb ${sState[1]}`, style: 'margin-left:auto' }, sState[0])),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'İsteğe bağlı. İkinci bir Discord uygulamasının token\'ını girersen, ana bot başka odada çalarken ikinci bot başka bir odada aynı anda müzik çalar. Komutlar otomatik doğru bota gider.'),
+    sb.tokenSet && !MZ.editTok2
+      ? el('div', {}, sb.tag ? row('Bot', sb.tag) : null, sb.reason ? el('p', { class: 'bad', style: 'margin:6px 0' }, sb.reason) : null,
+        el('div', { class: 'row', style: 'margin-top:10px' },
+          el('button', { class: 'sm', disabled: sb.running, onclick: ctl('start2') }, 'Başlat'),
+          el('button', { class: 'd sm', disabled: !sb.running && !sb.connecting, onclick: ctl('stop2', 'İkinci müzik botu durdurulsun mu?', true) }, 'Durdur'),
+          el('button', { class: 'g sm', onclick: () => { MZ.editTok2 = true; goPage('Müzik'); } }, 'Token\'ı değiştir'),
+          el('button', { class: 'd sm', onclick: async () => { if (await sure('İkinci botun token\'ı silinsin mi?', { danger: true })) run('muzik-token2-clear', {}, 'Silindi'); } }, 'Sil'),
+          sb.invite ? el('a', { class: 'btn', href: sb.invite, target: '_blank', rel: 'noopener', style: 'padding:6px 14px;font-size:13px' }, 'Botu sunucuya ekle') : null))
+      : el('div', {}, t2Inp, el('div', { class: 'row', style: 'margin-top:10px' },
+        el('button', { onclick: async () => { if (!MZ.token2.trim()) return toast('Önce token yapıştır', 'err'); if (!await sure('İkinci bot bu token ile açılsın mı?\nToken kayıt sonrası bir daha gösterilmez.', { danger: false })) return; const t = MZ.token2; if (await run('muzik-token2', { token: t }, 'Kaydedildi, ikinci bot açılıyor', 60)) { MZ.token2 = ''; MZ.editTok2 = false; } } }, 'Kaydet ve başlat'),
+        sb.tokenSet ? el('button', { class: 'g', onclick: () => { MZ.editTok2 = false; MZ.token2 = ''; goPage('Müzik'); } }, 'Vazgeç') : null)));
+
+  // ── 7/24 botu ──
+  const tb = z.third || {};
+  const tState = tb.running ? ['Çalışıyor', 'live'] : tb.connecting ? ['Açılıyor…', ''] : tb.tokenSet ? ['Kapalı', 'red'] : ['Kurulmadı', ''];
+  const t3Inp = el('input', { type: 'password', placeholder: '7/24 botunun token\'ı', autocomplete: 'off', value: MZ.token3 }); t3Inp.oninput = () => { MZ.token3 = t3Inp.value; };
+  const thirdBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Müzik'), '7/24 müzik botu', el('span', { class: `vb ${tState[1]}`, style: 'margin-left:auto' }, tState[0])),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'İsteğe bağlı. Üçüncü bir Discord uygulamasının token\'ını girersen bu bot yalnızca 7/24 odada durur ve radyo çalar. Ana bot ve ikinci bot normal müzik için boş kalır. Discord\'da /muzik 247 kanal:#oda yazınca oda bu bota verilir.'),
+    tb.tokenSet && !MZ.editTok3
+      ? el('div', {}, tb.tag ? row('Bot', tb.tag) : null, tb.reason ? el('p', { class: 'bad', style: 'margin:6px 0' }, tb.reason) : null,
+        el('div', { class: 'row', style: 'margin-top:10px' },
+          el('button', { class: 'sm', disabled: tb.running, onclick: ctl('start3') }, 'Başlat'),
+          el('button', { class: 'd sm', disabled: !tb.running && !tb.connecting, onclick: ctl('stop3', '7/24 botu durdurulsun mu?', true) }, 'Durdur'),
+          el('button', { class: 'g sm', onclick: () => { MZ.editTok3 = true; goPage('Müzik'); } }, 'Token\'ı değiştir'),
+          el('button', { class: 'd sm', onclick: async () => { if (await sure('7/24 botunun token\'ı silinsin mi?', { danger: true })) run('muzik-token3-clear', {}, 'Silindi'); } }, 'Sil'),
+          tb.invite ? el('a', { class: 'btn', href: tb.invite, target: '_blank', rel: 'noopener', style: 'padding:6px 14px;font-size:13px' }, 'Botu sunucuya ekle') : null))
+      : el('div', {}, t3Inp, el('div', { class: 'row', style: 'margin-top:10px' },
+        el('button', { onclick: async () => { if (!MZ.token3.trim()) return toast('Önce token yapıştır', 'err'); if (!await sure('7/24 botu bu token ile açılsın mı?\nToken kayıt sonrası bir daha gösterilmez.', { danger: false })) return; const t = MZ.token3; if (await run('muzik-token3', { token: t }, 'Kaydedildi, 7/24 botu açılıyor', 60)) { MZ.token3 = ''; MZ.editTok3 = false; } } }, 'Kaydet ve başlat'),
+        tb.tokenSet ? el('button', { class: 'g', onclick: () => { MZ.editTok3 = false; MZ.token3 = ''; goPage('Müzik'); } }, 'Vazgeç') : null)));
+
+  const play = el('div', { class: 'box spot' }, el('h3', {}, ico('Ses Odaları'), 'Şu an çalanlar'),
+    ...((z.players || []).length ? z.players.map((p) => el('div', { class: 'vu' }, el('div', { class: 'vn' }, el('b', {}, p.title || 'Boşta'), el('div', { class: 's' }, `${p.paused ? 'Duraklatıldı • ' : ''}${p.queue} parça sırada • ${p.listeners} dinleyici${p.effect && p.effect !== 'off' ? ` • ${p.effect}` : ''}`)))) : [el('div', { class: 'empty' }, el('b', {}, 'Şu an çalan yok'), 'Biri /cal yazınca burada görünür.')]));
+
+  const sid = el('input', { placeholder: 'Spotify Client ID', autocomplete: 'off', value: MZ.draft.id }); sid.oninput = () => { MZ.draft.id = sid.value; };
+  const ssec = el('input', { type: 'password', placeholder: 'Spotify Client Secret', autocomplete: 'off', value: MZ.draft.secret }); ssec.oninput = () => { MZ.draft.secret = ssec.value; };
+  const spBox = el('div', { class: 'box spot' }, el('h3', {}, 'Spotify araması', el('span', { class: `vb ${z.spotifySet ? 'live' : ''}`, style: 'margin-left:auto' }, z.spotifySet ? 'Kayıtlı ve kilitli' : 'İsteğe bağlı')),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'Spotify linki yapıştırmak anahtarsız da çalışır. Spotify\'da isimle arama için developer.spotify.com\'da uygulama açıp Client ID ve Secret gir. Gizli kalır.'),
+    z.spotifySet && !MZ.editSp ? el('div', { class: 'row' }, el('button', { class: 'g sm', onclick: () => { MZ.editSp = true; goPage('Müzik'); } }, 'Değiştir'), el('button', { class: 'd sm', onclick: async () => { if (await sure('Spotify anahtarları silinsin mi?', { danger: true })) run('muzik-secret', { clear: true }, 'Silindi'); } }, 'Sil'))
+      : el('div', {}, sid, el('div', { style: 'height:8px' }), ssec, el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { onclick: async () => { const id = MZ.draft.id; const sec = MZ.draft.secret; if (await run('muzik-secret', { spotifyId: id, spotifySecret: sec }, 'Spotify anahtarı kaydedildi', 60)) { MZ.draft.id = ''; MZ.draft.secret = ''; MZ.editSp = false; } } }, 'Kaydet'), z.spotifySet ? el('button', { class: 'g', onclick: () => { MZ.editSp = false; goPage('Müzik'); } }, 'Vazgeç') : null)));
+
+  const ck = el('textarea', { placeholder: '# Netscape HTTP Cookie File ile başlayan cookies.txt içeriğini yapıştır', style: 'min-height:90px;font:12px ui-monospace,Consolas,monospace', value: MZ.draft.cookies }); ck.oninput = () => { MZ.draft.cookies = ck.value; };
+  const ckBox = el('div', { class: 'box spot' }, el('h3', {}, 'YouTube çerezi', el('span', { class: `vb ${z.cookiesSet ? 'live' : ''}`, style: 'margin-left:auto' }, z.cookiesSet ? 'Kayıtlı ve kilitli' : 'İsteğe bağlı')),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'YouTube sunucu IP\'sini "bot" sayıp şarkı vermezse gerekir. Yan bir Google hesabıyla giriş yapıp "cookies.txt" eklentisiyle dışa aktar, içeriği yapıştır. Kaydedildikten sonra gösterilmez.'),
+    z.cookiesSet ? el('div', { class: 'row' }, el('button', { class: 'd sm', onclick: async () => { if (await sure('Çerez silinsin mi?', { danger: true })) run('muzik-cookies', { clear: true }, 'Çerez silindi'); } }, 'Sil'))
+      : el('div', {}, ck, el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { onclick: async () => { const t = MZ.draft.cookies; if (await run('muzik-cookies', { text: t }, 'Çerez kaydedildi', 30)) MZ.draft.cookies = ''; } }, 'Kaydet'))));
+
+  const c = z.conf || {}; const num = (k, label, hint) => { const i = el('input', { type: 'number', value: MZ.draft[k] !== '' ? MZ.draft[k] : c[{ vol: 'volume', max: 'maxQueue', empty: 'emptyMin', idle: 'idleMin', cache: 'cacheMb' }[k]] }); i.oninput = () => { MZ.draft[k] = i.value; }; return [el('label', { class: 's', style: 'display:block;margin:8px 0 4px' }, label, hint ? el('span', { style: 'opacity:.7' }, ` • ${hint}`) : null), i]; };
+  const auto = el('input', { type: 'checkbox', checked: c.autostart !== false });
+  const autoUp = el('input', { type: 'checkbox', checked: c.autoUpdate !== false });
+  const confBox = el('div', { class: 'box spot' }, el('h3', {}, 'Ayarlar'),
+    ...num('vol', 'Varsayılan ses', '%10 - %150'), ...num('max', 'En fazla kuyruk', '10 - 1000 parça'), ...num('empty', 'Oda boşalınca çık', 'dakika'), ...num('idle', 'Kuyruk bitince çık', 'dakika'), ...num('cache', 'Ses önbelleği', 'MB, 0 = kapalı'),
+    el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, auto, 'Bot açılınca müzik botu da kendiliğinden başlasın'),
+    el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:8px' }, autoUp, 'yt-dlp kendiliğinden güncellensin (günde bir ve art arda hatada)'),
+    el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { onclick: async () => { const d = MZ.draft; if (await run('muzik-conf', { volume: d.vol !== '' ? d.vol : c.volume, maxQueue: d.max !== '' ? d.max : c.maxQueue, emptyMin: d.empty !== '' ? d.empty : c.emptyMin, idleMin: d.idle !== '' ? d.idle : c.idleMin, cacheMb: d.cache !== '' ? d.cache : c.cacheMb, autostart: auto.checked, autoUpdate: autoUp.checked }, 'Ayarlar kaydedildi', 60)) MZ.draft.vol = MZ.draft.max = MZ.draft.empty = MZ.draft.idle = MZ.draft.cache = ''; } }, 'Kaydet')));
+
+  const logBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Konsol'), 'Müzik botu kaydı'),
+    el('pre', { style: 'margin:8px 0 0;max-height:240px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:var(--dim)' }, (z.log || []).length ? z.log.join('\n') : 'Henüz kayıt yok.'));
+
+  const steps = !z.tokenSet ? el('div', { class: 'box spot' }, el('h3', {}, 'Kurulum: 4 adım'),
+    ...[['1', 'discord.com/developers/applications → New Application → adı: Hellstars Müzik'], ['2', 'Sol menü Bot → Reset Token → token\'ı kopyala'], ['3', 'Aşağıdaki kutuya yapıştır → "Kaydet ve başlat"'], ['4', 'Çıkan "Botu sunucuya ekle" düğmesiyle sunucuya ekle, sonra Discord\'da /muzik panel yaz']].map(([n, t]) => el('div', { class: 'stp' }, el('i', {}, n), el('span', {}, t)))) : null;
+
+  m.replaceChildren(head('Müzik', 'Müzik botunu buradan yönet. Token ve anahtarlar kilitli kalır, panelde bir daha görünmez.'), stats, steps,
+    el('div', { class: 'vgrid', style: 'margin-top:14px' }, tokenBox, ctlBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, play, healthBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, secondBox, thirdBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, confBox, spBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, ckBox), logBox);
 }
 
 // ───────── Rütbeler (seviye rolleri düzenleme) ─────────
