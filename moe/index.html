@@ -1631,7 +1631,7 @@ function bellMenu(btn) {
 
 // ───────── İşlem Geçmişi ─────────
 const JOBTXT = {
-  restart: ['Sistem', 'Bot yeniden başlatıldı'], 'muzik-token': ['Müzik', 'Müzik token\'ı kaydedildi'], 'muzik-token-clear': ['Müzik', 'Müzik token\'ı silindi'], 'muzik-token2': ['Müzik', 'İkinci müzik botu token\'ı kaydedildi'], 'muzik-token2-clear': ['Müzik', 'İkinci müzik botu token\'ı silindi'], 'muzik-token3': ['Müzik', '7/24 botu token\'ı kaydedildi'], 'muzik-token3-clear': ['Müzik', '7/24 botu token\'ı silindi'], 'muzik-secret': ['Müzik', 'Spotify anahtarı değişti'], 'muzik-cookies': ['Müzik', 'YouTube çerezi değişti'], 'muzik-conf': ['Müzik', 'Müzik ayarları'], 'muzik-ctl': ['Müzik', 'Müzik botu işlemi'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
+  restart: ['Sistem', 'Bot yeniden başlatıldı'], 'muzik-token': ['Müzik', 'Müzik token\'ı kaydedildi'], 'muzik-token-clear': ['Müzik', 'Müzik token\'ı silindi'], 'muzik-token2': ['Müzik', 'İkinci müzik botu token\'ı kaydedildi'], 'muzik-token2-clear': ['Müzik', 'İkinci müzik botu token\'ı silindi'], 'muzik-token3': ['Müzik', '7/24 botu token\'ı kaydedildi'], 'muzik-stay': ['Müzik', '7/24 odası ayarlandı'], 'muzik-token3-clear': ['Müzik', '7/24 botu token\'ı silindi'], 'muzik-secret': ['Müzik', 'Spotify anahtarı değişti'], 'muzik-cookies': ['Müzik', 'YouTube çerezi değişti'], 'muzik-conf': ['Müzik', 'Müzik ayarları'], 'muzik-ctl': ['Müzik', 'Müzik botu işlemi'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
   panic: ['Guard', 'Panik modu'], say: ['Mesaj', 'Mesaj gönderildi'], send: ['Mesaj', 'Mesaj gönderildi'],
   punish: ['Ceza', 'Üye işlemi'], 'warn-clear': ['Ceza', 'Uyarılar silindi'], 'warn-clear-all': ['Ceza', 'Tüm uyarılar silindi'], unban: ['Ceza', 'Ban kaldırıldı'], 'unban-all': ['Ceza', 'Tüm banlar kaldırıldı'], unmute: ['Ceza', 'Susturma kaldırıldı'], 'unmute-all': ['Ceza', 'Tüm susturmalar kaldırıldı'],
   'notes-save': ['Sistem', 'Not kaydedildi'], 'sched-save': ['Sistem', 'Zamanlayıcı kaydedildi'], 'update-apply': ['Sistem', 'Güncelleme uygulandı'], 'update-rollback': ['Sistem', 'Güncelleme geri alındı'], scan: ['Sistem', 'Tarama çalıştırıldı'],
@@ -1870,8 +1870,8 @@ async function pMuzik(m) {
   const tb = z.third || {};
   const tState = tb.running ? ['Çalışıyor', 'live'] : tb.connecting ? ['Açılıyor…', ''] : tb.tokenSet ? ['Kapalı', 'red'] : ['Kurulmadı', ''];
   const t3Inp = el('input', { type: 'password', placeholder: '7/24 botunun token\'ı', autocomplete: 'off', value: MZ.token3 }); t3Inp.oninput = () => { MZ.token3 = t3Inp.value; };
-  const thirdBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Müzik'), '7/24 müzik botu', el('span', { class: `vb ${tState[1]}`, style: 'margin-left:auto' }, tState[0])),
-    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'İsteğe bağlı. Üçüncü bir Discord uygulamasının token\'ını girersen bu bot yalnızca 7/24 odada durur ve radyo çalar. Ana bot ve ikinci bot normal müzik için boş kalır. Discord\'da /muzik 247 kanal:#oda yazınca oda bu bota verilir.'),
+  const thirdBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Müzik'), '7/24 müzik botu (token 2)', el('span', { class: `vb ${tState[1]}`, style: 'margin-left:auto' }, tState[0])),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'İsteğe bağlı. Ayrı bir Discord uygulamasının token\'ını gir. Bu bot yalnızca seçtiğin ses odasında 7/24 durur, kuyruk boşken radyo gibi çalar. Normal müzik ana bottan çalar.'),
     tb.tokenSet && !MZ.editTok3
       ? el('div', {}, tb.tag ? row('Bot', tb.tag) : null, tb.reason ? el('p', { class: 'bad', style: 'margin:6px 0' }, tb.reason) : null,
         el('div', { class: 'row', style: 'margin-top:10px' },
@@ -1879,7 +1879,18 @@ async function pMuzik(m) {
           el('button', { class: 'd sm', disabled: !tb.running && !tb.connecting, onclick: ctl('stop3', '7/24 botu durdurulsun mu?', true) }, 'Durdur'),
           el('button', { class: 'g sm', onclick: () => { MZ.editTok3 = true; goPage('Müzik'); } }, 'Token\'ı değiştir'),
           el('button', { class: 'd sm', onclick: async () => { if (await sure('7/24 botunun token\'ı silinsin mi?', { danger: true })) run('muzik-token3-clear', {}, 'Silindi'); } }, 'Sil'),
-          tb.invite ? el('a', { class: 'btn', href: tb.invite, target: '_blank', rel: 'noopener', style: 'padding:6px 14px;font-size:13px' }, 'Botu sunucuya ekle') : null))
+          tb.invite ? el('a', { class: 'btn', href: tb.invite, target: '_blank', rel: 'noopener', style: 'padding:6px 14px;font-size:13px' }, 'Botu sunucuya ekle') : null),
+        (() => {
+          const rooms = v?.voice ?? []; const cur = (z.stay || [])[0]?.channelId ?? null; const curName = rooms.find((r) => String(r.id) === String(cur))?.name;
+          const sel = el('select', { style: 'width:100%;margin-top:6px' }, el('option', { value: '' }, 'Ses odası seç…'), ...rooms.map((r) => el('option', { value: r.id, selected: String(r.id) === String(cur) }, `🔊 ${r.name}`)));
+          return el('div', { style: 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)' },
+            el('div', { class: 's' }, '7/24 odası'), el('div', { style: 'font-weight:600;margin:4px 0' }, cur ? `🔊 ${curName ?? cur}` : 'Seçilmedi'),
+            sel,
+            el('div', { class: 'row', style: 'margin-top:10px' },
+              el('button', { class: 'sm', disabled: !tb.running, onclick: async () => { if (!sel.value) return toast('Önce bir ses odası seç', 'err'); await run('muzik-stay', { channelId: sel.value }, 'Bot odaya giriyor', 60); } }, 'Bu odada 7/24 tut'),
+              el('button', { class: 'd sm', disabled: !tb.running || !cur, onclick: async () => { if (await sure('7/24 modu kapatılsın mı?\nBot odadan çıkar.', { danger: true })) run('muzik-stay', { channelId: null }, '7/24 kapatıldı', 60); } }, '7/24 kapat')),
+            !tb.running ? el('p', { class: 's', style: 'margin-top:8px' }, 'Oda seçmek için önce botu başlat.') : null);
+        })())
       : el('div', {}, t3Inp, el('div', { class: 'row', style: 'margin-top:10px' },
         el('button', { onclick: async () => { if (!MZ.token3.trim()) return toast('Önce token yapıştır', 'err'); if (!await sure('7/24 botu bu token ile açılsın mı?\nToken kayıt sonrası bir daha gösterilmez.', { danger: false })) return; const t = MZ.token3; if (await run('muzik-token3', { token: t }, 'Kaydedildi, 7/24 botu açılıyor', 60)) { MZ.token3 = ''; MZ.editTok3 = false; } } }, 'Kaydet ve başlat'),
         tb.tokenSet ? el('button', { class: 'g', onclick: () => { MZ.editTok3 = false; MZ.token3 = ''; goPage('Müzik'); } }, 'Vazgeç') : null)));

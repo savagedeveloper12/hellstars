@@ -1,5 +1,5 @@
 const { owner, rest } = require('./_lib');
-const ALLOWED = ['restart', 'backup', 'reload', 'panic', 'say', 'send', 'lookup', 'punish', 'modlists', 'warn-clear', 'warn-clear-all', 'unban', 'unban-all', 'unmute', 'unmute-all', 'notes-save', 'update-apply', 'update-rollback', 'update-diff', 'sched-save', 'scan', 'roles', 'rolemembers', 'muzik-token', 'muzik-token-clear', 'muzik-token2', 'muzik-token2-clear', 'muzik-token3', 'muzik-token3-clear', 'muzik-secret', 'muzik-cookies', 'muzik-conf', 'muzik-ctl'];
+const ALLOWED = ['restart', 'backup', 'reload', 'panic', 'say', 'send', 'lookup', 'punish', 'modlists', 'warn-clear', 'warn-clear-all', 'unban', 'unban-all', 'unmute', 'unmute-all', 'notes-save', 'update-apply', 'update-rollback', 'update-diff', 'sched-save', 'scan', 'roles', 'rolemembers', 'muzik-token', 'muzik-token-clear', 'muzik-token2', 'muzik-token2-clear', 'muzik-token3', 'muzik-token3-clear', 'muzik-stay', 'muzik-secret', 'muzik-cookies', 'muzik-conf', 'muzik-ctl'];
 module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
