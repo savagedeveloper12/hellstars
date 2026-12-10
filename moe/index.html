@@ -1307,7 +1307,7 @@ async function pDeploy(m) {
       }
       const total = [...bot, ...muz, ...site].reduce((a, f) => a + f.size, 0);
       if (!bot.length && !muz.length && !site.length) throw new Error('Zip içinde bot/ ya da site/ klasörü bulunamadı');
-      if (total > 3e6) throw new Error('Zip 3 MB üstü: bunu elle kur');
+      if (total > 20e6) throw new Error('Zip içeriği 20 MB üstü: iki zip\'e böl');
       plan = { name: file.name.replace(/\.zip$/i, ''), bot, muz, site, skipped, cls: {}, open: {}, busy: false }; drawPlan(); fetchDiff(plan);
     } catch (e) { plan = null; out.replaceChildren(el('p', { class: 'bad' }, e.message)); }
   }
@@ -1343,7 +1343,18 @@ async function pDeploy(m) {
       if (botFiles.length) {
         say(`${bot.length ? 'Bot' : 'Müzik'}: dosyalar gönderiliyor, sözdizimi denetleniyor…`);
         try {
-          const r = await job('update-apply', { name: pl.name, notes: pl.notes ?? '', announce: Boolean(ann.checked && canAnn), scope: bot.length ? undefined : 'muzik', files: botFiles.map((f) => ({ path: f.path, b64: b64u(f.data) })) }, null, true, 400);
+          const all = botFiles.map((f) => ({ path: f.path, b64: b64u(f.data) }));
+          // Vercel gövde sınırı için parça parça gönder (her parça ~2,4 MB), en son hepsi birlikte uygulanır
+          const parts = []; let cur = []; let sz = 0;
+          for (const f of all) {
+            if (f.b64.length > 3.2e6) throw new Error(`${f.path} tek başına çok büyük (3 MB üstü)`);
+            if (sz + f.b64.length > 2.4e6 && cur.length) { parts.push(cur); cur = []; sz = 0; }
+            cur.push(f); sz += f.b64.length;
+          }
+          if (cur.length) parts.push(cur);
+          const stageId = parts.length > 1 ? `s${Date.now().toString(36)}` : null;
+          if (stageId) for (let k = 0; k < parts.length; k += 1) { steps.lastChild.remove(); say(`${bot.length ? 'Bot' : 'Müzik'}: parça ${k + 1}/${parts.length} gönderiliyor…`); await job('update-stage', { id: stageId, files: parts[k] }, null, true, 90); }
+          const r = await job('update-apply', { name: pl.name, notes: pl.notes ?? '', announce: Boolean(ann.checked && canAnn), scope: bot.length ? undefined : 'muzik', ...(stageId ? { stageId, files: [] } : { files: all }) }, null, true, 400);
           steps.lastChild.remove(); say(bot.length ? `Bot: ${r.applied} dosya uygulandı, bot yeniden başlıyor${muz.length ? ` (müzik: ${muz.length} dosya dahil)` : ''}` : `Müzik: ${r.applied} dosya uygulandı, müzik botu yeniden başlıyor`, 'ok'); botOk = true;
         } catch (e) { steps.lastChild.remove(); say(`${bot.length ? 'Bot' : 'Müzik'}: ${e.message}`, 'er'); }
       }
