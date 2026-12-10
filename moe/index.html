@@ -1914,11 +1914,13 @@ async function pMuzik(m) {
   const c = z.conf || {}; const num = (k, label, hint) => { const i = el('input', { type: 'number', value: MZ.draft[k] !== '' ? MZ.draft[k] : c[{ vol: 'volume', max: 'maxQueue', empty: 'emptyMin', idle: 'idleMin', cache: 'cacheMb' }[k]] }); i.oninput = () => { MZ.draft[k] = i.value; }; return [el('label', { class: 's', style: 'display:block;margin:8px 0 4px' }, label, hint ? el('span', { style: 'opacity:.7' }, ` • ${hint}`) : null), i]; };
   const auto = el('input', { type: 'checkbox', checked: c.autostart !== false });
   const autoUp = el('input', { type: 'checkbox', checked: c.autoUpdate !== false });
+  const vstat = el('input', { type: 'checkbox', checked: c.voiceStatus !== false });
   const confBox = el('div', { class: 'box spot' }, el('h3', {}, 'Ayarlar'),
     ...num('vol', 'Varsayılan ses', '%10 - %150'), ...num('max', 'En fazla kuyruk', '10 - 1000 parça'), ...num('empty', 'Oda boşalınca çık', 'dakika'), ...num('idle', 'Kuyruk bitince çık', 'dakika'), ...num('cache', 'Ses önbelleği', 'MB, 0 = kapalı'),
     el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, auto, 'Bot açılınca müzik botu da kendiliğinden başlasın'),
     el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:8px' }, autoUp, 'yt-dlp kendiliğinden güncellensin (günde bir ve art arda hatada)'),
-    el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { onclick: async () => { const d = MZ.draft; if (await run('muzik-conf', { volume: d.vol !== '' ? d.vol : c.volume, maxQueue: d.max !== '' ? d.max : c.maxQueue, emptyMin: d.empty !== '' ? d.empty : c.emptyMin, idleMin: d.idle !== '' ? d.idle : c.idleMin, cacheMb: d.cache !== '' ? d.cache : c.cacheMb, autostart: auto.checked, autoUpdate: autoUp.checked }, 'Ayarlar kaydedildi', 60)) MZ.draft.vol = MZ.draft.max = MZ.draft.empty = MZ.draft.idle = MZ.draft.cache = ''; } }, 'Kaydet')));
+    el('label', { class: 's', style: 'display:flex;gap:8px;align-items:center;margin-top:8px' }, vstat, 'Çalan şarkıyı ses kanalının durum satırına yaz (botta "Ses Kanalı Durumunu Ayarla" izni gerekir)'),
+    el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { onclick: async () => { const d = MZ.draft; if (await run('muzik-conf', { volume: d.vol !== '' ? d.vol : c.volume, maxQueue: d.max !== '' ? d.max : c.maxQueue, emptyMin: d.empty !== '' ? d.empty : c.emptyMin, idleMin: d.idle !== '' ? d.idle : c.idleMin, cacheMb: d.cache !== '' ? d.cache : c.cacheMb, autostart: auto.checked, autoUpdate: autoUp.checked, voiceStatus: vstat.checked }, 'Ayarlar kaydedildi', 60)) MZ.draft.vol = MZ.draft.max = MZ.draft.empty = MZ.draft.idle = MZ.draft.cache = ''; } }, 'Kaydet')));
 
   const logBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Konsol'), 'Müzik botu kaydı'),
     el('pre', { style: 'margin:8px 0 0;max-height:240px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:var(--dim)' }, (z.log || []).length ? z.log.join('\n') : 'Henüz kayıt yok.'));
@@ -1926,8 +1928,11 @@ async function pMuzik(m) {
   const steps = !z.tokenSet ? el('div', { class: 'box spot' }, el('h3', {}, 'Kurulum: 4 adım'),
     ...[['1', 'discord.com/developers/applications → New Application → adı: Hellstars Müzik'], ['2', 'Sol menü Bot → Reset Token → token\'ı kopyala'], ['3', 'Aşağıdaki kutuya yapıştır → "Kaydet ve başlat"'], ['4', 'Çıkan "Botu sunucuya ekle" düğmesiyle sunucuya ekle, sonra Discord\'da /muzik panel yaz']].map(([n, t]) => el('div', { class: 'stp' }, el('i', {}, n), el('span', {}, t)))) : null;
 
+  const lrBox = el('div', { class: 'box spot' }, el('h3', {}, 'Müzik log odası'),
+    el('p', { class: 's' }, 'Kim ne çaldı, atladı, durdurdu: hepsi log kategorisinde "log-muzik" odasına düşer. Oda yoksa buradan aç, /log kur ile de otomatik açılır.'),
+    el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { onclick: async () => { await run('muzik-logroom', {}, 'Müzik log odası hazır (varsa aynısı kullanıldı)', 60); } }, 'Müzik log odası aç')));
   m.replaceChildren(head('Müzik', 'Müzik botunu buradan yönet. Token ve anahtarlar kilitli kalır, panelde bir daha görünmez.'), stats, steps,
-    el('div', { class: 'vgrid', style: 'margin-top:14px' }, tokenBox, ctlBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, play, healthBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, secondBox, thirdBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, confBox, spBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, ckBox), logBox);
+    el('div', { class: 'vgrid', style: 'margin-top:14px' }, tokenBox, ctlBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, play, healthBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, secondBox, thirdBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, confBox, spBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, ckBox, lrBox), logBox);
 }
 
 // ───────── Rütbeler (seviye rolleri düzenleme) ─────────
