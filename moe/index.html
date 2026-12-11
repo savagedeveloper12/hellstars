@@ -785,6 +785,8 @@ async function job(type, payload = {}, note, quiet, polls = 60) {
   try {
     const r = await (await api('/api/moe-job', { method: 'POST', body: { type, payload } })).json();
     if (!r.id) throw new Error(r.error || 'iş oluşturulamadı');
+    if (r.status === 'done') { if (!quiet) toast('Tamamlandı'); return r.result; }
+    if (r.status === 'error') throw new Error(r.result?.error || 'hata');
     for (let i = 0, end = Date.now() + polls * 600; Date.now() < end; i += 1) {
       await new Promise((x) => setTimeout(x, i === 0 ? 120 : i < 8 ? 200 : 500));
       const j = await getJson(`/api/moe-job?id=${r.id}`);
