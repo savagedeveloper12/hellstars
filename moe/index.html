@@ -653,6 +653,23 @@ html[data-theme="steel"] .thm button.on{outline:2px solid #c9ced6;outline-offset
 html[data-theme="steel"] .login h1{background:none;color:#eef0f3}
 html[data-theme="steel"] .bar i{background:#8a919b}
 html[data-theme="steel"] ::-webkit-scrollbar-thumb{background:#3a3f46}
+
+.hgp{background:#2b2d31;border-radius:12px;border-left:4px solid #ff1a2e;padding:14px;max-width:560px;color:#dbdee1;font-family:system-ui,sans-serif;font-size:14px;line-height:1.5}
+.hgp img{width:100%;border-radius:8px;display:block;margin-bottom:10px}
+.hgp .top{display:flex;gap:12px;justify-content:space-between}
+.hgp .k{font-size:11px;font-weight:700;letter-spacing:.08em;color:#949ba4}
+.hgp h4{font-size:18px;color:#fff;margin:2px 0 6px}
+.hgp .av{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#7a1520,#2a0a0e);flex:none}
+.hgp hr{border:0;border-top:1px solid #3f4147;margin:10px 0}
+.hgp .dg{display:inline-flex;gap:3px;vertical-align:middle;margin:0 4px}
+.hgp .dg b{width:26px;height:26px;border-radius:7px;background:linear-gradient(#3a0a0e,#1c0507);border:1px solid #6b1a22;color:#f1e6e2;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.hgp .mn{background:#4752c433;color:#c9cdfb;border-radius:4px;padding:0 3px}
+.hgp .pb{display:inline-flex;gap:2px;vertical-align:middle}
+.hgp .pb i{width:11px;height:9px;border-radius:2px;background:#4a4d55}.hgp .pb i.f{background:#ff4a5a}
+.hgp .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hgp .bt span{background:#4e5058;color:#fff;border-radius:5px;padding:5px 12px;font-size:13px;font-weight:500}
+.hgp .ft{font-size:11px;color:#949ba4;margin-top:8px}
+.hgp p{margin:4px 0}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -700,6 +717,7 @@ const sz = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e
 const hexc = (n) => `#${Number(n || 0).toString(16).padStart(6, '0')}`;
 
 const ICONS = {
+  'Hoş Geldin': '<svg viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 013 0v4M10 10V4.5a1.5 1.5 0 013 0V10M13 10V5.5a1.5 1.5 0 013 0V12"/><path d="M16 11.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1.5a6 6 0 01-5-2.7L4 14.5a1.5 1.5 0 012.4-1.7L8 14.5V11"/></svg>',
   bell: '<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
   'Bot Sağlığı': '<svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
   Rütbeler: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.2l5.9-.9z"/></svg>',
@@ -898,7 +916,7 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Hoş Geldin': pWelcome, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
@@ -1995,6 +2013,63 @@ async function pRanks(m) {
     el('p', { class: 's', style: 'margin-top:12px' }, 'Not: Üyelerin rütbesi, bir sonraki XP kazanışlarında yeni ayara göre güncellenir. Silinen rütbenin Discord rolü silinmez, istersen elle silebilirsin.'));
 }
 
+
+
+// ───────── Hoş Geldin ─────────
+async function pWelcome(m) {
+  const d = await job('hg', { action: 'get' }, null, true).catch(() => null);
+  if (!d) { m.replaceChildren(head('Hoş Geldin', 'Yeni üye karşılama kartı.'), el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Bot yanıt vermedi'), 'Bot yeni sürümle açılınca bu sayfa çalışır.'))); return; }
+  const chOpts = (sel, none) => { const s = el('select', {}, el('option', { value: '' }, none), ...d.channels.map((c) => el('option', { value: c.id }, `#${c.name}`))); s.value = sel || ''; return s; };
+  const chan = chOpts(d.channelId, d.effective ? 'Varsayılan (ayarlar dosyasındaki kanal)' : 'Kanal seç…');
+  const text = el('textarea', { rows: 3, maxlength: 600, placeholder: 'Karta eklenecek özel metin ({kullanici} {sunucu} {sayi})', style: 'width:100%' }); text.value = d.text || '';
+  const links = d.links.map((l) => ({ label: l.label, channelId: l.channelId, text: l.text || '' }));
+  const prev = el('div', { class: 'hgp' }); const list = el('div');
+  const nameOf = (id) => d.channels.find((c) => c.id === id)?.name || 'kanal';
+  const paint = () => {
+    const n = (d.members || 0) + 1; const rem = n % 100; const round = rem === 0; const goal = (Math.floor(n / 100) + (round ? 0 : 1)) * 100;
+    const fill = Math.round((rem / 100) * 12);
+    const msg = (text.value || '').replaceAll('{kullanici}', '@yeni-üye').replaceAll('{sunucu}', d.guild || 'Sunucu').replaceAll('{sayi}', String(n));
+    const act = links.filter((l) => l.label && l.channelId);
+    prev.replaceChildren(
+      el('img', { src: '/assets/hosgeldin-banner.jpg', alt: '' }),
+      el('div', { class: 'top' }, el('div', {}, el('div', { class: 'k' }, 'HOŞ GELDİN'), el('h4', {}, '👋 Selamlar ', el('span', { class: 'mn' }, '@yeni-üye'), '!'),
+        el('div', {}, 'Seninle birlikte artık', el('span', { class: 'dg' }, ...String(n).split('').map((x) => el('b', {}, x))), 'kişiyiz!'),
+        round ? el('div', {}, `🎉 ${n}. üye: yuvarlak sayıya ulaştık!`) : null), el('div', { class: 'av' })),
+      el('hr'),
+      el('p', {}, '📅 Hesabın ', el('b', {}, '23 Eylül 2016'), ' tarihinde (10 yıl önce) oluşturulmuş, sunucumuza şimdi giriş yaptın!'),
+      el('p', {}, `🏅 ${n}. üyemizsin. Seni `, el('span', { class: 'mn' }, '@davet-eden'), ' davet etti • 12 davet.'),
+      round ? null : el('p', {}, `🎯 ${goal}. üye hedefi: `, el('span', { class: 'pb' }, ...Array.from({ length: 12 }, (_, i) => el('i', { class: i < fill ? 'f' : '' }))), ` ${rem}/100 • ${100 - rem} kişi kaldı`),
+      act.length ? el('hr') : null,
+      ...act.map((l) => el('p', {}, `🔹 ${l.text || `${l.label} için`} `, el('span', { class: 'mn' }, `#${nameOf(l.channelId)}`), ' kanalını ziyaret edebilirsin.')),
+      msg ? el('hr') : null, msg ? el('p', {}, msg) : null,
+      act.length ? el('div', { class: 'bt' }, ...act.map((l) => el('span', {}, `${l.label} ↗`))) : null,
+      el('div', { class: 'ft' }, 'hëllstars • extra • bugün'));
+  };
+  const drawLinks = () => {
+    list.replaceChildren(...links.map((l, i) => {
+      const lab = el('input', { value: l.label, maxlength: 30, placeholder: 'Düğme yazısı', style: 'width:150px', oninput: (e) => { l.label = e.target.value; paint(); } });
+      const ch = chOpts(l.channelId, 'Kanal seç…'); ch.onchange = (e) => { l.channelId = e.target.value; paint(); };
+      const tx = el('input', { value: l.text, maxlength: 80, placeholder: 'Cümle başı (ör. Botlar hakkında bilgi almak için)', style: 'flex:1;min-width:200px', oninput: (e) => { l.text = e.target.value; paint(); } });
+      return el('div', { class: 'vu', style: 'flex-wrap:wrap;gap:8px' }, lab, ch, tx, el('button', { class: 'd sm', onclick: () => { links.splice(i, 1); drawLinks(); paint(); } }, 'Sil'));
+    }), el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'g sm', disabled: links.length >= 4, onclick: () => { links.push({ label: '', channelId: '', text: '' }); drawLinks(); } }, '+ Kanal düğmesi ekle')));
+  };
+  const save = async (quiet) => {
+    const r = await job('hg', { action: 'save', channelId: chan.value, text: text.value, links }, null, true).catch(() => null);
+    if (r && !quiet) toast('Kaydedildi'); return Boolean(r);
+  };
+  text.addEventListener('input', paint);
+  const test = async () => { if (!await save(true)) return; try { const r = await job('hg', { action: 'test' }, null, true); toast(`Örnek kart #${r?.channel || ''} kanalına gönderildi`); } catch { /* toast */ } };
+  drawLinks(); paint();
+  m.replaceChildren(head('Hoş Geldin', 'Yeni üye geldiğinde gönderilen kart. Sağdaki önizleme yazdıkça güncellenir; kaydedince bot hemen kullanır.'),
+    el('div', { style: 'display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start' },
+      el('div', { style: 'flex:1 1 360px;min-width:300px' },
+        el('div', { class: 'box spot' }, el('h3', {}, 'Kanal'), chan, el('p', { class: 's', style: 'margin-top:8px' }, d.effective ? 'Kart bu kanala gider.' : 'Henüz kanal yok: bir kanal seç, yoksa kart gönderilmez.')),
+        el('div', { class: 'box spot' }, el('h3', {}, 'Kanal düğmeleri ve yönlendirme cümleleri'), list),
+        el('div', { class: 'box spot' }, el('h3', {}, 'Özel metin'), text),
+        el('div', { class: 'row', style: 'margin-top:14px' }, el('button', { onclick: () => save(false) }, 'Kaydet'), el('button', { class: 'g', onclick: test }, 'Kaydet ve örnek kart gönder'))),
+      el('div', { style: 'flex:1 1 380px;min-width:300px' }, el('h3', { style: 'margin:16px 0 10px;font-size:14px' }, 'Önizleme'), prev,
+        el('p', { class: 's', style: 'margin-top:8px' }, 'Önizleme taslaktır; rakamlar, çubuk ve emojiler Discord\'da özel Hellstars emojileriyle görünür.'))));
+}
 
 // ───────── Roller ─────────
 const ROLES = { t: 0, data: null, sel: null, rq: '', mq: '', filter: 'all', members: new Map(), shown: 120 };
