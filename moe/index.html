@@ -717,6 +717,7 @@ const sz = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e
 const hexc = (n) => `#${Number(n || 0).toString(16).padStart(6, '0')}`;
 
 const ICONS = {
+  Ayarlar: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
   'Hoş Geldin': '<svg viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 013 0v4M10 10V4.5a1.5 1.5 0 013 0V10M13 10V5.5a1.5 1.5 0 013 0V12"/><path d="M16 11.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1.5a6 6 0 01-5-2.7L4 14.5a1.5 1.5 0 012.4-1.7L8 14.5V11"/></svg>',
   bell: '<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
   'Bot Sağlığı': '<svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
@@ -916,7 +917,7 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Hoş Geldin': pWelcome, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Hoş Geldin': pWelcome, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['AYARLAR', { Ayarlar: pSettings, 'Karşılama Ayarı': pCfgCat('karsilama'), 'Kanal Ayarı': pCfgCat('kanallar'), 'Davet Ayarı': pCfgCat('davet'), 'Sağlık Ayarı': pCfgCat('saglik'), 'Ses Ayarı': pCfgCat('ses'), 'Mod Ayarı': pCfgCat('mod'), 'Durum Ayarı': pCfgCat('durum'), 'Ayar Geçmişi': pCfgHistory, 'Yedek ve Aktar': pCfgTransfer }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('i', {}, '★'), 'HELLSTARS'));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
@@ -2070,6 +2071,132 @@ async function pWelcome(m) {
       el('div', { style: 'flex:1 1 380px;min-width:300px' }, el('h3', { style: 'margin:16px 0 10px;font-size:14px' }, 'Önizleme'), prev,
         el('p', { class: 's', style: 'margin-top:8px' }, 'Önizleme taslaktır; rakamlar, çubuk ve emojiler Discord\'da özel Hellstars emojileriyle görünür.'))));
 }
+
+
+// ───────── Ayarlar (özel kategori) ─────────
+const CFGPAGES = { 'Karşılama Ayarı': 'karsilama', 'Kanal Ayarı': 'kanallar', 'Davet Ayarı': 'davet', 'Sağlık Ayarı': 'saglik', 'Ses Ayarı': 'ses', 'Mod Ayarı': 'mod', 'Durum Ayarı': 'durum' };
+async function cfgLoad() { return job('cfg', { action: 'get' }, null, true); }
+function cfgFmt(d, f, v) {
+  const ch = (id) => { const c = [...d.channels, ...d.voice, ...d.categories].find((x) => x.id === id); return c ? (f.t === 'category' ? c.name : `#${c.name}`) : `silinmiş`; };
+  const ro = (id) => d.roles.find((r) => r.id === id)?.name ?? 'silinmiş';
+  switch (f.t) {
+    case 'bool': return v ? 'açık' : 'kapalı';
+    case 'channel': case 'voice': case 'category': return v ? ch(v) : 'yok';
+    case 'role': return v ? ro(v) : 'yok';
+    case 'roles': return (v || []).length ? v.map(ro).join(', ') : 'yok';
+    case 'channels': return (v || []).length ? v.map(ch).join(', ') : 'yok';
+    case 'select': return f.optLabels?.[v] ?? String(v);
+    case 'text': return v ? String(v) : 'boş';
+    default: return String(v);
+  }
+}
+/** Ortak ayar editörü: alanları çizer, değişiklikleri toplar, özetle kaydeder */
+function cfgEditor(d, sections, opt = {}) {
+  const changed = {}; const resets = new Set(); const fieldOf = {};
+  const dirty = el('span', { class: 's', style: 'margin-left:10px' });
+  const mark = () => { const n = Object.keys(changed).length + resets.size; dirty.textContent = n ? `${n} değişiklik kaydedilmeyi bekliyor` : ''; window.__cfgDirty = n; };
+  const items = (t) => (t === 'voice' ? d.voice : t === 'category' ? d.categories : d.channels);
+  const chips = (f, pool, label) => {
+    const cur = new Set(f.value || []); const wrap = el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;max-width:560px' });
+    for (const r of pool) {
+      const txt = () => (cur.has(r.id) ? `✓ ${label(r)}` : label(r));
+      const b = el('button', { class: `sm ${cur.has(r.id) ? '' : 'g'}`, type: 'button', onclick: () => { if (cur.has(r.id)) cur.delete(r.id); else cur.add(r.id); b.className = `sm ${cur.has(r.id) ? '' : 'g'}`; b.textContent = txt(); changed[f.k] = [...cur]; resets.delete(f.k); mark(); } }, txt());
+      wrap.append(b);
+    }
+    return wrap;
+  };
+  const control = (f) => {
+    const set = (v) => { changed[f.k] = v; resets.delete(f.k); mark(); };
+    if (f.t === 'bool') { const c = el('input', { type: 'checkbox' }); c.checked = Boolean(f.value); c.onchange = () => set(c.checked); return c; }
+    if (f.t === 'int') return el('input', { type: 'number', value: f.value, min: f.min, max: f.max, style: 'width:120px', oninput: (e) => set(Number(e.target.value)) });
+    if (f.t === 'text') return el('input', { value: f.value, maxlength: f.max, style: 'width:280px', oninput: (e) => set(e.target.value) });
+    if (f.t === 'select') { const s = el('select', {}, ...f.opts.map((o) => el('option', { value: o }, f.optLabels?.[o] ?? o))); s.value = String(f.value); s.onchange = () => set(s.value); return s; }
+    if (f.t === 'roles') return chips(f, d.roles, (r) => r.name);
+    if (f.t === 'channels') return chips(f, [...d.channels, ...d.voice], (c) => `#${c.name}`);
+    const pool = f.t === 'role' ? d.roles : items(f.t);
+    const s = el('select', {}, el('option', { value: '' }, '— yok —'), ...pool.map((c) => el('option', { value: c.id }, f.t === 'role' || f.t === 'category' ? c.name : `#${c.name}`)));
+    s.value = f.value || ''; s.onchange = () => set(s.value); return s;
+  };
+  const row = (f) => {
+    fieldOf[f.k] = f;
+    return el('div', { class: 'vu', style: 'flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between' },
+      el('div', { style: 'min-width:220px;flex:1' }, el('div', {}, f.label, f.custom ? el('span', { class: 'vb live', style: 'margin-left:8px' }, 'Panelden ayarlı') : null),
+        f.hint ? el('div', { class: 's', style: 'font-size:12px' }, f.hint) : null,
+        f.custom ? el('div', { class: 's', style: 'font-size:12px' }, `Dosyadaki değer: ${f.originalText}`) : null),
+      el('div', { class: 'row' }, control(f), f.custom ? el('button', { class: 'g sm', onclick: (e) => { resets.add(f.k); delete changed[f.k]; e.target.textContent = 'Sıfırlanacak'; e.target.disabled = true; mark(); } }, 'Dosyadaki değere dön') : null));
+  };
+  const save = async () => {
+    const keys = [...Object.keys(changed), ...resets];
+    if (!keys.length) { toast('Değişiklik yok'); return; }
+    const lines = keys.map((k) => { const f = fieldOf[k]; return resets.has(k) ? `• ${f.label}: dosyadaki değere dönecek (${f.originalText})` : `• ${f.label}: ${cfgFmt(d, f, f.value)} → ${cfgFmt(d, f, changed[k])}`; });
+    if (!await sure(`Şu değişiklikler kaydedilsin mi?\n${lines.join('\n')}\n\nBot hemen yeni değerleri kullanır.`, { danger: false })) return;
+    try { const r = await job('cfg', { action: 'save', values: changed, reset: [...resets] }, null, true); toast(r?.changed ? `${r.changed} ayar kaydedildi` : 'Değişiklik yoktu'); window.__cfgDirty = 0; dropCache(); (opt.reload || (() => {}))(); } catch { /* toast */ }
+  };
+  const bar = el('div', { class: 'row', style: 'margin-top:14px;position:sticky;bottom:12px' }, el('button', { onclick: save }, 'Kaydet'), el('button', { class: 'g', onclick: () => { window.__cfgDirty = 0; (opt.reload || (() => {}))(); } }, 'Değişiklikleri geri al'), dirty);
+  return { row, bar, boxes: sections.map((sec) => el('div', { class: 'box spot' }, el('h3', {}, sec.title), ...sec.fields.map(row))) };
+}
+const cfgDown = (m, why) => m.replaceChildren(head('Ayarlar', 'Bot ayarları.'), el('div', { class: 'box spot' }, el('div', { class: 'empty' }, el('b', {}, 'Bot yanıt vermedi'), why || 'Bot yeni sürümle açılınca bu sayfa çalışır.')));
+
+async function pSettings(m) {
+  const d = await cfgLoad().catch(() => null); if (!d) return cfgDown(m);
+  const ed = cfgEditor(d, [], { reload: () => goPage('Ayarlar') });
+  const all = d.sections.flatMap((s) => s.fields.map((f) => ({ f, sec: s })));
+  const q = el('input', { placeholder: 'Ayar ara (ör. kanal, spam, yedek, rol)…', style: 'width:100%;max-width:520px' });
+  const res = el('div');
+  const paint = () => {
+    const t = q.value.trim().toLocaleLowerCase('tr');
+    const hit = t ? all.filter(({ f, sec }) => `${f.label} ${f.hint || ''} ${sec.title}`.toLocaleLowerCase('tr').includes(t)) : [];
+    res.replaceChildren(...(t ? [el('div', { class: 'box spot' }, el('h3', {}, `${hit.length} sonuç`), ...(hit.length ? hit.map(({ f }) => ed.row(f)) : [el('p', { class: 's' }, 'Eşleşen ayar yok.')]))] : []));
+  };
+  q.addEventListener('input', paint);
+  const stat2 = (label, val) => el('div', { class: 'box spot', style: 'flex:1 1 160px;margin-top:0' }, el('div', { class: 's' }, label), el('div', { style: 'font-size:26px;font-weight:600;margin-top:4px' }, String(val)));
+  const custom = all.filter(({ f }) => f.custom);
+  const cards = d.pages.map((p) => { const n = all.filter(({ sec }) => sec.page === p.id).length; const c = custom.filter(({ sec }) => sec.page === p.id).length; const name = Object.keys(CFGPAGES).find((k) => CFGPAGES[k] === p.id);
+    return el('div', { class: 'box spot clk', style: 'flex:1 1 250px;margin-top:0;cursor:pointer', onclick: () => goPage(name) }, el('h3', {}, ico(p.icon), p.title, c ? el('span', { class: 'vb live', style: 'margin-left:auto' }, `${c} özel`) : null), el('p', { class: 's' }, p.desc), el('p', { class: 's', style: 'font-size:12px' }, `${n} ayar`)); });
+  m.replaceChildren(head('Ayarlar', 'Botun bütün ayarları tek yerde. ayarlar.js dosyasını açmadan kanalları, rolleri ve eşikleri buradan değiştirirsin; panelden verdiğin değer dosyadakinin üstüne yazar ve hemen geçerli olur.'),
+    el('div', { class: 'row', style: 'gap:12px;margin-top:16px;align-items:stretch;flex-wrap:wrap' }, stat2('Panelden ayarlı', custom.length), stat2('Toplam ayar', all.length), stat2('Kayıtlı değişiklik', d.history)),
+    el('div', { style: 'margin-top:16px' }, q), res,
+    el('h3', { style: 'margin:22px 0 4px;font-size:14px' }, 'Kategoriler'), el('div', { class: 'row', style: 'gap:12px;align-items:stretch;flex-wrap:wrap' }, ...cards),
+    custom.length ? el('div', { class: 'box spot' }, el('h3', {}, 'Dosyadan farklı olanlar'), ...custom.map(({ f }) => el('div', { class: 'vu', style: 'justify-content:space-between;flex-wrap:wrap' }, el('div', {}, f.label, el('div', { class: 's', style: 'font-size:12px' }, `Dosyada: ${f.originalText}`)), el('b', {}, cfgFmt(d, f, f.value))))) : null,
+    ed.bar,
+    el('p', { class: 's', style: 'margin-top:12px' }, 'Guard ve rütbe ayarları kendi sayfalarında. Hoş geldin kartı için Hoş Geldin sayfası var.'));
+}
+
+function pCfgCat(id) {
+  return async (m) => {
+    const d = await cfgLoad().catch(() => null); if (!d) return cfgDown(m);
+    const p = d.pages.find((x) => x.id === id); const name = Object.keys(CFGPAGES).find((k) => CFGPAGES[k] === id);
+    const secs = d.sections.filter((s) => s.page === id);
+    const ed = cfgEditor(d, secs, { reload: () => goPage(name) });
+    m.replaceChildren(head(p.title, p.desc, p.icon), ...ed.boxes, ed.bar,
+      id === 'karsilama' ? el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { class: 'g', onclick: () => goPage('Hoş Geldin') }, 'Hoş geldin kartını düzenle')) : null);
+  };
+}
+
+async function pCfgHistory(m) {
+  const d = await job('cfg', { action: 'history' }, null, true).catch(() => null); if (!d) return cfgDown(m);
+  const rows = d.history;
+  m.replaceChildren(head('Ayar Geçmişi', 'Panelden yapılan her ayar değişikliği burada. Yanlış bir değişikliği tek tıkla geri alabilirsin.', 'İşlem Geçmişi'),
+    el('div', { class: 'box spot' }, rows.length ? el('div', {}, ...rows.map((h) => el('div', { class: 'vu', style: 'flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center' },
+      el('div', { style: 'flex:1;min-width:240px' }, el('div', {}, h.label, h.reset ? el('span', { class: 'vb', style: 'margin-left:8px' }, 'sıfırlandı') : null),
+        el('div', { class: 's', style: 'font-size:12px' }, `${h.fromText} → ${h.toText}`), el('div', { class: 's', style: 'font-size:11px' }, `${fmtT(h.t)} · ${h.by || 'panel'}`)),
+      el('button', { class: 'g sm', onclick: async () => { if (!await sure(`"${h.label}" eski değerine (${h.fromText}) dönsün mü?`, { danger: false })) return; try { await job('cfg', { action: 'undo', id: h.id }, null, true); toast('Geri alındı'); goPage('Ayar Geçmişi'); } catch { /* toast */ } } }, 'Geri al')))) : el('div', { class: 'empty' }, el('b', {}, 'Henüz değişiklik yok'), 'Ayarlar sayfalarından bir şey kaydedince burada görünür.')));
+}
+
+async function pCfgTransfer(m) {
+  const area = el('textarea', { rows: 8, placeholder: 'Daha önce indirdiğin ayar dosyasının içeriğini buraya yapıştır…', style: 'width:100%;font-family:monospace;font-size:12px' });
+  const mode = el('select', {}, el('option', { value: 'merge' }, 'Mevcut ayarlara ekle'), el('option', { value: 'replace' }, 'Hepsini bununla değiştir'));
+  const exp = async () => { try { const r = await job('cfg', { action: 'export' }, null, true); const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }); const a = el('a', { href: URL.createObjectURL(blob), download: `hellstars-ayarlar-${new Date().toISOString().slice(0, 10)}.json` }); document.body.append(a); a.click(); a.remove(); toast(`${Object.keys(r.ayarlar).length} ayar indirildi`); } catch { /* toast */ } };
+  const imp = async () => {
+    let data; try { data = JSON.parse(area.value); } catch { toast('Bu geçerli bir ayar dosyası değil', 'err'); return; }
+    if (!await sure(`Ayarlar içe aktarılsın mı? (${mode.value === 'replace' ? 'mevcut panel ayarları silinip bunlar kullanılır' : 'mevcutlara eklenir'})`, { danger: mode.value === 'replace' })) return;
+    try { const r = await job('cfg', { action: 'import', data, mode: mode.value }, null, true); toast(`${r.changed} ayar uygulandı${r.skipped?.length ? `, ${r.skipped.length} bilinmeyen atlandı` : ''}`); area.value = ''; dropCache(); } catch { /* toast */ }
+  };
+  m.replaceChildren(head('Yedek ve Aktar', 'Panelden verdiğin ayarları dosya olarak indir ya da başka bir yerden içe aktar.', 'Yedekler'),
+    el('div', { class: 'box spot' }, el('h3', {}, 'Dışa aktar'), el('p', { class: 's' }, 'Sadece panelden değiştirdiğin ayarlar indirilir; ayarlar.js dosyasındakiler dahil değildir.'), el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { onclick: exp }, 'Ayarları indir'))),
+    el('div', { class: 'box spot' }, el('h3', {}, 'İçe aktar'), area, el('div', { class: 'row', style: 'margin-top:10px' }, mode, el('button', { onclick: imp }, 'İçe aktar'))));
+}
+Object.assign(ICONS, { 'Karşılama Ayarı': ICONS.Roller, 'Kanal Ayarı': ICONS.Loglar, 'Davet Ayarı': ICONS.Seviyeler, 'Sağlık Ayarı': ICONS['Bot Sağlığı'], 'Ses Ayarı': ICONS['Ses Odaları'], 'Mod Ayarı': ICONS.Moderasyon, 'Durum Ayarı': ICONS.Genel, 'Ayar Geçmişi': ICONS['İşlem Geçmişi'], 'Yedek ve Aktar': ICONS.Yedekler });
 
 // ───────── Roller ─────────
 const ROLES = { t: 0, data: null, sel: null, rq: '', mq: '', filter: 'all', members: new Map(), shown: 120 };
