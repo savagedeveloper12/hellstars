@@ -75,3 +75,6 @@ html .gate-ht b{font-family:"HSPX",monospace;font-size:30px;line-height:1}
 html .gate-chk{font-family:"HSPX",monospace;font-size:20px;letter-spacing:0}
 html .gate-card{font-family:var(--mono)}
 html.gating body::before{display:none}
+
+html .gate-bx svg{width:16px;height:16px;fill:#fff;stroke:none;stroke-width:0}
+html .gate-chk.ok .gate-bx svg{fill:#0b0d14}

@@ -21,8 +21,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .content{margin-left:auto;width:min(560px,100%);display:flex;flex-direction:column;align-items:flex-start;transition:opacity .5s}
 html:not(.entered) .content{opacity:0;visibility:hidden}
 .stars{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.stars i{width:10px;height:10px;background:var(--ink);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)}
-.stars i.b{width:20px;height:20px}
+.stars svg{width:14px;height:14px;fill:var(--ink)}
+.stars svg:nth-child(2){width:28px;height:28px}
 .title{font:400 80px/1 var(--px);color:var(--ink);letter-spacing:0;white-space:nowrap;display:flex;align-items:flex-end;min-height:80px}
 .cursor{display:inline-block;width:.5em;height:.9em;background:var(--ink);margin-left:.08em;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -68,10 +68,8 @@ html:not(.entered) .content{opacity:0;visibility:hidden}
 .mute{position:fixed;right:16px;bottom:46px;z-index:45;display:flex;align-items:center;gap:10px;background:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ice);padding:6px 10px;color:#eef3fb}
 .mute[hidden]{display:none}
 .mute-b{width:34px;height:34px;background:var(--paper);border:0;display:grid;place-items:center}
-.mute-b svg{width:20px;height:20px;fill:var(--ink);stroke:var(--ink);stroke-width:1.6;stroke-linecap:square}
-.mute-b .waves,.mute-b .cross{fill:none}
-.mute-b .cross{display:none}
-.mute-b[aria-pressed=true] .waves{display:none}.mute-b[aria-pressed=true] .cross{display:block}
+.mute-b svg{width:24px;height:24px;fill:var(--ink)}
+.mute-b .s-off{display:none}.mute-b[aria-pressed=true] .s-on{display:none}.mute-b[aria-pressed=true] .s-off{display:block}
 .mute input{width:90px;accent-color:var(--ice);height:6px}
 .vol-n{font:400 20px var(--px);min-width:34px;text-align:right}
 
@@ -107,3 +105,7 @@ html.gating .overlay,html.gating .ribbon{opacity:0;visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){.ribbon span,.cursor,.eq b,.overlay-hint{animation:none!important}}
 .avatar-fallback{font-size:0!important;width:100%;height:100%;background:url(assets/logo.png) center/cover no-repeat}
+
+.sp-art-fallback,.avatar-fallback{image-rendering:pixelated}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.card{background-image:repeating-conic-gradient(#0b0d14 0 25%,#0e1119 0 50%);background-size:4px 4px}
