@@ -109,3 +109,9 @@ html.gating .overlay,html.gating .ribbon{opacity:0;visibility:hidden}
 .sp-art-fallback,.avatar-fallback{image-rendering:pixelated}
 :focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 .card{background-image:repeating-conic-gradient(#0b0d14 0 25%,#0e1119 0 50%);background-size:4px 4px}
+
+/* rozetler (atari piksel kartı) */
+.hs-badges{display:flex;gap:6px;margin:8px 0 2px}
+.hs-badges:empty{display:none}
+.hs-badge{width:26px;height:26px;padding:3px;box-sizing:border-box;background:#0a0d14;border:2px solid #a9c3f0;box-shadow:2px 2px 0 #222a40;fill:#eef3fb;image-rendering:pixelated;shape-rendering:crispEdges}
+html[data-tema="sprey"] .hs-badge{background:#f4f3f7;border-color:#050607;box-shadow:2px 2px 0 #888a96;fill:#050607}

@@ -42,10 +42,40 @@
     $("sp-fill").style.width = (cur / len * 100).toFixed(1) + "%";
     $("sp-cur").textContent = mmss(cur); $("sp-len").textContent = mmss(len);
   }
+  /* rozetler: Discord public_flags -> atari piksel rozet (kendi çizimlerimiz) */
+  var BADGES = [
+    [4194304, "Aktif geliştirici", ["00111100","01000010","10100101","10000001","10100101","10011001","01000010","00111100"].map(function (r, i) { return i === 2 || i === 3 ? r : r; })],
+    [64, "HypeSquad Bravery", ["00011000","00111100","01111110","11111111","11100111","01100110","00100100","00011000"]],
+    [128, "HypeSquad Brilliance", ["00011000","01111110","11011011","11111111","11011011","01100110","00111100","00011000"]],
+    [256, "HypeSquad Balance", ["01111110","11000011","10100101","10011001","10011001","10100101","11000011","01111110"]],
+    [4, "HypeSquad Events", ["00011000","00011000","11111111","01111110","00111100","01100110","11000011","10000001"]],
+    [512, "Erken destekçi", ["00011000","00111100","11111111","01111110","01111110","11100111","11000011","10000001"]],
+    [8, "Hata avcısı", ["10000001","01011010","00111100","01111110","11111111","01111110","00111100","01000010"]],
+    [16384, "Altın hata avcısı", ["10000001","01011010","00111100","01111110","11111111","01111110","00111100","01000010"]],
+    [131072, "Doğrulanmış bot geliştirici", ["00111100","01000010","10111101","10100101","10111101","10000001","01000010","00111100"]],
+    [262144, "Sertifikalı moderatör", ["00111100","01111110","11011011","11111111","11011011","01111110","00111100","00011000"]],
+    [2, "Discord ortağı", ["00111100","01111110","11111111","11100111","11100111","11111111","01111110","00111100"]],
+    [1, "Discord çalışanı", ["00011000","00011000","01111110","11111111","01111110","00111100","00100100","01100110"]]
+  ];
+  function badges(f) {
+    var wrap = $("user-badges");
+    if (!wrap) { wrap = document.createElement("span"); wrap.id = "user-badges"; wrap.className = "hs-badges"; var n = $("user-name"); n.parentNode.insertBefore(wrap, n.nextSibling); }
+    var key = String(f); if (wrap.getAttribute("data-f") === key) return;
+    wrap.setAttribute("data-f", key); wrap.innerHTML = "";
+    BADGES.forEach(function (b) {
+      if (!(f & b[0])) return;
+      var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+      s.setAttribute("viewBox", "0 0 8 8"); s.setAttribute("class", "hs-badge"); s.setAttribute("role", "img"); s.setAttribute("aria-label", b[1]);
+      var t = document.createElementNS(ns, "title"); t.textContent = b[1]; s.appendChild(t);
+      b[2].forEach(function (row, y) { for (var x = 0; x < 8; x++) if (row.charAt(x) === "1") { var r = document.createElementNS(ns, "rect"); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 1); r.setAttribute("height", 1); s.appendChild(r); } });
+      wrap.appendChild(s);
+    });
+  }
   function render(d) {
     var u = d.discord_user || {};
     var name = u.global_name || u.username || "hëllstars";
     $("user-name").textContent = name;
+    badges(u.public_flags | 0);
     $("user-handle").textContent = u.username ? "@" + u.username : "";
     var st = d.discord_status || "offline";
     $("user-dot").setAttribute("data-status", st); $("user-status").textContent = STATUS[st] || st;

@@ -844,6 +844,36 @@ html[data-theme="sprey"] .stat,html[data-theme="sprey"] .box{color:#050607}
 html[data-theme="sprey"] ::selection{background:#050607;color:#f4f3f7}
 html[data-theme="sprey"] .hero2{background-image:none!important}
 html[data-theme="sprey"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99999;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* === sprey logo yazısı: gümüş parıltı + glitch === */
+html[data-theme="sprey"] nav .brand .bt{position:relative;color:#f4f3f7!important;-webkit-text-fill-color:transparent!important;background:linear-gradient(100deg,#888a96 0%,#f4f3f7 35%,#ffffff 50%,#c4c6d1 65%,#888a96 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:hsShine 3.2s linear infinite;text-shadow:none;letter-spacing:.04em}
+html[data-theme="sprey"] nav .brand .bt::before,html[data-theme="sprey"] nav .brand .bt::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none;-webkit-text-fill-color:currentColor;opacity:0;clip-path:inset(0 0 100% 0)}
+html[data-theme="sprey"] nav .brand .bt::before{color:#c4c6d1;animation:hsGl1 4.5s steps(1) infinite}
+html[data-theme="sprey"] nav .brand .bt::after{color:#888a96;animation:hsGl2 4.5s steps(1) infinite}
+html[data-theme="sprey"] nav .brand .bc{-webkit-text-fill-color:#f4f3f7!important;color:#f4f3f7!important;background:none;animation:atb 1s steps(1) infinite!important}
+@keyframes hsShine{to{background-position:-250% 0}}
+@keyframes hsGl1{0%,90%,100%{opacity:0}91%{opacity:1;clip-path:inset(10% 0 55% 0);transform:translate(-3px,0)}93%{opacity:1;clip-path:inset(60% 0 8% 0);transform:translate(3px,0)}95%{opacity:0}}
+@keyframes hsGl2{0%,91%,100%{opacity:0}92%{opacity:1;clip-path:inset(40% 0 30% 0);transform:translate(3px,1px)}94%{opacity:1;clip-path:inset(5% 0 70% 0);transform:translate(-3px,0)}96%{opacity:0}}
+@media(prefers-reduced-motion:reduce){html[data-theme="sprey"] nav .brand .bt,html[data-theme="sprey"] nav .brand .bt::before,html[data-theme="sprey"] nav .brand .bt::after{animation:none!important}}
+
+/* === sprey okunabilirlik: açık zeminde açık/neon renkler yasak === */
+html[data-theme="sprey"] .stat.t-ok,html[data-theme="sprey"] .stat.t-warn,html[data-theme="sprey"] .stat.t-bad{--tc:#050607}
+html[data-theme="sprey"] .stat.t-warn{--tc:#51535c}
+html[data-theme="sprey"] .toast.ok{--tc:#050607;border-color:#050607}
+html[data-theme="sprey"] .toast.err{--tc:#27282e;border-color:#27282e}
+html[data-theme="sprey"] .toast .ti{color:#f4f3f7}
+html[data-theme="sprey"] .toast,html[data-theme="sprey"] .toast *{text-shadow:none}
+html[data-theme="sprey"] .hs.done,html[data-theme="sprey"] .vb.live{background:#050607!important;color:#f4f3f7!important}
+html[data-theme="sprey"] .hs.error,html[data-theme="sprey"] .vb.red{background:#27282e!important;color:#f4f3f7!important}
+html[data-theme="sprey"] .hs.pending,html[data-theme="sprey"] .hs.running{background:#c4c6d1!important;color:#050607!important}
+html[data-theme="sprey"] .crown{color:#050607;text-shadow:none}
+html[data-theme="sprey"] .dim,html[data-theme="sprey"] small,html[data-theme="sprey"] .s,html[data-theme="sprey"] .hint{color:#51535c!important}
+html[data-theme="sprey"] [style*="color:#fff"],html[data-theme="sprey"] [style*="color: #fff"],html[data-theme="sprey"] [style*="color:white"]{color:#050607!important}
+html[data-theme="sprey"] button.d,html[data-theme="sprey"] .btn.d{background:#27282e!important;color:#f4f3f7!important;box-shadow:3px 3px 0 #888a96!important}
+html[data-theme="sprey"] button.d *{color:#f4f3f7!important}
+html[data-theme="sprey"] .botban{background:rgba(244,243,247,.9)!important;color:#050607!important;box-shadow:0 0 0 2px #050607!important;border:0!important}
+html[data-theme="sprey"] .botban *{color:#050607!important}
+html[data-theme="sprey"] .botban.ok{background:#050607!important}html[data-theme="sprey"] .botban.ok *{color:#f4f3f7!important}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -1103,7 +1133,7 @@ async function boot() {
   }
   const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Hoş Geldin': pWelcome, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['AYARLAR', { Ayarlar: pSettings, 'Karşılama Ayarı': pCfgCat('karsilama'), 'Kanal Ayarı': pCfgCat('kanallar'), 'Davet Ayarı': pCfgCat('davet'), 'Sağlık Ayarı': pCfgCat('saglik'), 'Ses Ayarı': pCfgCat('ses'), 'Mod Ayarı': pCfgCat('mod'), 'Durum Ayarı': pCfgCat('durum'), 'Ayar Geçmişi': pCfgHistory, 'Yedek ve Aktar': pCfgTransfer }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Görünüm: pLook, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
-  const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('img', { src: '/assets/logo.png', alt: '', class: 'bl' }), el('span', { class: 'bt' }, '>hëllstars', el('b', { class: 'bc' }, '_'))));
+  const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('img', { src: '/assets/logo.png', alt: '', class: 'bl' }), el('span', { class: 'bt', 'data-t': '>hëllstars' }, '>hëllstars', el('b', { class: 'bc' }, '_'))));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
   let timers = []; let cur = ''; let busy = false;
   const live = new Set(['Ses Odaları', 'Müzik', 'Okey', 'Bot Sağlığı', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
