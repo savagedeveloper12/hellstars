@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f2f1ec">
-  <title>Hellstars</title>
+  <title>hëllstars</title>
   <meta name="description" content="★ bigger than satan">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="hellstars.net">
-  <meta property="og:title" content="Hellstars">
+  <meta property="og:title" content="hëllstars">
   <meta property="og:description" content="★ bigger than satan">
   <meta property="og:url" content="https://www.hellstars.net/">
   <meta property="og:image" content="https://www.hellstars.net/assets/logo.png">
@@ -16,11 +16,8 @@
   <meta property="og:image:height" content="736">
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="spotify.css">
+  <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="gate.css">
-  <link rel="stylesheet" href="fx.css">
-  <link rel="stylesheet" href="perf.css">
   <script>try{document.documentElement.className+=sessionStorage.getItem("hs_gate")?" gate-pass":" gating"}catch(e){document.documentElement.className+=" gating"}</script>
   <noscript><style>.overlay, .mute { display: none !important; } .gate { display: none !important; }</style></noscript>
 </head>
@@ -29,7 +26,7 @@
     <div class="gate-card">
       <div class="gate-head">
         <span class="gate-mark" aria-hidden="true"></span>
-        <div class="gate-ht"><b>Hellstars</b><small>Güvenlik kontrolü</small></div>
+        <div class="gate-ht"><b>&gt;hëllstars</b><small>Güvenlik kontrolü</small></div>
         <span class="gate-live"><i></i>Aktif</span>
       </div>
       <p class="gate-p">Devam etmeden önce bağlantını doğrulamamız gerekiyor. Birkaç saniye sürer.</p>
@@ -42,73 +39,61 @@
       <div class="gate-meta"><span id="gate-id">Oturum</span><span>hellstars.net</span></div>
     </div>
   </div>
+
   <button type="button" class="overlay" id="overlay">
-    <svg class="overlay-star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.2 9.2 9.8.2-7.8 5.9 2.8 9.4L16 22.1l-8 5.6 2.8-9.4L3 12.4l9.8-.2z"/></svg>
     <span class="overlay-brand">&gt;hëllstars<i class="oc"></i></span>
     <span class="overlay-hint">girmek için tıkla</span>
   </button>
 
-  <div class="backdrop" aria-hidden="true">
-    <span class="smoke smoke-a"></span>
-    <span class="smoke smoke-b"></span>
-    <span class="fire fire-back"></span>
-    <span class="fire fire-front"></span>
-  </div>
-
-  <div class="ribbon ribbon-top" aria-hidden="true"><span></span></div>
-  <div class="ribbon ribbon-bottom" aria-hidden="true"><span></span></div>
+  <div class="ribbon ribbon-top" aria-hidden="true"><span id="rb1"></span></div>
+  <div class="ribbon ribbon-bottom" aria-hidden="true"><span id="rb2"></span></div>
 
   <main class="page" id="page">
-    <canvas class="ascii" id="ascii" aria-hidden="true"></canvas>
     <div class="content">
+      <div class="stars" aria-hidden="true"><i></i><i class="b"></i><i></i></div>
+      <h1 class="title" aria-label="hëllstars"><span id="typed" aria-hidden="true"></span><i class="cursor" aria-hidden="true"></i></h1>
+      <p class="tag">bigger than satan</p>
 
-    <div class="stars" aria-hidden="true">&#9733; <b>&#9733;</b> &#9733;</div>
-    <h1 class="title" aria-label="Hellstars"><span id="typed" aria-hidden="true">Hellstars</span><span class="cursor" aria-hidden="true"></span></h1>
-
-    <section class="card user" aria-label="Discord profile">
-      <span class="frame" aria-hidden="true"></span>
-      <div class="avatar">
-        <span class="avatar-fallback" aria-hidden="true">&#9733;</span>
-        <img id="user-avatar" alt="" hidden>
-        <span class="dot" id="user-dot" data-status="offline"></span>
-      </div>
-      <div class="card-info">
-        <h2 class="card-name" id="user-name">Hellstars</h2>
-        <p class="card-sub"><span id="user-handle"></span><span id="user-status">offline</span></p>
-        <p class="user-custom" id="user-custom" hidden></p>
-      </div>
-      <ul class="badges" id="user-badges" aria-label="Discord badges" hidden></ul>
-      <div class="spotify" id="user-spotify" aria-live="polite" hidden>
-        <div class="sp-art-wrap"><img class="sp-art" id="sp-art" alt="" hidden><span class="sp-art-fallback" aria-hidden="true">&#9835;</span></div>
-        <div class="sp-info">
-          <span class="sp-label"><i class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></i>Listening on Spotify</span>
-          <span class="sp-song"><span id="sp-song"></span></span>
-          <span class="sp-artist" id="sp-artist"></span>
-          <span class="sp-bar" id="sp-bar" hidden><i id="sp-fill"></i></span>
-          <span class="sp-time" id="sp-time" hidden><span id="sp-cur">0:00</span><span id="sp-len">0:00</span></span>
+      <section class="card user" aria-label="Discord profili">
+        <div class="uhead">
+          <div class="avatar">
+            <span class="avatar-fallback" aria-hidden="true">&#9733;</span>
+            <img id="user-avatar" alt="" hidden>
+          </div>
+          <div class="uinfo">
+            <h2 class="uname" id="user-name">hëllstars</h2>
+            <p class="uhandle" id="user-handle"></p>
+            <p class="ustatus"><i class="dot" id="user-dot" data-status="offline"></i><span id="user-status">çevrimdışı</span></p>
+          </div>
         </div>
-      </div>
-      <p class="user-activity" id="user-game" aria-live="polite" hidden></p>
-    </section>
-
+        <p class="ucustom" id="user-custom" hidden></p>
+        <div class="spotify" id="user-spotify" aria-live="polite" hidden>
+          <div class="sp-art-wrap"><img class="sp-art" id="sp-art" alt="" hidden><span class="sp-art-fallback" aria-hidden="true">&#9835;</span></div>
+          <div class="sp-info">
+            <span class="sp-label"><i class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></i>Spotify'da dinliyor</span>
+            <span class="sp-song" id="sp-song"></span>
+            <span class="sp-artist" id="sp-artist"></span>
+            <span class="sp-bar" id="sp-bar" hidden><i id="sp-fill"></i></span>
+            <span class="sp-time" id="sp-time" hidden><span id="sp-cur">0:00</span><span id="sp-len">0:00</span></span>
+          </div>
+        </div>
+        <p class="uact" id="user-game" aria-live="polite" hidden></p>
+      </section>
     </div>
   </main>
 
-  <button type="button" class="mute" id="mute" aria-label="Mute music" aria-pressed="false" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path class="speaker" d="M4 9v6h4l5 4V5L8 9z"/>
-      <path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
-      <path class="cross" d="M16 9l6 6M22 9l-6 6"/>
-    </svg>
-  </button>
+  <div class="mute" id="mute" hidden>
+    <button type="button" class="mute-b" id="mute-b" aria-label="Sesi kapat" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="speaker" d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg>
+    </button>
+    <input type="range" id="vol" min="0" max="100" value="50" aria-label="Ses seviyesi">
+    <span class="vol-n" id="vol-n">50</span>
+  </div>
 
   <audio id="music" src="assets/music.mp3" loop preload="none"></audio>
-  <canvas class="embers" id="embers" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
-  <script src="ascii.js"></script>
   <script src="gate.js"></script>
-  <script src="app.js"></script>
-  <script src="fx.js"></script>
+  <script src="home.js"></script>
   <script src="visit.js"></script>
 </body>
 </html>

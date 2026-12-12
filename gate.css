@@ -69,11 +69,9 @@ html .gate-steps li.done{color:#0b0d14}html .gate-steps li.done i{background:#0b
 html .gate-steps li.done i::after{border-color:#fff}
 html .gate-meta{border-top:1px solid rgba(11,13,20,.15)}
 /* giriş: tıkla ekranı */
-html .overlay{background:#f2f1ec url(assets/enter-bg.jpg) left center/cover no-repeat!important;color:#0b0d14!important;align-items:flex-end;justify-content:center}
-html .overlay-star{display:none!important}
-html .overlay-brand{font:700 clamp(26px,5vw,44px) 'DejaVu Sans Mono',ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:0!important;color:#0b0d14!important;text-shadow:none!important;background:#fff;border:3px solid #0b0d14;box-shadow:8px 8px 0 #0b0d14;padding:16px 26px}
-html .overlay-brand .oc{display:inline-block;width:.55em;height:1em;background:#0b0d14;vertical-align:-.12em;margin-left:.1em;animation:ocb 1s steps(1) infinite}
-@keyframes ocb{50%{opacity:0}}
-html .overlay-hint{color:#0b0d14!important;font:700 12px 'DejaVu Sans Mono',ui-monospace,monospace!important;letter-spacing:.2em;text-transform:uppercase;margin-top:18px;opacity:.7}
-html .overlay{padding-bottom:12vh!important;gap:6px}
 html .gate-mark{background:url(assets/logo.png) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;border:2px solid #0b0d14;width:46px;height:46px}
+/* piksel yazi: gate (home.css degiskenleri) */
+html .gate-ht b{font-family:"HSPX",monospace;font-size:30px;line-height:1}
+html .gate-chk{font-family:"HSPX",monospace;font-size:20px;letter-spacing:0}
+html .gate-card{font-family:var(--mono)}
+html.gating body::before{display:none}
