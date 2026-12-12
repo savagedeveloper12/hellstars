@@ -1,0 +1,37 @@
+/* Sprey teması: bu görselin renkleri (soğuk beyaz #f4f3f7, mürekkep #050607, gümüş griler) */
+html[data-tema="sprey"]{--paper:#f4f3f7;--ink:#050607;--ice:#888a96;--lav:#c4c6d1;--dim:#51535c;--steel:#27282e}
+html[data-tema="sprey"] body{background:#f4f3f7 url(assets/sprey-bg.jpg) -14vw center/auto 100% no-repeat fixed}
+html[data-tema="sprey"] .grain{opacity:.5}
+html[data-tema="sprey"] .ribbon{background:#050607;color:#f4f3f7}
+html[data-tema="sprey"] .stars svg{fill:#050607}
+html[data-tema="sprey"] .tag{background:rgba(196,198,209,.75);backdrop-filter:blur(6px)}
+html[data-tema="sprey"] .card{background:rgba(244,243,247,.58);background-image:none;color:#050607;border:1px solid rgba(5,6,7,.45);box-shadow:0 24px 70px rgba(5,6,7,.22),inset 0 0 0 1px rgba(255,255,255,.5);-webkit-backdrop-filter:blur(16px) saturate(.8);backdrop-filter:blur(16px) saturate(.8)}
+html[data-tema="sprey"] .avatar{background:#c4c6d1;border:2px solid #050607}
+html[data-tema="sprey"] .avatar-fallback{filter:grayscale(1) contrast(1.1)}
+html[data-tema="sprey"] .uname,html[data-tema="sprey"] .sp-song,html[data-tema="sprey"] .uact b,html[data-tema="sprey"] .ucustom{color:#050607}
+html[data-tema="sprey"] .uhandle,html[data-tema="sprey"] .sp-artist,html[data-tema="sprey"] .sp-time,html[data-tema="sprey"] .uact{color:#51535c}
+html[data-tema="sprey"] .ustatus,html[data-tema="sprey"] .sp-label{color:#27282e}
+html[data-tema="sprey"] .dot{background:#888a96}
+html[data-tema="sprey"] .dot[data-status=online]{background:#050607;box-shadow:0 0 0 2px #f4f3f7,0 0 0 4px #050607}
+html[data-tema="sprey"] .dot[data-status=idle]{background:#888a96}
+html[data-tema="sprey"] .dot[data-status=dnd]{background:#27282e}
+html[data-tema="sprey"] .ucustom,html[data-tema="sprey"] .spotify{background:rgba(5,6,7,.06);border:1px solid rgba(5,6,7,.25)}
+html[data-tema="sprey"] .sp-art-wrap{border:2px solid #050607}
+html[data-tema="sprey"] .eq b{background:#050607}
+html[data-tema="sprey"] .sp-bar{background:rgba(5,6,7,.15)}
+html[data-tema="sprey"] .sp-bar i{background:repeating-linear-gradient(90deg,#050607 0 6px,#51535c 6px 8px)}
+html[data-tema="sprey"] .mute,html[data-tema="sprey"] .vis{background:rgba(244,243,247,.7);color:#050607;border:1px solid rgba(5,6,7,.45);box-shadow:0 10px 30px rgba(5,6,7,.2);backdrop-filter:blur(12px)}
+html[data-tema="sprey"] .mute-b{background:#050607}
+html[data-tema="sprey"] .mute-b svg{fill:#f4f3f7}
+html[data-tema="sprey"] .mute input{accent-color:#050607}
+html[data-tema="sprey"] .vis-l{color:#51535c}html[data-tema="sprey"] .vis-n{color:#050607}
+html[data-tema="sprey"] .overlay{background:rgba(244,243,247,.35);backdrop-filter:blur(3px)}
+html[data-tema="sprey"] .overlay-brand{background:rgba(244,243,247,.7);border:1px solid #050607;box-shadow:0 18px 50px rgba(5,6,7,.25);backdrop-filter:blur(10px)}
+html[data-tema="sprey"] .overlay-hint{background:rgba(196,198,209,.8)}
+html[data-tema="sprey"] :focus-visible{outline-color:#050607}
+/* tema düğmesi */
+.tema-b{position:fixed;left:16px;bottom:46px;z-index:46;width:38px;height:38px;background:var(--ink);color:var(--paper);border:3px solid var(--ink);display:grid;place-items:center;font:400 20px/1 var(--px);box-shadow:4px 4px 0 var(--lav)}
+.tema-b:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--lav)}
+html:not(.entered) .tema-b{display:none}
+html[data-tema="sprey"] .tema-b{box-shadow:0 8px 22px rgba(5,6,7,.3);border:1px solid #050607}
+@media(max-width:900px){html[data-tema="sprey"] body{background-position:center top;background-size:auto 62%;background-attachment:scroll}html[data-tema="sprey"] body::before{background:rgba(244,243,247,.35)}}

@@ -76,3 +76,12 @@
 
   /* kapi gecildiyse: tiklama ekrani gorunur kalir; gate bitince html.gating kalkar (gate.js) */
 })();
+
+/* tema düğmesi: atari (varsayılan) ⇄ sprey */
+(function(){
+  var b=document.createElement('button');b.className='tema-b';b.type='button';b.setAttribute('aria-label','Temayı değiştir');b.textContent='◐';
+  b.onclick=function(){var h=document.documentElement;var s=h.getAttribute('data-tema')==='sprey';
+    if(s)h.removeAttribute('data-tema');else h.setAttribute('data-tema','sprey');
+    try{localStorage.setItem('hs-tema',s?'atari':'sprey')}catch(e){}};
+  document.body.appendChild(b);
+})();
