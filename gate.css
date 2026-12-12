@@ -43,3 +43,37 @@ html.gating .content,html.gating .mute{opacity:0;visibility:hidden}
 .gate-steps li.done i::after{content:"";position:absolute;left:3.5px;top:1.5px;width:3px;height:6px;border:solid #06210f;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
 .gate-meta{display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font:700 10px var(--mono);letter-spacing:.14em;color:rgba(162,178,202,.5);text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.gate *,.gate-card{animation:none!important}}
+
+/* === beyaz giriş (v-beyaz) === */
+html.gating body::before{content:"";position:fixed;inset:0;z-index:25;background:#f2f1ec url(assets/enter-bg.jpg) left center/cover no-repeat}
+html .gate{background:none;align-items:center;justify-content:flex-end;padding:20px clamp(16px,8vw,120px)}
+html .gate-card{background:#fff;color:#0b0d14;border:3px solid #0b0d14;border-radius:0;box-shadow:8px 8px 0 #0b0d14;animation:grise .5s steps(6) both}
+html .gate-card::before{display:none}
+html .gate-ht b{color:#0b0d14;text-shadow:none;font-weight:400}
+html .gate-ht small,.gate-meta,.gate-steps li{color:#5b6070}
+html .gate-live{color:#0b0d14}html .gate-live i{background:#0b0d14;box-shadow:none}
+html .gate-mark{background:#0b0d14;filter:none}
+html .gate-p{color:#2a2e3a}
+html .gate-chk{background:#fff;color:#0b0d14;border:2px solid #0b0d14;border-radius:0;box-shadow:4px 4px 0 #0b0d14}
+html .gate-chk:hover{background:#eef0f6;border-color:#0b0d14;box-shadow:4px 4px 0 #0b0d14}
+html .gate-txt{text-shadow:none}
+html .gate-bx{border:2px solid #0b0d14;border-radius:0}
+html .gate-bx svg{stroke:#fff}
+html .gate-bar{background:#0b0d14;box-shadow:none}
+html .gate-chk.ld{border-color:#0b0d14}html .gate-chk.ld .gate-bx{border-color:#0b0d14;border-top-color:transparent}
+html .gate-chk.ok{background:#0b0d14;color:#fff;border-color:#0b0d14;box-shadow:4px 4px 0 #a9c3f0}
+html .gate-chk.ok .gate-bx{background:#fff;border-color:#fff}html .gate-chk.ok .gate-bx svg{stroke:#0b0d14}
+html .gate-chk.ok .gate-txt{color:#fff}html .gate-chk.ok .gate-bar{background:#a9c3f0;box-shadow:none}
+html .gate-steps li.run{color:#0b0d14}html .gate-steps li.run i{border-color:#0b0d14;border-top-color:transparent}
+html .gate-steps li.done{color:#0b0d14}html .gate-steps li.done i{background:#0b0d14;border-color:#0b0d14}
+html .gate-steps li.done i::after{border-color:#fff}
+html .gate-meta{border-top:1px solid rgba(11,13,20,.15)}
+/* giriş: tıkla ekranı */
+html .overlay{background:#f2f1ec url(assets/enter-bg.jpg) left center/cover no-repeat!important;color:#0b0d14!important;align-items:flex-end;justify-content:center}
+html .overlay-star{display:none!important}
+html .overlay-brand{font:700 clamp(26px,5vw,44px) 'DejaVu Sans Mono',ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:0!important;color:#0b0d14!important;text-shadow:none!important;background:#fff;border:3px solid #0b0d14;box-shadow:8px 8px 0 #0b0d14;padding:16px 26px}
+html .overlay-brand .oc{display:inline-block;width:.55em;height:1em;background:#0b0d14;vertical-align:-.12em;margin-left:.1em;animation:ocb 1s steps(1) infinite}
+@keyframes ocb{50%{opacity:0}}
+html .overlay-hint{color:#0b0d14!important;font:700 12px 'DejaVu Sans Mono',ui-monospace,monospace!important;letter-spacing:.2em;text-transform:uppercase;margin-top:18px;opacity:.7}
+html .overlay{padding-bottom:12vh!important;gap:6px}
+html .gate-mark{background:url(assets/logo.png) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;border:2px solid #0b0d14;width:46px;height:46px}
