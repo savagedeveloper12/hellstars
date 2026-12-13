@@ -1133,7 +1133,7 @@ async function boot() {
       h ? el('p', { class: 'bad', style: 'margin-top:14px' }, h === 'erisim' ? 'Bu hesabın erişimi yok.' : 'Giriş başarısız, tekrar dene.') : null));
     return;
   }
-  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Hoş Geldin': pWelcome, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['AYARLAR', { Ayarlar: pSettings, 'Karşılama Ayarı': pCfgCat('karsilama'), 'Kanal Ayarı': pCfgCat('kanallar'), 'Davet Ayarı': pCfgCat('davet'), 'Sağlık Ayarı': pCfgCat('saglik'), 'Ses Ayarı': pCfgCat('ses'), 'Mod Ayarı': pCfgCat('mod'), 'Durum Ayarı': pCfgCat('durum'), 'Ayar Geçmişi': pCfgHistory, 'Yedek ve Aktar': pCfgTransfer }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Görünüm: pLook, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
+  const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Hoş Geldin': pWelcome, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['AYARLAR', { 'Bot Profilleri': pBotProfiles, Ayarlar: pSettings, 'Karşılama Ayarı': pCfgCat('karsilama'), 'Kanal Ayarı': pCfgCat('kanallar'), 'Davet Ayarı': pCfgCat('davet'), 'Sağlık Ayarı': pCfgCat('saglik'), 'Ses Ayarı': pCfgCat('ses'), 'Mod Ayarı': pCfgCat('mod'), 'Durum Ayarı': pCfgCat('durum'), 'Ayar Geçmişi': pCfgHistory, 'Yedek ve Aktar': pCfgTransfer }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Görünüm: pLook, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('img', { src: '/assets/logo.png', alt: '', class: 'bl' }), el('span', { class: 'bt', 'data-t': '>hëllstars' }, '>hëllstars', el('b', { class: 'bc' }, '_'))));
   const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
@@ -1756,6 +1756,72 @@ async function pNotes(m) {
     el('div', { class: 'box spot' }, ta, el('div', { class: 'row', style: 'margin-top:12px;justify-content:space-between' }, el('div', { class: 'row' }, status, count), el('button', { onclick: () => save(false) }, 'Şimdi kaydet'))));
 }
 
+// ───────── Bot profilleri ─────────
+ICONS['Bot Profilleri'] = ICONS['Bot Profilleri'] || ICONS['Genel'];
+function readImg(file, w, h, type, q) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const s = Math.max(w / im.width, h / im.height); const dw = im.width * s; const dh = im.height * s; x.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh); URL.revokeObjectURL(u); res(c.toDataURL(type, q)); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Resim açılamadı')); }; im.src = u;
+  });
+}
+async function pBotProfiles(m) {
+  const BOTS = [
+    ['main', 'Ana bot', 'Komutlar, loglar ve paneller. Durumu "Bot durumu" ayarıyla aynıdır.'],
+    ['ana', 'Müzik botu', 'Yazıyı boş bırakırsan çalan şarkıyı gösterir.'],
+    ['ikinci', 'İkinci müzik botu', 'Yazıyı boş bırakırsan çalan şarkıyı gösterir.'],
+    ['7/24', '7/24 müzik botu', 'Yazıyı boş bırakırsan çalan şarkıyı gösterir.'],
+  ];
+  const TYPES = [['ozel', 'Özel durum'], ['oynuyor', 'Oynuyor'], ['izliyor', 'İzliyor'], ['dinliyor', 'Dinliyor'], ['yarisiyor', 'Yarışıyor']];
+  const STAT = [['online', 'Çevrimiçi'], ['idle', 'Boşta'], ['dnd', 'Rahatsız etme'], ['invisible', 'Görünmez']];
+  const opt = (arr) => arr.map(([v, l]) => el('option', { value: v }, l));
+  const card = ([who, title, hint]) => {
+    const slot = el('div', {}, el('div', { class: 'empty' }, 'Yükleniyor…'));
+    const box = el('div', { class: 'box spot' }, el('h3', {}, title), slot);
+    const st = { avatar: null, banner: null, clearBanner: false };
+    const draw = (pr) => {
+      const bn = el('div', { style: `height:96px;background:#c4c6d1 ${pr.banner ? `url(${pr.banner})` : ''} center/cover` });
+      const av = el('div', { style: `width:72px;height:72px;margin:-36px 0 0 14px;border:3px solid #fff;background:#888a96 url(${pr.avatar}) center/cover;position:relative` });
+      const nm = el('div', { style: 'margin:6px 0 0 14px' }, el('b', {}, pr.tag || title), el('div', { class: 's' }, 'Ön izleme: kaydedince Discord\'a gider'));
+      const pickAv = el('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: async () => { const f = pickAv.files[0]; if (!f) return; try { const png = /png|webp/.test(f.type); st.avatar = await readImg(f, png ? 256 : 512, png ? 256 : 512, png ? 'image/png' : 'image/jpeg', 0.92); av.style.backgroundImage = `url(${st.avatar})`; avNote.textContent = 'Yeni resim seçildi'; } catch (e) { toast(e.message, 'err'); } } });
+      const pickBn = el('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: async () => { const f = pickBn.files[0]; if (!f) return; try { st.banner = await readImg(f, 680, 240, 'image/jpeg', 0.88); st.clearBanner = false; bn.style.backgroundImage = `url(${st.banner})`; bnNote.textContent = 'Yeni banner seçildi'; } catch (e) { toast(e.message, 'err'); } } });
+      const avNote = el('span', { class: 's' }); const bnNote = el('span', { class: 's' });
+      const about = el('textarea', { rows: 3, maxLength: 400, value: pr.about || '', placeholder: 'Botun profilinde "Hakkında" bölümünde görünen yazı', oninput: () => { cnt.textContent = `${about.value.length} / 400`; } });
+      const cnt = el('span', { class: 's' }, `${(pr.about || '').length} / 400`);
+      const status = el('select', {}, opt(STAT)); status.value = pr.status || 'dnd';
+      const type = el('select', {}, opt(TYPES)); type.value = pr.type || 'ozel';
+      const text = el('input', { value: pr.text || '', maxLength: 128, placeholder: 'Boş bırakırsan yazı görünmez' });
+      const lab = (t, c) => el('div', { style: 'margin-top:12px' }, el('div', { class: 's', style: 'margin-bottom:4px' }, t), c);
+      const save = el('button', { onclick: async () => {
+        const p = { target: who };
+        if (st.avatar) p.avatar = st.avatar;
+        if (st.clearBanner) p.clearBanner = true; else if (st.banner) p.banner = st.banner;
+        if (about.value !== (pr.about || '')) p.about = about.value;
+        if (status.value !== (pr.status || 'dnd')) p.status = status.value;
+        if (type.value !== (pr.type || 'ozel')) p.type = type.value;
+        if (text.value !== (pr.text || '')) p.text = text.value;
+        if (Object.keys(p).length === 1) { toast('Değişiklik yok'); return; }
+        save.disabled = true; save.textContent = 'Gönderiliyor…';
+        try { const r = await job('bot-profile', p, null, true, 120); toast(`${title}: ${(r?.done || []).join(', ') || 'güncellendi'}`); st.avatar = null; st.banner = null; st.clearBanner = false; await load(); } catch { save.disabled = false; save.textContent = 'Kaydet'; }
+      } }, 'Kaydet');
+      slot.replaceChildren(el('div', { style: 'border:1px solid var(--line,#8884);overflow:hidden;margin-bottom:6px' }, bn, av, nm, el('div', { style: 'height:10px' })),
+        el('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap' }, el('button', { class: 'g sm', onclick: () => pickAv.click() }, 'Profil resmi seç'), avNote, el('button', { class: 'g sm', onclick: () => pickBn.click() }, 'Banner seç'), bnNote,
+          pr.banner ? el('button', { class: 'g sm', onclick: () => { st.clearBanner = true; st.banner = null; bn.style.backgroundImage = 'none'; bnNote.textContent = 'Banner kaldırılacak'; } }, 'Banneri kaldır') : null, pickAv, pickBn),
+        lab('Hakkında', el('div', {}, about, cnt)),
+        el('div', { class: 'row', style: 'gap:10px;flex-wrap:wrap' }, el('div', { style: 'flex:1;min-width:150px' }, lab('Durum', status)), el('div', { style: 'flex:1;min-width:150px' }, lab('Durum türü', type))),
+        lab('Durum yazısı', el('div', {}, text, el('div', { class: 's', style: 'margin-top:4px' }, hint))),
+        el('div', { class: 'row', style: 'margin-top:14px' }, save, el('span', { class: 's' }, 'Discord profil resmi değişikliğini saatte birkaç kez ile sınırlar.')));
+    };
+    const load = async () => {
+      try { const r = await job('bot-profile-get', { target: who }, null, true, 50); draw(r.profile); }
+      catch (e) { slot.replaceChildren(el('div', { class: 'empty' }, who === 'main' ? 'Bot profili okunamadı.' : 'Bu müzik botu kapalı ya da token girilmemiş. Müzik sayfasından başlat.', el('div', { class: 's' }, e.message || ''))); }
+    };
+    load();
+    return box;
+  };
+  m.replaceChildren(head('Bot Profilleri', 'Botların profil resmi, banner, hakkında yazısı ve durumunu buradan değiştirirsin.', 'Genel'), ...BOTS.map(card));
+}
+
 // ───────── Seviyeler ─────────
 async function pLevels(m) {
   const v = (await snap())?.value; const all = v?.levels ?? []; const base = v?.base ?? 40;
@@ -1903,7 +1969,7 @@ function bellMenu(btn) {
 
 // ───────── İşlem Geçmişi ─────────
 const JOBTXT = {
-  restart: ['Sistem', 'Bot yeniden başlatıldı'], 'muzik-token': ['Müzik', 'Müzik token\'ı kaydedildi'], 'muzik-token-clear': ['Müzik', 'Müzik token\'ı silindi'], 'muzik-token2': ['Müzik', 'İkinci müzik botu token\'ı kaydedildi'], 'muzik-token2-clear': ['Müzik', 'İkinci müzik botu token\'ı silindi'], 'muzik-token3': ['Müzik', '7/24 botu token\'ı kaydedildi'], 'muzik-stay': ['Müzik', '7/24 odası ayarlandı'], 'muzik-token3-clear': ['Müzik', '7/24 botu token\'ı silindi'], 'muzik-secret': ['Müzik', 'Spotify anahtarı değişti'], 'muzik-cookies': ['Müzik', 'YouTube çerezi değişti'], 'muzik-conf': ['Müzik', 'Müzik ayarları'], 'muzik-ctl': ['Müzik', 'Müzik botu işlemi'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
+  'bot-profile': ['Bot', 'Bot profili güncellendi'], restart: ['Sistem', 'Bot yeniden başlatıldı'], 'muzik-token': ['Müzik', 'Müzik token\'ı kaydedildi'], 'muzik-token-clear': ['Müzik', 'Müzik token\'ı silindi'], 'muzik-token2': ['Müzik', 'İkinci müzik botu token\'ı kaydedildi'], 'muzik-token2-clear': ['Müzik', 'İkinci müzik botu token\'ı silindi'], 'muzik-token3': ['Müzik', '7/24 botu token\'ı kaydedildi'], 'muzik-stay': ['Müzik', '7/24 odası ayarlandı'], 'muzik-token3-clear': ['Müzik', '7/24 botu token\'ı silindi'], 'muzik-secret': ['Müzik', 'Spotify anahtarı değişti'], 'muzik-cookies': ['Müzik', 'YouTube çerezi değişti'], 'muzik-conf': ['Müzik', 'Müzik ayarları'], 'muzik-ctl': ['Müzik', 'Müzik botu işlemi'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
   panic: ['Guard', 'Panik modu'], say: ['Mesaj', 'Mesaj gönderildi'], send: ['Mesaj', 'Mesaj gönderildi'],
   punish: ['Ceza', 'Üye işlemi'], 'warn-clear': ['Ceza', 'Uyarılar silindi'], 'warn-clear-all': ['Ceza', 'Tüm uyarılar silindi'], unban: ['Ceza', 'Ban kaldırıldı'], 'unban-all': ['Ceza', 'Tüm banlar kaldırıldı'], unmute: ['Ceza', 'Susturma kaldırıldı'], 'unmute-all': ['Ceza', 'Tüm susturmalar kaldırıldı'],
   'notes-save': ['Sistem', 'Not kaydedildi'], 'sched-save': ['Sistem', 'Zamanlayıcı kaydedildi'], 'update-apply': ['Sistem', 'Güncelleme uygulandı'], 'update-rollback': ['Sistem', 'Güncelleme geri alındı'], scan: ['Sistem', 'Tarama çalıştırıldı'],
