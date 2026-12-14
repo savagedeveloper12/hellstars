@@ -27,7 +27,8 @@ module.exports = async (req, res) => {
     const row = r?.[0];
     if (!row) return res.status(200).json({ success: false });
     // Bot 5 dakikadan uzun süredir veri göndermiyorsa durumu bilinmiyor say
-    if (Date.now() - new Date(row.updated_at).getTime() > 5 * 60000) return res.status(200).json({ success: false });
+    // Bot kapalıyken kart boş kalmasın: son bilinen profil (ad, resim, rozet) çevrimdışı olarak gösterilir
+    if (Date.now() - new Date(row.updated_at).getTime() > 5 * 60000) return res.status(200).json({ success: true, stale: true, data: { ...row.value, discord_status: 'offline', activities: [], listening_to_spotify: false, spotify: null } });
     res.status(200).json({ success: true, data: row.value });
   } catch { res.status(200).json({ success: false }); }
 };

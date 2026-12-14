@@ -100,10 +100,10 @@
     } else { sp = null; box.hidden = true; if (spTimer) { clearInterval(spTimer); spTimer = 0; } }
   }
   function load() {
-    if (document.hidden) return;
     fetch("/api/presence", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.success && j.data) render(j.data); }).catch(function () {});
   }
-  load(); setInterval(load, 15000);
+  load(); setInterval(function () { if (!document.hidden) load(); }, 15000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 
   /* kapi gecildiyse: tiklama ekrani gorunur kalir; gate bitince html.gating kalkar (gate.js) */
 })();
