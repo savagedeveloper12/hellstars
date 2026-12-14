@@ -1220,7 +1220,7 @@ async function boot() {
   const groups = [['GENEL', { Genel: pGenel, Seviyeler: pLevels, Ticketlar: pTickets }], ['YÖNETİM', { Moderasyon: pMod, 'Üye Dosyası': pFile, Roller: pRoles, 'Hoş Geldin': pWelcome, 'Ses Odaları': pVoice, Müzik: pMuzik, Okey: pOkey, Rütbeler: pRanks, Guard: pGuard, Loglar: pLogs, 'Mesaj Oluşturucu': pBuilder, Notlar: pNotes }], ['AYARLAR', { 'Bot Profilleri': pBotProfiles, Ayarlar: pSettings, 'Karşılama Ayarı': pCfgCat('karsilama'), 'Kanal Ayarı': pCfgCat('kanallar'), 'Davet Ayarı': pCfgCat('davet'), 'Sağlık Ayarı': pCfgCat('saglik'), 'Ses Ayarı': pCfgCat('ses'), 'Mod Ayarı': pCfgCat('mod'), 'Durum Ayarı': pCfgCat('durum'), 'Ayar Geçmişi': pCfgHistory, 'Yedek ve Aktar': pCfgTransfer }], ['SİSTEM', { 'Bot Sağlığı': pHealth, 'İşlem Geçmişi': pHistory, Görünüm: pLook, Güncelle: pDeploy, Zamanlayıcı: pSched, Tarama: pScan, Komutlar: pCmds, Yedekler: pBackups, Güncellemeler: pUpdates, Konsol: pConsole }]];
   const pages = Object.assign({}, ...groups.map((g) => g[1]));
   const main = el('main'); const nav = el('nav', {}, el('div', { class: 'brand' }, el('img', { src: '/assets/logo.png', alt: '', class: 'bl' }), el('span', { class: 'bt', 'data-t': '>hëllstars' }, '>hëllstars', el('b', { class: 'bc' }, '_'))));
-  const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => botStatus(chip), 3000);
+  const chip = el('div', { class: 'chip' }, el('i'), el('span', {}, 'Bot durumu…')); nav.append(chip); botStatus(chip); setInterval(() => { if (!document.hidden) botStatus(chip); }, 6000);
   let timers = []; let cur = ''; let busy = false;
   const live = new Set(['Ses Odaları', 'Müzik', 'Okey', 'Bot Sağlığı', 'Komutlar', 'Genel', 'Seviyeler', 'Ticketlar', 'Guard', 'Yedekler', 'Güncellemeler']);
   const clear = () => { timers.forEach(clearInterval); timers = []; };
@@ -1234,17 +1234,24 @@ async function boot() {
       await pages[name](main, (fn, ms) => { timers.push(setInterval(fn, ms)); }); countUp(main);
       stagger(main);
       if (live.has(name)) {
-        let last = main.innerHTML;
+        /* canlı yenileme: "3 sn önce" gibi sürekli değişen yazılar yüzünden her turda tüm sayfayı yeniden kurmak kasma yapıyordu.
+           Karşılaştırma sürelerden bağımsız yapılır, gerçek bir değişiklik yoksa sayfaya dokunulmaz (en çok 12 sn'de bir zorunlu yenileme). */
+        const norm = (h) => h.replace(/\sstyle="(--[ij]:\s*\d+;?\s*)+"/g, '').replace(/\d+\s*(sn|dk|sa|saat|gün)\b(\s*önce)?/g, '#').replace(/\d{1,2}:\d{2}(:\d{2})?/g, '#').replace(/\s(points|d)="[^"]*"/g, '').replace(/\d+\s*ms\b/g, '#');
+        let last = norm(main.innerHTML); let lastAt = Date.now();
         timers.push(setInterval(async () => {
-          if (busy || cur !== name || document.hidden || document.querySelector('.modal') || Date.now() - (window.__act || 0) < 1800 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+          const now = Date.now();
+          if (busy || cur !== name || document.hidden || document.querySelector('.modal') || now - (window.__act || 0) < 4000 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
           busy = true;
           try {
             const tmp = el('main'); await pages[name](tmp, () => {});
-            if (cur === name && tmp.innerHTML !== last) {
-              const y = scrollY; main.classList.add('noanim'); main.replaceChildren(...tmp.childNodes); last = main.innerHTML; scrollTo(0, y);
+            if (cur === name && Date.now() - (window.__act || 0) >= 1500) {
+              const h = norm(tmp.innerHTML);
+              if (h !== last || now - lastAt > 12000) {
+                const y = scrollY; main.classList.add('noanim'); main.replaceChildren(...tmp.childNodes); last = h; lastAt = Date.now(); scrollTo({ top: y, behavior: 'instant' });
+              }
             }
           } catch { /* sessiz */ } finally { busy = false; }
-        }, 3000));
+        }, 6000));
       }
     } catch (e) { main.replaceChildren(el('p', { class: 'bad' }, `Hata: ${e.message}`)); }
     main.classList.remove('noanim');
@@ -1286,7 +1293,7 @@ async function boot() {
     if (e.key === '?') { help(); return; }
     const n = Number(e.key); if (n >= 1 && n <= names.length) go(names[n - 1]);
   });
-  loadAll().catch(() => {}); setInterval(() => { if (!document.hidden) loadAll().catch(() => {}); }, 5000);
+  loadAll().catch(() => {}); setInterval(() => { if (!document.hidden) loadAll().catch(() => {}); }, 8000);
   for (const [g, items] of groups) { nav.append(el('div', { class: 'grp' }, g)); for (const n of Object.keys(items)) nav.append(el('a', { 'data-p': n, title: n, onclick: () => go(n) }, ico(n), n)); }
   nav.append(el('div', { class: 'sp' }), el('a', { class: 'navtoggle', title: 'Menüyü daralt / genişlet', onclick: () => { const c = document.documentElement.classList.toggle('navc'); try { localStorage.setItem('moe-navc', c ? '1' : '0'); } catch { /* yok */ } nav.scrollTop = 0; } }, ico('Daralt'), 'Menüyü daralt'), el('a', { href: '/moe/cikis', title: 'Çıkış' }, ico('Çıkış'), 'Çıkış'));
   const crumb = el('div', { class: 'crumb' }, el('span', {}, 'Hellstars'), el('i', {}, '/'), el('b', {}, 'Genel'));
