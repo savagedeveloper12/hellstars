@@ -876,6 +876,28 @@ html[data-theme="sprey"] .botban *{color:#050607!important}
 html[data-theme="sprey"] .botban.ok{background:#050607!important}html[data-theme="sprey"] .botban.ok *{color:#f4f3f7!important}
 html[data-theme="sprey"] .empty{color:#27282e!important;background:rgba(244,243,247,.9);box-shadow:0 0 0 2px #050607;margin-top:14px}html[data-theme="sprey"] .empty .st{color:#050607}
 html[data-theme="sprey"] main>p,html[data-theme="sprey"] .sub,html[data-theme="sprey"] .foot{color:#27282e!important}
+</style><style id="hs-speed">
+/* ===== hız katmanı: ağır efektler hafifletildi, tepki süreleri kısaldı (görünüm aynı) ===== */
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,nav a{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* gren: canlı SVG gürültüsü + mix-blend yerine hazır küçük PNG */
+html[data-theme="sprey"] body::after{mix-blend-mode:normal!important;background-image:url(/assets/grain.png)!important;background-size:128px 128px;opacity:.26!important;contain:strict}
+/* bulanık cam (backdrop-filter) onlarca kutuda her karede hesaplanıyordu: düz, biraz daha opak zemin */
+html[data-theme="sprey"] .box,html[data-theme="sprey"] .stat,html[data-theme="sprey"] .hero2,html[data-theme="sprey"] .sbox,html[data-theme="sprey"] .login,html[data-theme="sprey"] .topbar,html[data-theme="sprey"] header.top,html[data-theme="sprey"] nav,html[data-theme="sprey"] .pod .c,html[data-theme="sprey"] button.g,html[data-theme="sprey"] .toast,html[data-theme="sprey"] .bellm{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme="sprey"] .topbar,html[data-theme="sprey"] header.top{background:rgba(244,243,247,.94)!important}
+html[data-theme="sprey"] .box,html[data-theme="sprey"] .stat,html[data-theme="sprey"] .hero2,html[data-theme="sprey"] .sbox,html[data-theme="sprey"] .login{background:rgba(244,243,247,.95)!important}
+.box,.stat,.pod .c,.topbar,nav,.toast,.bellm,button.g{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* arka plan ışıkları: büyük blur filtresi + sürekli animasyon yerine hazır radyal gradyan */
+.aur i{filter:none!important;animation:none!important;will-change:auto;background:radial-gradient(closest-side,rgb(var(--ac2,138 42 51)/.5),transparent)!important}
+/* pencere (modal): bulanıklık yok, yaylanarak açılır */
+.modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:fadein .18s both}
+.modal>div{animation:hsPop .3s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes hsPop{from{opacity:0;transform:translateY(16px) scale(.92)}}
+/* tepki: basış hissi, kısa geçişler */
+button:not(:disabled):active,.btn:active,nav a:active{transform:scale(.97)}
+button,nav a,.box,.stat{transition-duration:.12s}
+@media(prefers-reduced-motion:reduce){.modal>div{animation:none}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -1143,7 +1165,7 @@ async function boot() {
   const go = async (name) => {
     clear(); cur = name; setCrumb(name);
     const had = main.children.length > 0 && !main.querySelector(':scope > .skel');
-    if (had) { main.classList.add('leave'); await new Promise((r) => setTimeout(r, 60)); if (cur !== name) return; main.classList.remove('leave'); }
+    if (had) { main.classList.add('leave'); await new Promise((r) => setTimeout(r, 30)); if (cur !== name) return; main.classList.remove('leave'); }
     if (!fresh()) main.replaceChildren(el('div', { class: 'skel' }, el('i'), el('i'), el('i')));
     [...nav.querySelectorAll('a[data-p]')].forEach((a) => a.classList.toggle('on', a.dataset.p === name));
     try {

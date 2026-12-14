@@ -1,0 +1,59 @@
+/* ===== hareket katmanı: giriş sahnesi, yumuşak eğim, profil penceresi ===== */
+:root{--fx-ease:cubic-bezier(.22,1,.36,1);--fx-pop:cubic-bezier(.34,1.56,.64,1)}
+
+/* giriş: sırayla belirir, bittiğinde hiçbir şey kalmaz (fill backwards) */
+html.entered .stars{animation:fxPop .5s var(--fx-pop) .1s backwards}
+html.entered .tag{animation:fxWipe .5s var(--fx-ease) .55s backwards}
+html.entered .card{animation:fxRise .7s var(--fx-ease) .7s backwards}
+html.entered .ribbon-top span{animation-name:rb,fxDropT}
+html.entered .ribbon-bottom span{animation-name:rb,fxDropB}
+html.entered .ribbon-bottom span{animation-direction:reverse,normal}
+html.entered .ribbon-top span,html.entered .ribbon-bottom span{animation-duration:38s,.6s;animation-timing-function:linear,var(--fx-ease);animation-iteration-count:infinite,1}
+@keyframes fxPop{from{opacity:0;transform:scale(.2) rotate(-40deg)}}
+@keyframes fxWipe{from{clip-path:inset(0 100% 0 0);opacity:0}}
+@keyframes fxRise{from{opacity:0;transform:translateY(28px) scale(.96)}}
+@keyframes fxDropT{from{translate:0 -100%}}
+@keyframes fxDropB{from{translate:0 100%}}
+
+/* yumuşak eğim (JS --rx/--ry verir) */
+.card.fx-tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:box-shadow .2s;cursor:pointer;will-change:transform}
+.card.fx-tilt:focus-visible{outline-offset:4px}
+.card.fx-tilt::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--sh,0);background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 55%);transition:opacity .2s}
+.fx-hint{margin-top:10px;font:400 14px/1 var(--px);color:var(--dim);display:flex;gap:6px;align-items:center}
+
+/* profil penceresi (<dialog>) */
+.pw{margin:auto;border:0;padding:0;background:transparent;color:var(--ink);max-width:min(440px,calc(100vw - 28px));width:100%;overflow:visible}
+.pw::backdrop{background:rgba(5,6,7,.45);opacity:0;transition:opacity .22s}
+.pw[open]::backdrop{opacity:1}
+.pw.out::backdrop{opacity:0}
+.pw-box{position:relative;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ice);padding:18px 18px 16px;transform-origin:50% 60%;animation:pwIn .32s var(--fx-pop) both}
+.pw.out .pw-box{animation:pwOut .18s ease-in both}
+@keyframes pwIn{from{opacity:0;transform:translateY(18px) scale(.9)}}
+@keyframes pwOut{to{opacity:0;transform:translateY(10px) scale(.96)}}
+.pw-bar{display:flex;align-items:center;justify-content:space-between;margin:-18px -18px 16px;padding:6px 8px 6px 14px;background:var(--ink);color:var(--paper);font:400 20px/1 var(--px)}
+.pw-x{width:30px;height:30px;display:grid;place-items:center;background:var(--paper);color:var(--ink);border:0;font:400 20px/1 var(--px);transition:transform .08s}
+.pw-x:active{transform:scale(.9)}
+.pw-head{display:flex;gap:14px;align-items:center}
+.pw-av{width:96px;height:96px;flex:none;border:2px solid var(--ink);background:var(--lav);image-rendering:auto;object-fit:cover;display:block}
+.pw-n{font:400 30px/1 var(--px);word-break:break-word}
+.pw-h{font-size:13px;color:var(--dim);margin-top:6px}
+.pw-s{display:flex;align-items:center;gap:8px;margin-top:8px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.pw-s i{width:10px;height:10px;background:var(--ice);flex:none}
+.pw-s i[data-st=online]{background:var(--ink)}
+.pw-s i[data-st=dnd]{background:var(--steel)}
+.pw-badges{margin-top:10px}.pw-badges:empty{display:none}
+.pw-row{margin-top:12px;padding:8px 10px;border:2px solid var(--ink);background:rgba(5,6,7,.05);font-size:13px;overflow-wrap:anywhere}
+.pw-row[hidden]{display:none}
+.pw-row b{font-weight:700}
+
+/* hoş geldin kutusu */
+.fx-toast{position:fixed;left:50%;top:46px;z-index:60;transform:translateX(-50%);background:var(--ink);color:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ice);padding:8px 16px;font:400 22px/1 var(--px);pointer-events:none;animation:fxToast 2.6s var(--fx-ease) both}
+@keyframes fxToast{0%{opacity:0;transform:translate(-50%,-24px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+
+@media (prefers-reduced-motion:reduce){
+  html.entered .stars,html.entered .tag,html.entered .card{animation:none}
+  html.entered .ribbon-top span,html.entered .ribbon-bottom span{animation-name:rb;animation-duration:38s}
+  .pw-box,.pw.out .pw-box{animation:none}.fx-toast{animation:none;opacity:1}
+  .card.fx-tilt{transform:none}
+}
+html.lite .card.fx-tilt{transform:none}

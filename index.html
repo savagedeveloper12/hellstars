@@ -17,9 +17,13 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <script>try{var t=localStorage.getItem("hs-tema");if(t!=="atari")document.documentElement.setAttribute("data-tema","sprey")}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/hs-pixel.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/sprey-bg.jpg" as="image">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="gate.css">
   <link rel="stylesheet" href="theme-sprey.css">
+  <link rel="stylesheet" href="speed.css">
+  <link rel="stylesheet" href="fx2.css">
   <script>try{document.documentElement.className+=sessionStorage.getItem("hs_gate")?" gate-pass":" gating"}catch(e){document.documentElement.className+=" gating"}</script>
   <noscript><style>.overlay, .mute { display: none !important; } .gate { display: none !important; }</style></noscript>
 </head>
@@ -92,8 +96,9 @@
 
   <audio id="music" src="assets/music.mp3" loop preload="none"></audio>
   <div class="grain" aria-hidden="true"></div>
-  <script src="gate.js"></script>
-  <script src="home.js"></script>
-  <script src="visit.js"></script>
+  <script src="gate.js" defer></script>
+  <script src="home.js" defer></script>
+  <script src="visit.js" defer></script>
+  <script src="fx2.js" defer></script>
 </body>
 </html>

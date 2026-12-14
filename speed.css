@@ -1,0 +1,36 @@
+/* ===== hız katmanı: ağır efektler hafifletildi, tepki süreleri kısaldı ===== */
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+button,a,input,.overlay{touch-action:manipulation}
+
+/* gren: canlı SVG gürültüsü + mix-blend yerine hazır küçük PNG (aynı görünüm, çok daha ucuz) */
+.grain{mix-blend-mode:normal!important;background-image:url(assets/grain.png)!important;background-size:128px 128px;opacity:.22!important;contain:strict}
+html[data-tema="sprey"] .grain{opacity:.3!important}
+
+/* arka plan: background-attachment:fixed her çizimde yeniden boyanır; sabit katman kendi GPU katmanında durur */
+html{--hs-bg:url(assets/enter-bg.jpg)}
+html[data-tema="sprey"]{--hs-bg:url(assets/sprey-bg.jpg)}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--hs-bg) left center/cover no-repeat;transform:translateZ(0)}
+html[data-tema="sprey"]::before{background-position:-14vw center;background-size:auto 100%}
+html body,html[data-tema="sprey"] body{background:transparent!important}
+
+/* bulanıklık (backdrop-filter) yalnızca büyük kartta kalır, küçük parçalarda düz yarı saydam zemin */
+html[data-tema="sprey"] .tag,html[data-tema="sprey"] .mute,html[data-tema="sprey"] .vis,html[data-tema="sprey"] .overlay,html[data-tema="sprey"] .overlay-brand{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-tema="sprey"] .tag{background:rgba(196,198,209,.92)}
+html[data-tema="sprey"] .mute,html[data-tema="sprey"] .vis{background:rgba(244,243,247,.92)}
+html[data-tema="sprey"] .overlay{background:rgba(244,243,247,.3)}
+html[data-tema="sprey"] .overlay-brand{background:rgba(244,243,247,.92)}
+html[data-tema="sprey"] .card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media(max-width:900px){html[data-tema="sprey"] .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(244,243,247,.88)}html[data-tema="sprey"]::before{background-position:center top;background-size:auto 62%}}
+
+/* kaydırma / animasyon ayrı katmanlarda */
+.ribbon{contain:layout paint;transform:translateZ(0)}
+.mute,.vis,.tema-b,.overlay{transform:translateZ(0)}
+.card{contain:layout style}
+
+/* tepki süreleri */
+.overlay{transition:opacity .25s,visibility .25s}
+.content{transition:opacity .25s}
+.vis{transition:opacity .2s,transform .2s}
+.overlay-brand,.tema-b,.mute-b,.gate-chk{transition:transform .08s,box-shadow .08s,background .12s,border-color .12s}
+.gate-card{animation-duration:.25s!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

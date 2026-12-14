@@ -8,7 +8,7 @@
   /* baslik yazma efekti */
   var typed = $("typed"), full = ">hëllstars", ti = 0;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function type() { if (!typed) return; if (reduce) { typed.textContent = full; return; } if (ti <= full.length) { typed.textContent = full.slice(0, ti++); setTimeout(type, 110); } }
+  function type() { if (!typed) return; if (reduce) { typed.textContent = full; return; } if (ti <= full.length) { typed.textContent = full.slice(0, ti++); setTimeout(type, 60); } }
 
   /* giris + muzik */
   var ov = $("overlay"), audio = $("music"), mute = $("mute"), mb = $("mute-b"), vol = $("vol"), vn = $("vol-n");
@@ -17,7 +17,7 @@
     if (root.classList.contains("entered")) return;
     root.classList.add("entered");
     if (ov) ov.classList.add("is-hidden");
-    setTimeout(type, 250);
+    setTimeout(type, 100);
     if (audio) {
       audio.volume = (Number(vol.value) || 50) / 100;
       var p = audio.play(); if (p && p.catch) p.catch(function () {});
@@ -49,7 +49,7 @@
     [128, "HypeSquad Brilliance", ["00011000","01111110","11011011","11111111","11011011","01100110","00111100","00011000"]],
     [256, "HypeSquad Balance", ["01111110","11000011","10100101","10011001","10011001","10100101","11000011","01111110"]],
     [4, "HypeSquad Events", ["00011000","00011000","11111111","01111110","00111100","01100110","11000011","10000001"]],
-    [512, "Erken destekçi", ["00011000","00111100","11111111","01111110","01111110","11100111","11000011","10000001"]],
+    [512, "Erken destekçi", ["000111111000", "000111111000", "000100001000", "001111111100", "011111111110", "111111111111", "110111111011", "111111111111", "111101101111", "111111111111", "001111111100", "000011110000"]],
     [8, "Hata avcısı", ["10000001","01011010","00111100","01111110","11111111","01111110","00111100","01000010"]],
     [16384, "Altın hata avcısı", ["10000001","01011010","00111100","01111110","11111111","01111110","00111100","01000010"]],
     [131072, "Doğrulanmış bot geliştirici", ["00111100","01000010","10111101","10100101","10111101","10000001","01000010","00111100"]],
@@ -65,9 +65,9 @@
     BADGES.forEach(function (b) {
       if (!(f & b[0])) return;
       var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
-      s.setAttribute("viewBox", "0 0 8 8"); s.setAttribute("class", "hs-badge"); s.setAttribute("role", "img"); s.setAttribute("aria-label", b[1]);
+      var n = b[2].length; s.setAttribute("viewBox", "0 0 " + n + " " + n); s.setAttribute("class", "hs-badge"); s.setAttribute("role", "img"); s.setAttribute("aria-label", b[1]);
       var t = document.createElementNS(ns, "title"); t.textContent = b[1]; s.appendChild(t);
-      b[2].forEach(function (row, y) { for (var x = 0; x < 8; x++) if (row.charAt(x) === "1") { var r = document.createElementNS(ns, "rect"); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 1); r.setAttribute("height", 1); s.appendChild(r); } });
+      b[2].forEach(function (row, y) { for (var x = 0; x < n; x++) if (row.charAt(x) === "1") { var r = document.createElementNS(ns, "rect"); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 1); r.setAttribute("height", 1); s.appendChild(r); } });
       wrap.appendChild(s);
     });
   }
@@ -100,6 +100,7 @@
     } else { sp = null; box.hidden = true; if (spTimer) { clearInterval(spTimer); spTimer = 0; } }
   }
   function load() {
+    if (document.hidden) return;
     fetch("/api/presence", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.success && j.data) render(j.data); }).catch(function () {});
   }
   load(); setInterval(load, 15000);
