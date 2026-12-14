@@ -1814,7 +1814,7 @@ async function pBotProfiles(m) {
     };
     const load = async () => {
       try { const r = await job('bot-profile-get', { target: who }, null, true, 50); draw(r.profile); }
-      catch (e) { slot.replaceChildren(el('div', { class: 'empty' }, who === 'main' ? 'Bot profili okunamadı.' : 'Bu müzik botu kapalı ya da token girilmemiş. Müzik sayfasından başlat.', el('div', { class: 's' }, e.message || ''))); }
+      catch (e) { slot.replaceChildren(el('div', { class: 'empty' }, /kapalı|çalışmıyor|ulaşılam/i.test(e.message || '') ? 'Bu müzik botu kapalı ya da token girilmemiş. Müzik sayfasından başlat.' : 'Bot profili okunamadı.', el('div', { class: 's' }, e.message || ''))); }
     };
     load();
     return box;
