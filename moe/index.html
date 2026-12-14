@@ -2881,7 +2881,8 @@ async function pConsole(m, every) {
 
 // ───────── Mesaj Oluşturucu ─────────
 function pBuilder(m) {
-  const st = { mode: 'card', accent: '#49090a', spoiler: false, blocks: [{ type: 'text', text: '## Başlık\nMesajın buraya.' }], content: '' };
+  let wh = { on: false, name: '', avatar: '' }; try { Object.assign(wh, JSON.parse(localStorage.getItem('moe_wh') || '{}')); } catch { /* yoksay */ }
+  const st = { mode: 'card', accent: '#c4c6d1', spoiler: false, blocks: [{ type: 'text', text: '## Başlık\nMesajın buraya.' }], content: '' };
   const note = el('p', { class: 's' }); const ch = el('input', { placeholder: 'Kanal ID (önce test kanalı dene)', value: localStorage.getItem('moe_ch') || '' });
   const view = el('div'); const prev = el('div');
   const draw = () => {
@@ -2949,7 +2950,7 @@ function pBuilder(m) {
   const pv = () => {
     prev.replaceChildren();
     const msg = (body) => el('div', { class: 'dmsg' }, el('div', { class: 'dav' }, '★'), el('div', { class: 'dbody' },
-      el('div', { class: 'dhead' }, el('b', {}, 'Hellstars'), el('span', { class: 'dbot' }, 'BOT'), el('small', {}, 'Bugün')), body));
+      el('div', { class: 'dhead' }, el('b', {}, wh.on && wh.name.trim() ? wh.name.trim() : 'Hellstars'), el('span', { class: 'dbot' }, wh.on ? 'WEBHOOK' : 'BOT'), el('small', {}, 'Bugün')), body));
     if (st.mode === 'text') { prev.append(msg(md(st.content || '…'))); return; }
     const card = el('div', { class: 'dcard', style: `border-left-color:${st.accent}` });
     for (const b of st.blocks) {
@@ -2970,12 +2971,24 @@ function pBuilder(m) {
   };
   const send = async () => {
     localStorage.setItem('moe_ch', ch.value);
-    if (!await sure('Mesaj bu kanala gönderilsin mi?')) return;
+    if (!await sure(wh.on ? ('Mesaj "' + (wh.name.trim() || 'Hellstars') + '" adıyla (geçici webhook) bu kanala gönderilsin mi?') : 'Mesaj bu kanala gönderilsin mi?')) return;
     const payload = st.mode === 'text' ? { mode: 'text', channelId: ch.value.trim(), content: st.content } : { mode: 'card', channelId: ch.value.trim(), card: { accent: st.accent, spoiler: st.spoiler, blocks: st.blocks } };
+    if (wh.on) payload.webhook = { on: true, name: wh.name.trim() || 'Hellstars', avatar: wh.avatar.trim() };
     try { await job('send', payload, note, true); note.textContent = ''; toast('Mesaj gönderildi'); } catch { note.textContent = ''; }
   };
   const left = el('div', { class: 'bl' }, el('div', { class: 'box spot' }, view),
-    el('div', { class: 'box spot sendbar' }, el('div', { class: 'row' }, el('div', { class: 'fl' }, ch), el('button', { onclick: send }, ico('send'), 'Gönder')), note));
+    el('div', { class: 'box spot sendbar' }, el('div', { class: 'row' }, el('div', { class: 'fl' }, ch), el('button', { onclick: send }, ico('send'), 'Gönder')),
+      (() => {
+        const save = () => { try { localStorage.setItem('moe_wh', JSON.stringify(wh)); } catch { /* yoksay */ } pv(); };
+        const nameIn = el('input', { style: 'min-width:0;width:100%;margin:0', placeholder: 'Webhook adı (örn. Duyuru)', maxlength: 80, value: wh.name, oninput: (e) => { wh.name = e.target.value; save(); } });
+        const avIn = el('input', { style: 'min-width:0;width:100%;margin:0', placeholder: 'Profil resmi linki (isteğe bağlı)', value: wh.avatar, oninput: (e) => { wh.avatar = e.target.value; save(); } });
+        const fields = el('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px' }, nameIn, avIn);
+        const hint = el('p', { class: 's', style: 'margin-top:6px' }, 'Geçici webhook açılır, mesaj bu adla gider, sonra silinir. Bota "Webhook\'ları yönet" izni lazım. Renkli butonlar gitmez, link butonları gider.');
+        const sync = () => { fields.style.display = wh.on ? 'grid' : 'none'; hint.style.display = wh.on ? 'block' : 'none'; };
+        const tick = el('input', { type: 'checkbox', checked: wh.on, onchange: (e) => { wh.on = e.target.checked; save(); sync(); } });
+        const wrap = el('div', { style: 'margin-top:10px' }, el('label', { style: 'display:flex;gap:8px;align-items:center;cursor:pointer' }, tick, 'Webhook ile gönder (ad ve resim değiştirilebilir)'), fields, hint);
+        sync(); return wrap;
+      })(), note));
   const right = el('div', { class: 'br' }, el('div', { class: 'box spot bpv' }, el('div', { class: 'bph' }, el('h3', {}, ico('Genel'), 'Canlı önizleme'), el('span', { class: 's' }, 'Discord\'daki görünüme yakın')), prev));
   m.replaceChildren(head('Mesaj Oluşturucu', 'Solda düzenle, sağda nasıl görüneceğini anında gör.'), el('div', { class: 'bld' }, left, right));
   draw();
