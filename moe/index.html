@@ -878,9 +878,8 @@ html[data-theme="sprey"] .empty{color:#27282e!important;background:rgba(244,243,
 html[data-theme="sprey"] main>p,html[data-theme="sprey"] .sub,html[data-theme="sprey"] .foot{color:#27282e!important}
 </style><style id="hs-speed">
 /* ===== hız katmanı: ağır efektler hafifletildi, tepki süreleri kısaldı (görünüm aynı) ===== */
-html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+html{-webkit-tap-highlight-color:transparent}
 button,a,input,select,textarea,nav a{touch-action:manipulation}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* gren: canlı SVG gürültüsü + mix-blend yerine hazır küçük PNG */
 html[data-theme="sprey"] body::after{mix-blend-mode:normal!important;background-image:url(/assets/grain.png)!important;background-size:128px 128px;opacity:.26!important;contain:strict}
 /* bulanık cam (backdrop-filter) onlarca kutuda her karede hesaplanıyordu: düz, biraz daha opak zemin */
@@ -898,6 +897,22 @@ html[data-theme="sprey"] .box,html[data-theme="sprey"] .stat,html[data-theme="sp
 button:not(:disabled):active,.btn:active,nav a:active{transform:scale(.97)}
 button,nav a,.box,.stat{transition-duration:.12s}
 @media(prefers-reduced-motion:reduce){.modal>div{animation:none}}
+
+/* ===== akıcı kaydırma ===== */
+/* gren katmanı (ekranı kaplayan gölgelik) kapalı */
+html[data-theme="sprey"] body::after{display:none!important}
+/* büyük yumuşak gölgeler her kutuda her kaydırma karesinde yeniden çiziliyordu: ince çerçeve kalır */
+html[data-theme="sprey"] .box,html[data-theme="sprey"] .stat,html[data-theme="sprey"] .hero2,html[data-theme="sprey"] .sbox,html[data-theme="sprey"] .login{box-shadow:0 0 0 1px rgba(5,6,7,.55)!important}
+.box,.stat,.pod .c,.hero2,.blk{box-shadow:none}
+/* kaydırırken geçişler durur (JS html.scrolling ekler) */
+html.scrolling *,html.scrolling *::before,html.scrolling *::after{transition:none!important}
+/* kartlara basınca: içe çöker, bırakınca yaylanarak geri gelir */
+.stat,.pod .c,.blk,.box{transition:transform .4s cubic-bezier(.34,1.56,.64,1),background-color .15s,border-color .15s}
+.stat:active,.pod .c:active,.blk:active{transform:scale(.97);transition-duration:.08s}
+.stat{position:relative;overflow:hidden}
+.hs-rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.16;transform:scale(0);animation:hsRip .55s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes hsRip{to{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.hs-rip{display:none}.stat:active,.pod .c:active,.blk:active{transform:none}}
 </style></head><body><div class="aur"><i></i><i></i><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
 (() => {
@@ -922,6 +937,53 @@ button,nav a,.box,.stat{transition-duration:.12s}
     }
     requestAnimationFrame(loop);
   })(0);
+})();
+</script>
+<script id="hs-smooth">
+(function () {
+  var root = document.documentElement, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* kaydırma sırasında hover/geçişleri durdur */
+  var st = 0;
+  addEventListener("scroll", function () { if (!root.classList.contains("scrolling")) root.classList.add("scrolling"); clearTimeout(st); st = setTimeout(function () { root.classList.remove("scrolling"); }, 110); }, { passive: true });
+  /* fare tekerleği için yumuşak (ataletli) kaydırma; dokunmatik yüzey, klavye ve iç kaydırma alanları olduğu gibi kalır */
+  if (!reduce) {
+    var target = scrollY, cur = scrollY, raf = 0, own = false;
+    function canScroll(el, dy) {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        var o = getComputedStyle(el).overflowY;
+        if ((o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight + 1) {
+          if (dy < 0 && el.scrollTop > 0) return true;
+          if (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+        }
+      }
+      return false;
+    }
+    function step() {
+      cur += (target - cur) * 0.14;
+      if (Math.abs(target - cur) < 0.4) { cur = target; own = false; } else raf = requestAnimationFrame(step);
+      own = true; scrollTo({ top: cur, behavior: "instant" });
+      if (cur === target) own = false;
+    }
+    addEventListener("wheel", function (e) {
+      if (e.ctrlKey || e.shiftKey || e.defaultPrevented || document.querySelector(".modal")) return;
+      if (e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && e.deltaY % 1 !== 0) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || canScroll(e.target, e.deltaY)) return;
+      var max = Math.max(0, root.scrollHeight - innerHeight);
+      if (!raf || !own) { cur = scrollY; if (!own) target = scrollY; }
+      var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+      target = Math.min(max, Math.max(0, target + dy));
+      e.preventDefault(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+    }, { passive: false });
+    addEventListener("scroll", function () { if (!own) { target = cur = scrollY; } }, { passive: true });
+  }
+  /* kartlara basınca dalga */
+  addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+    var t = e.target.closest && e.target.closest(".stat"); if (!t) return;
+    var r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, rp = document.createElement("span");
+    rp.className = "hs-rip"; rp.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px";
+    t.appendChild(rp); setTimeout(function () { rp.remove(); }, 600);
+  }, { passive: true });
 })();
 </script>
 <script>['scroll','pointerdown','keydown','wheel','touchmove'].forEach((e) => addEventListener(e, () => { window.__act = Date.now(); }, { passive: true, capture: true }));</script>
