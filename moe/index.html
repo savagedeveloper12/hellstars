@@ -2060,7 +2060,7 @@ function bellMenu(btn) {
 
 // ───────── İşlem Geçmişi ─────────
 const JOBTXT = {
-  'bot-profile': ['Bot', 'Bot profili güncellendi'], restart: ['Sistem', 'Bot yeniden başlatıldı'], 'muzik-token': ['Müzik', 'Müzik token\'ı kaydedildi'], 'muzik-token-clear': ['Müzik', 'Müzik token\'ı silindi'], 'muzik-token2': ['Müzik', 'İkinci müzik botu token\'ı kaydedildi'], 'muzik-token2-clear': ['Müzik', 'İkinci müzik botu token\'ı silindi'], 'muzik-token3': ['Müzik', '7/24 botu token\'ı kaydedildi'], 'muzik-stay': ['Müzik', '7/24 odası ayarlandı'], 'muzik-token3-clear': ['Müzik', '7/24 botu token\'ı silindi'], 'muzik-secret': ['Müzik', 'Spotify anahtarı değişti'], 'muzik-cookies': ['Müzik', 'YouTube çerezi değişti'], 'muzik-conf': ['Müzik', 'Müzik ayarları'], 'muzik-ctl': ['Müzik', 'Müzik botu işlemi'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
+  'bot-profile': ['Bot', 'Bot profili güncellendi'], restart: ['Sistem', 'Bot yeniden başlatıldı'], 'muzik-token': ['Müzik', 'Müzik token\'ı kaydedildi'], 'muzik-token-clear': ['Müzik', 'Müzik token\'ı silindi'], 'muzik-token2': ['Müzik', 'İkinci müzik botu token\'ı kaydedildi'], 'muzik-token2-clear': ['Müzik', 'İkinci müzik botu token\'ı silindi'], 'muzik-token3': ['Müzik', '7/24 botu token\'ı kaydedildi'], 'muzik-stay': ['Müzik', '7/24 odası ayarlandı'], 'muzik-token3-clear': ['Müzik', '7/24 botu token\'ı silindi'], 'muzik-secret': ['Müzik', 'Spotify anahtarı değişti'], 'muzik-cookies': ['Müzik', 'YouTube çerezi değişti'], 'muzik-conf': ['Müzik', 'Müzik ayarları'], 'muzik-ctl': ['Müzik', 'Müzik botu işlemi'], 'robrun-token': ['Robrun', 'Robrun botu token\'ı kaydedildi'], 'robrun-token-clear': ['Robrun', 'Robrun botu token\'ı silindi'], 'robrun-conf': ['Robrun', 'Robrun ses odası ayarlandı'], 'robrun-ctl': ['Robrun', 'Robrun botu işlemi'], backup: ['Sistem', 'Yedek alındı'], reload: null, lookup: null, modlists: null, 'update-diff': null,
   panic: ['Guard', 'Panik modu'], say: ['Mesaj', 'Mesaj gönderildi'], send: ['Mesaj', 'Mesaj gönderildi'],
   punish: ['Ceza', 'Üye işlemi'], 'warn-clear': ['Ceza', 'Uyarılar silindi'], 'warn-clear-all': ['Ceza', 'Tüm uyarılar silindi'], unban: ['Ceza', 'Ban kaldırıldı'], 'unban-all': ['Ceza', 'Tüm banlar kaldırıldı'], unmute: ['Ceza', 'Susturma kaldırıldı'], 'unmute-all': ['Ceza', 'Tüm susturmalar kaldırıldı'],
   'notes-save': ['Sistem', 'Not kaydedildi'], 'sched-save': ['Sistem', 'Zamanlayıcı kaydedildi'], 'update-apply': ['Sistem', 'Güncelleme uygulandı'], 'update-rollback': ['Sistem', 'Güncelleme geri alındı'], scan: ['Sistem', 'Tarama çalıştırıldı'],
@@ -2360,8 +2360,39 @@ async function pMuzik(m) {
   const lrBox = el('div', { class: 'box spot' }, el('h3', {}, 'Müzik log odası'),
     el('p', { class: 's' }, 'Kim ne çaldı, atladı, durdurdu: hepsi log kategorisinde "log-muzik" odasına düşer. Oda yoksa buradan aç, /log kur ile de otomatik açılır.'),
     el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { onclick: async () => { await run('muzik-logroom', {}, 'Müzik log odası hazır (varsa aynısı kullanıldı)', 60); } }, 'Müzik log odası aç')));
+  // ── Robrun botu (ayrı bot, kendi token'ı) ──
+  const rb = v?.robrun || null;
+  const rState = !rb ? ['Veri yok', ''] : rb.running ? ['Çalışıyor', 'live'] : rb.connecting ? ['Açılıyor…', ''] : rb.tokenSet ? ['Kapalı', 'red'] : ['Kurulmadı', ''];
+  const rInp = el('input', { type: 'password', placeholder: 'Hellstars Robrun botunun token\'ı', autocomplete: 'off', value: MZ.tokenR || '' }); rInp.oninput = () => { MZ.tokenR = rInp.value; };
+  const robBox = el('div', { class: 'box spot' }, el('h3', {}, ico('Anahtarlar'), 'Hellstars Robrun botu', el('span', { class: `vb ${rState[1]}`, style: 'margin-left:auto' }, rState[0])),
+    el('p', { class: 's', style: 'margin:4px 0 10px' }, 'Robrun sayaçları, kartları ve /rob rehberi bu ayrı botta çalışır. Ayrı bir Discord uygulamasının token\'ını gir. Token kayıt sonrası bir daha gösterilmez.'),
+    !rb ? el('p', { class: 's' }, 'Robrun botu güncellemesini uyguladıktan sonra burada görünür.')
+      : rb.tokenSet && !MZ.editTokR
+        ? el('div', {}, rb.tag ? row('Bot', rb.tag) : null, rb.reason ? el('p', { class: 'bad', style: 'margin:6px 0' }, rb.reason) : null,
+          rb.voice?.error ? el('p', { class: 'bad', style: 'margin:6px 0' }, `Ses odası: ${rb.voice.error}`) : null,
+          el('div', { class: 'row', style: 'margin-top:10px' },
+            el('button', { class: 'sm', disabled: rb.running || rb.connecting, onclick: () => run('robrun-ctl', { action: 'start' }, 'Başlatılıyor', 90) }, 'Başlat'),
+            el('button', { class: 'g sm', disabled: !rb.running, onclick: async () => { if (await sure('Robrun botu yeniden başlatılsın mı?')) run('robrun-ctl', { action: 'restart' }, 'Yeniden başlıyor', 90); } }, 'Yeniden başlat'),
+            el('button', { class: 'd sm', disabled: !rb.running && !rb.connecting, onclick: async () => { if (await sure('Robrun botu durdurulsun mu?', { danger: true })) run('robrun-ctl', { action: 'stop' }, 'Durduruldu'); } }, 'Durdur'),
+            el('button', { class: 'g sm', onclick: () => { MZ.editTokR = true; goPage('Müzik'); } }, 'Token\'ı değiştir'),
+            el('button', { class: 'd sm', onclick: async () => { if (await sure('Robrun botunun token\'ı silinsin mi?\nBot kapanır.', { danger: true })) run('robrun-token-clear', {}, 'Silindi'); } }, 'Sil'),
+            rb.invite ? el('a', { class: 'btn', href: rb.invite, target: '_blank', rel: 'noopener', style: 'padding:6px 14px;font-size:13px' }, 'Botu sunucuya ekle') : null),
+          (() => {
+            const rooms = v?.voice ?? []; const cur = rb.voiceChannelId; const curName = rooms.find((r) => String(r.id) === String(cur))?.name;
+            const sel = el('select', { style: 'width:100%;margin-top:6px' }, el('option', { value: '' }, 'Ses odası seç…'), ...rooms.map((r) => el('option', { value: r.id, selected: String(r.id) === String(cur) }, `🔊 ${r.name}`)));
+            return el('div', { style: 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)' },
+              el('div', { class: 's' }, 'Bekleyeceği ses odası (mikrofon ve hoparlör kapalı, düşerse geri girer)'), el('div', { style: 'font-weight:600;margin:4px 0' }, cur ? `🔊 ${curName ?? cur}` : 'Seçilmedi'),
+              sel,
+              el('div', { class: 'row', style: 'margin-top:10px' },
+                el('button', { class: 'sm', onclick: async () => { if (!sel.value) return toast('Önce bir ses odası seç', 'err'); await run('robrun-conf', { channelId: sel.value }, 'Ses odası kaydedildi', 60); } }, 'Bu odayı kaydet'),
+                el('button', { class: 'd sm', disabled: !cur, onclick: async () => { if (await sure('Bot ses odasından çıksın mı?', { danger: true })) run('robrun-conf', { channelId: null }, 'Odadan çıktı'); } }, 'Odadan çıkar')));
+          })())
+        : el('div', {}, rInp, el('div', { class: 'row', style: 'margin-top:10px' },
+          el('button', { onclick: async () => { if (!(MZ.tokenR || '').trim()) return toast('Önce token yapıştır', 'err'); if (!await sure('Robrun botu bu token ile açılsın mı?\nToken kayıt sonrası bir daha gösterilmez.', { danger: false })) return; const t = MZ.tokenR; if (await run('robrun-token', { token: t }, 'Token kaydedildi, bot açılıyor', 60)) { MZ.tokenR = ''; MZ.editTokR = false; } } }, 'Kaydet ve başlat'),
+          rb.tokenSet ? el('button', { class: 'g', onclick: () => { MZ.editTokR = false; MZ.tokenR = ''; goPage('Müzik'); } }, 'Vazgeç') : null)));
+
   m.replaceChildren(head('Müzik', 'Müzik botunu buradan yönet. Token ve anahtarlar kilitli kalır, panelde bir daha görünmez.'), stats, steps,
-    el('div', { class: 'vgrid', style: 'margin-top:14px' }, tokenBox, ctlBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, play, healthBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, secondBox, thirdBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, confBox, spBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, ckBox, lrBox), logBox);
+    el('div', { class: 'vgrid', style: 'margin-top:14px' }, tokenBox, ctlBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, play, healthBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, secondBox, thirdBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, robBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, confBox, spBox), el('div', { class: 'vgrid', style: 'margin-top:14px' }, ckBox, lrBox), logBox);
 }
 
 // ───────── Rütbeler (seviye rolleri düzenleme) ─────────
