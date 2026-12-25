@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f3f7">
+<meta name="robots" content="noindex, nofollow">
+<title>Dexis • hëllstars</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<style>
+@font-face{font-family:"HSPX";src:url("/assets/fonts/hs-pixel.ttf") format("truetype");font-display:swap}
+:root{--paper:#f4f3f7;--ink:#050607;--steel:#27282e;--dim:#51535c;--ice:#888a96;--lav:#c4c6d1;--px:"HSPX",ui-monospace,Menlo,Consolas,monospace;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;background:url(/assets/grain.png);opacity:.12;pointer-events:none}
+[hidden]{display:none!important}
+.wrap{position:relative;max-width:1100px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:2px solid var(--ink)}
+.brand{font:15px var(--px);text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px}
+.brand img{width:28px;height:28px;border:2px solid var(--ink);background:var(--lav)}
+.who{font:12px var(--px);color:var(--dim);display:flex;gap:12px;align-items:center}
+button,.btn{font:12px var(--px);border:2px solid var(--ink);background:#fff;color:var(--ink);padding:9px 13px;cursor:pointer;border-radius:0}
+button:hover:not(:disabled){background:var(--lav)}
+button.p{background:var(--ink);color:var(--paper)}button.p:hover:not(:disabled){background:var(--steel)}
+button.d{border-color:#7a1f1f;color:#7a1f1f}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button.sm{padding:5px 8px;font-size:11px}
+input[type=text],input[type=password],textarea{font:15px var(--body);padding:10px 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;width:100%}
+textarea{font:13px/1.5 var(--mono);min-height:320px;resize:vertical}
+label.l{display:block;font:11px var(--px);color:var(--dim);margin:14px 0 5px}
+.err{color:#7a1f1f;font-size:14px;min-height:1.4em;margin-top:10px}
+/* giriş */
+#login{max-width:420px;margin:70px auto}
+#login h1{font:42px/1 var(--px);margin:0 0 8px}
+#login p{color:var(--dim);margin:0 0 18px}
+#login .card{border:2px solid var(--ink);background:#fff;padding:22px;box-shadow:6px 6px 0 var(--ink)}
+.btn.lg{display:block;text-align:center;text-decoration:none;padding:14px;font-size:14px}.btn.p{background:var(--ink);color:var(--paper)}
+.who select{font:12px var(--px);border:2px solid var(--ink);background:#fff;padding:5px 8px;border-radius:0}
+.help{grid-column:1/-1;border:2px solid var(--ink);background:#fff;padding:18px 20px;box-shadow:6px 6px 0 var(--lav)}
+.help h3{font:13px var(--px);margin:0 0 14px}
+.help ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+.help li{counter-increment:s;border-top:2px solid var(--ink);padding-top:10px;font-size:14px;line-height:1.45}
+.help li::before{content:counter(s);display:block;width:max-content;font:12px var(--px);background:var(--ink);color:var(--paper);padding:2px 7px;margin-bottom:8px}
+.help b{font-weight:700}.help li span{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+.help .tip{margin:16px 0 0;font-size:13px;color:var(--dim);border-top:1px dashed var(--ice);padding-top:10px}
+@media(max-width:760px){.help ol{grid-template-columns:1fr 1fr}}@media(max-width:480px){.help ol{grid-template-columns:1fr}}
+/* uygulama */
+#app{display:grid;grid-template-columns:230px 1fr;gap:26px;padding:24px 0 70px}
+.side h3{font:11px var(--px);color:var(--dim);margin:0 0 10px}
+.bi{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:11px 12px}
+.bi.on{background:var(--ink);color:var(--paper);box-shadow:5px 5px 0 var(--lav)}
+.dot{width:10px;height:10px;background:var(--ink);flex:none}.dot.off{background:var(--lav);border:1px solid var(--ink)}.dot.bad{background:#7a1f1f}
+.bi.on .dot{background:var(--paper)}.bi.on .dot.off{background:transparent;border-color:var(--paper)}
+.add{display:flex;gap:6px;margin-top:14px}.add input{padding:8px 10px;font-size:14px}
+.hint{font-size:12px;color:var(--dim);margin-top:8px}
+.main h1{font:30px/1.1 var(--px);margin:0 0 4px;word-break:break-all}
+.sub{color:var(--dim);margin:0 0 14px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);margin-bottom:0}
+.tab{border-bottom:0;margin-bottom:-2px;background:transparent}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.pane{padding-top:16px}
+.term{background:var(--ink);color:#d7d9e2;font:12.5px/1.55 var(--mono);padding:14px;height:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;border:2px solid var(--ink)}
+.cmd{display:flex;gap:0;margin-top:0}
+.cmd span{background:var(--ink);color:var(--lav);font:13px var(--mono);padding:11px 0 0 12px}
+.cmd input{border:0;border-top:1px solid var(--steel);background:var(--ink);color:#fff;font:13px var(--mono);padding:10px 12px}
+.cmd button{border-left:0}.cmd input:focus-visible{outline-offset:-3px;outline-color:var(--lav)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.files{border:2px solid var(--ink);background:#fff;max-height:340px;overflow:auto}
+.fr{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid rgba(5,6,7,.15);font:13px var(--mono);cursor:pointer}
+.fr:hover{background:rgba(196,198,209,.5)}.fr.hid{color:var(--ice);cursor:default}.fr small{color:var(--dim);white-space:nowrap}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.prog{height:8px;background:var(--lav);border:1px solid var(--ink);margin-top:8px}.prog i{display:block;height:100%;background:var(--ink);width:0}
+.env{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--ink);background:#fff;margin-bottom:6px;font:13px var(--mono)}
+.env b{font-weight:400}.env em{color:var(--ice);font-style:normal;margin-left:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-left:4px solid var(--ink);background:rgba(196,198,209,.55);padding:11px 14px;font-size:14px;margin:14px 0}
+.empty{padding:50px 10px;text-align:center;color:var(--dim)}.empty b{display:block;font:18px var(--px);color:var(--ink);margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font:12px var(--px);padding:11px 16px;z-index:9;max-width:90vw}
+@media(max-width:760px){#app{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.term{height:300px}.main h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/assets/logo.png" alt="">hëllstars</a>
+    <div class="who"><select id="as" aria-label="Hesap" hidden></select><span id="who"></span><button class="sm" id="out" hidden>Çıkış</button></div>
+  </header>
+
+  <section id="login" hidden>
+    <h1>Dexis</h1>
+    <p>Botlarını başlat, durdur, dosyalarını yükle ve logunu izle.</p>
+    <div class="card">
+      <a class="btn p lg" href="/moe/giris?dx=1" id="dl">Discord ile giriş yap</a>
+      <div class="err" id="le" role="alert"></div>
+    </div>
+    <p class="hint" style="margin-top:14px">Sadece sunucu sahibinin eklediği Discord hesapları girebilir. Şifre yok.</p>
+  </section>
+
+  <section id="app" hidden>
+    <aside class="side">
+      <h3>BOTLARIM</h3>
+      <div id="bots"></div>
+      <form class="add" id="af"><input id="an" type="text" placeholder="yeni-bot-adı" maxlength="24" aria-label="Yeni bot adı" autocapitalize="off" spellcheck="false"><button class="p" type="submit">Ekle</button></form>
+      <div class="hint" id="lim"></div>
+    </aside>
+    <div class="main" id="main"></div>
+    <section class="help" aria-labelledby="hh">
+      <h3 id="hh">NASIL KULLANILIR</h3>
+      <ol>
+        <li><b>Bot ekle</b><span>Soldaki kutuya botun adını yaz, Ekle'ye bas.</span></li>
+        <li><b>Zip'i yükle</b><span>Dosyalar sekmesi, Zip yükle. Zip'te node_modules olmasın, kendisi kurulur.</span></li>
+        <li><b>Token'ı yaz</b><span>Ayarlar sekmesi, Gizli değişkenler. Adı DISCORD_TOKEN olsun. Sonra yukarıdan Başlat'a bas.</span></li>
+        <li><b>Güncelle</b><span>Yeni sürümün zip'ini aynı yerden yükle, dosyalar üstüne yazılır. Token ve verilerin kalır. Sonra Başlat'a bas.</span></li>
+      </ol>
+      <p class="tip">Bot açılmıyorsa Konsol sekmesindeki kırmızı yazıya bak, hatayı olduğu gibi kopyalayıp sahibine gönder. Ayarlar'daki "Çökerse kendiliğinden yeniden başlat" açıksa bot çökünce kendisi tekrar açılır.</p>
+    </section>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+var $=function(s,r){return(r||document).querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+var S={user:null,owner:false,as:null,bots:[],cur:null,tab:'kon',max:3,from:-1,log:'',hist:[],hi:0,files:null,edit:null,busy:false,timer:null};
+
+function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},3200)}
+async function raw(op,body){
+  var r=await fetch('/api/moe-job?dx=1',{method:'POST',headers:{'Content-Type':'application/json','x-dx':'1'},body:JSON.stringify(Object.assign({},body||{},S.as?{as:S.as}:{},{op:op}))});
+  var d={};try{d=await r.json()}catch(e){}
+  return{ok:r.ok,status:r.status,d:d};
+}
+async function api(op,body){
+  var x=await raw(op,body);
+  if(x.status===401){showLogin();throw new Error('Oturum bitti, tekrar giriş yap')}
+  if(!x.ok)throw new Error(x.d.error||'Bir hata oldu');
+  if(x.d.pending){
+    for(var i=0;i<30;i++){await sleep(800);var y=await raw('job',{id:x.d.id});
+      if(y.d.status==='done')return y.d.result;
+      if(y.d.status==='error')throw new Error(y.d.error||'Hata');
+      if(y.status===404)break}
+    throw new Error('Bot yanıt vermedi. Çevrimiçi mi?');
+  }
+  return x.d.result!==undefined?x.d.result:x.d;
+}
+function showLogin(){stop();S.user=null;$('#app').hidden=true;$('#login').hidden=false;$('#out').hidden=true;$('#who').textContent='';$('#as').hidden=true;var h=(location.search.match(/hata=(\w+)/)||[])[1];$('#le').textContent=h==='erisim'?'Bu Discord hesabının erişimi yok. Sunucu sahibinden seni eklemesini iste.':h==='bot'?'Bot şu an yanıt vermiyor, biraz sonra tekrar dene.':h?'Giriş olmadı, tekrar dene.':''}
+function showApp(){$('#login').hidden=true;$('#app').hidden=false;$('#out').hidden=false;$('#who').textContent=S.user}
+
+$('#out').addEventListener('click',async function(){try{await raw('logout')}catch(e){}showLogin()});
+
+async function enter(){showApp();if(S.owner){try{var u=(await api('users')).users;var as=$('#as');as.innerHTML=u.map(function(n){return'<option'+(n===(S.as||S.user)?' selected':'')+'>'+esc(n)+'</option>'}).join('');as.hidden=u.length<2;$('#who').hidden=u.length>1}catch(e){}}await refresh();S.cur=S.cur&&S.bots.some(function(b){return b.bot===S.cur})?S.cur:(S.bots[0]&&S.bots[0].bot)||null;drawSide();draw();start()}
+async function refresh(){var r=await api('list');S.bots=r.bots;S.max=r.maxBots;$('#lim').textContent=S.bots.length+' / '+S.max+' bot'}
+function cur(){return S.bots.filter(function(b){return b.bot===S.cur})[0]}
+function drawSide(){
+  $('#bots').innerHTML=S.bots.map(function(b){return'<button class="bi'+(b.bot===S.cur?' on':'')+'" data-b="'+esc(b.bot)+'"><span>'+esc(b.bot)+'</span><i class="dot'+(b.running?'':b.crashed?' bad':' off')+'"></i></button>'}).join('')||'<div class="hint">Henüz botun yok. Aşağıdan bir ad yazıp ekle.</div>';
+  $('#lim').textContent=S.bots.length+' / '+S.max+' bot';
+}
+$('#as').addEventListener('change',async function(){S.as=this.value;S.cur=null;S.from=-1;S.log='';S.files=null;S.edit=null;try{await refresh();S.cur=S.bots[0]?S.bots[0].bot:null;drawSide();draw()}catch(x){toast(x.message)}});
+$('#bots').addEventListener('click',function(e){var b=e.target.closest('.bi');if(!b)return;S.cur=b.dataset.b;S.from=-1;S.log='';S.files=null;S.edit=null;drawSide();draw()});
+$('#af').addEventListener('submit',async function(e){e.preventDefault();var n=$('#an').value.trim().toLowerCase();if(!n)return;
+  try{await api('create',{bot:n});$('#an').value='';await refresh();S.cur=n;S.from=-1;S.log='';drawSide();S.tab='kon';draw();toast('Bot eklendi. Şimdi zip yükle')}catch(x){toast(x.message)}});
+
+function up(ms){var m=Math.floor(ms/60000);if(m<60)return m+' dk';var h=Math.floor(m/60);if(h<48)return h+' sa '+(m%60)+' dk';return Math.floor(h/24)+' gün'}
+function draw(){
+  var b=cur(),m=$('#main');
+  if(!b){m.innerHTML='<div class="empty"><b>Henüz bot yok</b>Soldan bir ad yazıp ekle, sonra zip dosyanı yükle.</div>';return}
+  var st=b.running?'Çalışıyor, '+up(Date.now()-b.startedAt)+' önce başladı':b.crashed?'Çöktü ya da kapandı':'Durdu';
+  m.innerHTML='<h1>'+esc(b.bot)+'</h1><p class="sub" id="st">'+st+(b.busy?' • komut çalışıyor':'')+'</p>'
+   +'<div class="btns"><button class="p" id="bs"'+(b.running?' disabled':'')+'>Başlat</button><button id="bx"'+(b.running?'':' disabled')+'>Durdur</button><button id="br">Yeniden başlat</button><button class="d sm" id="bd" style="margin-left:auto">Botu sil</button></div>'
+   +'<div class="tabs" role="tablist">'+[['kon','Konsol'],['dos','Dosyalar'],['ayr','Ayarlar']].map(function(t){return'<button class="tab" role="tab" data-t="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>'
+   +'<div class="pane" id="pane"></div>';
+  pane();
+}
+$('#main').addEventListener('click',async function(e){
+  var t=e.target.closest('button');if(!t)return;var b=cur();if(!b)return;
+  if(t.classList.contains('tab')){S.tab=t.dataset.t;draw();return}
+  var map={bs:'start',bx:'stop',br:'restart'};
+  if(map[t.id]){t.disabled=true;try{await api(map[t.id],{bot:b.bot});await refresh();drawSide();draw();S.from=-1;S.log='';poll(true)}catch(x){toast(x.message);t.disabled=false}return}
+  if(t.id==='bd'){if(!confirm(b.bot+' silinsin mi? Tüm dosyaları gider.'))return;try{await api('delete',{bot:b.bot});S.cur=null;await refresh();S.cur=S.bots[0]?S.bots[0].bot:null;drawSide();draw()}catch(x){toast(x.message)}}
+});
+function pane(){
+  var p=$('#pane'),b=cur();
+  if(S.tab==='kon'){
+    p.innerHTML='<div class="term" id="term" tabindex="0" aria-label="Log"></div><form class="cmd" id="cf"><span>$</span><input id="ci" type="text" placeholder="npm install   •   node index.js   •   pip install -r requirements.txt" autocomplete="off" spellcheck="false" aria-label="Komut"><button class="p" type="submit">Çalıştır</button></form>'
+     +'<div class="quick"><button class="sm" data-q="npm install">npm install</button><button class="sm" data-q="npm ls --depth=0">npm ls</button><button class="sm" data-q="node --version">node --version</button><button class="sm" id="cl">Logu temizle</button></div>'
+     +'<div class="hint">Sadece bu botun klasöründe, izinli komutlar çalışır: node, npm, npx, yarn, pnpm, bun, deno, python, py, pip. Komut 5 dakikada kapanır.</div>';
+    $('#term').textContent=S.log||'Log burada görünecek…';
+    $('#cf').addEventListener('submit',runCmd);
+    $('#ci').addEventListener('keydown',function(e){if(e.key==='ArrowUp'&&S.hist.length){S.hi=Math.max(0,S.hi-1);this.value=S.hist[S.hi]||'';e.preventDefault()}else if(e.key==='ArrowDown'){S.hi=Math.min(S.hist.length,S.hi+1);this.value=S.hist[S.hi]||'';e.preventDefault()}});
+    p.querySelectorAll('[data-q]').forEach(function(x){x.onclick=function(){$('#ci').value=x.dataset.q;$('#ci').focus()}});
+    $('#cl').onclick=async function(){try{await api('clear-log',{bot:b.bot});S.log='';S.from=-1;$('#term').textContent=''}catch(x){toast(x.message)}};
+    poll(true);
+  }else if(S.tab==='dos')files();
+  else cfg();
+}
+async function runCmd(e){e.preventDefault();var i=$('#ci'),c=i.value.trim();if(!c)return;S.hist.push(c);S.hi=S.hist.length;
+  try{await api('exec',{bot:S.cur,cmd:c});i.value='';poll(true)}catch(x){toast(x.message)}}
+function addLog(d){
+  var t=$('#term');
+  if(d.reset)S.log='';
+  S.log=(S.log+d.text);if(S.log.length>200000)S.log=S.log.slice(-150000);
+  S.from=d.size;
+  if(t&&(d.text||d.reset)){var near=t.scrollHeight-t.scrollTop-t.clientHeight<80;t.textContent=S.log||'Log burada görünecek…';if(near||d.reset)t.scrollTop=t.scrollHeight}
+}
+var polling=false;
+async function poll(now){
+  if(polling||!S.cur||document.hidden)return;polling=true;
+  try{
+    var want=S.tab==='kon';
+    if(want){var d=await api('logs',{bot:S.cur,from:S.from});addLog(d);var b=cur();if(b){var ch=b.running!==d.running||b.crashed!==d.crashed||b.busy!==d.busy;b.running=d.running;b.crashed=d.crashed;b.busy=d.busy;b.startedAt=d.startedAt;if(ch){drawSide();var keep=S.log,f=S.from;draw();S.log=keep;S.from=f;var t=$('#term');if(t)t.textContent=S.log}}}
+    else if(now){await refresh();drawSide()}
+  }catch(x){if(/Oturum/.test(x.message))return}finally{polling=false}
+}
+function start(){stop();S.timer=setInterval(function(){poll()},2500)}
+function stop(){clearInterval(S.timer);S.timer=null}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.user)poll(true)});
+
+async function files(){
+  var p=$('#pane'),b=cur();
+  p.innerHTML='<div class="row"><input type="file" id="zf" accept=".zip" hidden><button class="p" id="zb">Zip yükle</button><label style="font-size:14px"><input type="checkbox" id="zc"> Önce eski dosyaları sil</label></div><div id="zp"></div>'
+   +'<div class="hint" style="margin:-4px 0 12px">Zip içinde node_modules olmasın, yüklenince otomatik npm install çalışır. En fazla 40 MB.</div><div id="fl" class="files"><div class="empty">Yükleniyor…</div></div><div id="ed"></div>';
+  $('#zb').onclick=function(){$('#zf').click()};
+  $('#zf').onchange=function(){upload(this.files[0]);this.value=''};
+  try{S.files=(await api('files',{bot:b.bot})).files;listFiles()}catch(x){$('#fl').innerHTML='<div class="empty">'+esc(x.message)+'</div>'}
+  if(S.edit)openFile(S.edit);
+}
+function listFiles(){
+  var f=S.files||[];
+  $('#fl').innerHTML=f.length?f.map(function(x){return'<div class="fr'+(x.hidden?' hid':'')+'" data-p="'+esc(x.path)+'"><span>'+esc(x.path)+'</span><small>'+(x.hidden?'gizli':x.size>1024?Math.round(x.size/1024)+' KB':x.size+' B')+'</small></div>'}).join(''):'<div class="empty"><b>Klasör boş</b>Zip yükleyerek başla.</div>';
+  $('#fl').onclick=function(e){var r=e.target.closest('.fr');if(r&&!r.classList.contains('hid'))openFile(r.dataset.p)};
+}
+async function openFile(path){
+  S.edit=path;var ed=$('#ed');if(!ed)return;
+  try{var r=await api('read',{bot:S.cur,path:path});
+    ed.innerHTML='<label class="l">'+esc(path)+'</label><textarea id="ta" spellcheck="false"></textarea><div class="row"><button class="p" id="fs">Kaydet</button><button id="fc">Kapat</button><button class="d sm" id="fd" style="margin-left:auto">Dosyayı sil</button></div>';
+    $('#ta').value=r.text;
+    $('#fs').onclick=async function(){try{await api('write',{bot:S.cur,path:path,text:$('#ta').value});toast('Kaydedildi. Botu yeniden başlatınca geçerli olur')}catch(x){toast(x.message)}};
+    $('#fc').onclick=function(){S.edit=null;ed.innerHTML=''};
+    $('#fd').onclick=async function(){if(!confirm(path+' silinsin mi?'))return;try{await api('rm',{bot:S.cur,path:path});S.edit=null;ed.innerHTML='';S.files=(await api('files',{bot:S.cur})).files;listFiles()}catch(x){toast(x.message)}};
+    ed.scrollIntoView({block:'nearest'});
+  }catch(x){S.edit=null;toast(x.message)}
+}
+async function upload(f){
+  if(!f)return;if(!/\.zip$/i.test(f.name))return toast('Sadece .zip yüklenir');if(f.size>40e6)return toast('Zip 40 MB\'tan büyük');
+  var b=cur(),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),CH=1.5*1024*1024,n=Math.ceil(f.size/CH),zp=$('#zp');
+  zp.innerHTML='<div class="hint" id="zt">Yükleniyor…</div><div class="prog"><i id="zi"></i></div>';$('#zb').disabled=true;
+  try{
+    for(var i=0;i<n;i++){
+      var buf=new Uint8Array(await f.slice(i*CH,(i+1)*CH).arrayBuffer()),s='';
+      for(var k=0;k<buf.length;k+=32768)s+=String.fromCharCode.apply(null,buf.subarray(k,k+32768));
+      await api('upload-part',{bot:b.bot,id:id,n:i,data:btoa(s)});
+      $('#zi').style.width=Math.round((i+1)/n*90)+'%';$('#zt').textContent='Yükleniyor… '+(i+1)+'/'+n;
+    }
+    $('#zt').textContent='Açılıyor…';
+    var r=await api('upload-done',{bot:b.bot,id:id,clean:$('#zc').checked});
+    $('#zi').style.width='100%';$('#zt').textContent=r.files+' dosya yüklendi'+(r.install?'. Paketler kuruluyor, Konsol sekmesinden izle':'')+(r.wasRunning?'. Bot durduruldu, Başlat\'a bas':'');
+    S.files=(await api('files',{bot:b.bot})).files;listFiles();await refresh();drawSide();S.from=-1;S.log='';
+  }catch(x){zp.innerHTML='<div class="err">'+esc(x.message)+'</div>'}finally{$('#zb')&&($('#zb').disabled=false)}
+}
+
+async function cfg(){
+  var p=$('#pane'),b=cur();
+  p.innerHTML='<label class="l" for="sc">Başlatma komutu</label><input id="sc" type="text" placeholder="boş bırakırsan otomatik: '+esc(b.auto||'bulunamadı')+'" spellcheck="false" autocomplete="off">'
+   +'<div class="row"><label style="font-size:14px"><input type="checkbox" id="ar"> Çökerse kendiliğinden yeniden başlat</label><button class="p" id="sv">Kaydet</button></div>'
+   +'<label class="l">Gizli değişkenler (token, API anahtarı)</label><div id="ev"></div>'
+   +'<div class="grid2"><input id="ek" type="text" placeholder="DISCORD_TOKEN" spellcheck="false" autocomplete="off" aria-label="Değişken adı"><input id="evv" type="password" placeholder="değer" autocomplete="new-password" aria-label="Değer"></div>'
+   +'<div class="row"><button class="p" id="es">Değişkeni kaydet</button></div>'
+   +'<div class="box">Değerler kaydedildikten sonra gösterilmez. Botun kodunda <code>process.env.DISCORD_TOKEN</code> olarak okunur. Değişiklik, botu yeniden başlatınca geçerli olur.</div>';
+  $('#sc').value=b.startCmd||'';$('#ar').checked=b.autorestart!==false;
+  function ev(){$('#ev').innerHTML=(b.envKeys||[]).map(function(k){return'<div class="env"><span><b>'+esc(k)+'</b><em>••••••</em></span><button class="d sm" data-k="'+esc(k)+'">Sil</button></div>'}).join('')||'<div class="hint">Henüz değişken yok.</div>'}
+  ev();
+  $('#ev').onclick=async function(e){var k=e.target.closest('[data-k]');if(!k)return;try{var r=await api('env-del',{bot:b.bot,key:k.dataset.k});b.envKeys=r.envKeys;ev();toast('Silindi')}catch(x){toast(x.message)}};
+  $('#es').onclick=async function(){try{var r=await api('env-set',{bot:b.bot,key:$('#ek').value.trim(),value:$('#evv').value});b.envKeys=r.envKeys;$('#ek').value='';$('#evv').value='';ev();toast(r.running?'Kaydedildi. Botu yeniden başlat':'Kaydedildi')}catch(x){toast(x.message)}};
+  $('#sv').onclick=async function(){try{var r=await api('cfg-set',{bot:b.bot,startCmd:$('#sc').value,autorestart:$('#ar').checked});Object.assign(b,r);toast('Kaydedildi')}catch(x){toast(x.message)}};
+}
+
+(async function init(){
+  try{var r=await raw('me');if(r.ok){var m=r.d.result||r.d;S.user=m.name;S.owner=Boolean(m.owner);S.max=m.maxBots||3;await enter()}else showLogin()}catch(e){showLogin()}
+})();
+})();
+</script>
+</body>
+</html>
