@@ -112,7 +112,7 @@ label.l{display:block;font:11px var(--px);color:var(--dim);margin:14px 0 5px}
         <li><b>Bot ekle</b><span>Soldaki kutuya botun adını yaz, Ekle'ye bas.</span></li>
         <li><b>Zip'i yükle</b><span>Dosyalar sekmesi, Zip yükle. Zip'te node_modules olmasın, kendisi kurulur.</span></li>
         <li><b>Token'ı yaz</b><span>Ayarlar sekmesi, Gizli değişkenler. Adı DISCORD_TOKEN olsun. Sonra yukarıdan Başlat'a bas.</span></li>
-        <li><b>Güncelle</b><span>Yeni sürümün zip'ini aynı yerden yükle, dosyalar üstüne yazılır. Token ve verilerin kalır. Sonra Başlat'a bas.</span></li>
+        <li><b>Güncelle</b><span>Yeni sürümün zip'ini aynı yerden yükle, dosyalar üstüne yazılır. Token kalır, eski hali Yedekler'e kaydedilir, bozulursa geri yükleyebilirsin. Sonra Başlat'a bas.</span></li>
       </ol>
       <p class="tip">Bot açılmıyorsa Konsol sekmesindeki kırmızı yazıya bak, hatayı olduğu gibi kopyalayıp sahibine gönder. Ayarlar'daki "Çökerse kendiliğinden yeniden başlat" açıksa bot çökünce kendisi tekrar açılır.</p>
     </section>
@@ -220,11 +220,20 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.u
 async function files(){
   var p=$('#pane'),b=cur();
   p.innerHTML='<div class="row"><input type="file" id="zf" accept=".zip" hidden><button class="p" id="zb">Zip yükle</button><label style="font-size:14px"><input type="checkbox" id="zc"> Önce eski dosyaları sil</label></div><div id="zp"></div>'
-   +'<div class="hint" style="margin:-4px 0 12px">Zip içinde node_modules olmasın, yüklenince otomatik npm install çalışır. En fazla 40 MB.</div><div id="fl" class="files"><div class="empty">Yükleniyor…</div></div><div id="ed"></div>';
+   +'<div class="hint" style="margin:-4px 0 12px">Zip içinde node_modules olmasın, yüklenince otomatik npm install çalışır. En fazla 40 MB.</div><div id="fl" class="files"><div class="empty">Yükleniyor…</div></div><div id="ed"></div><div id="bk"></div>';
   $('#zb').onclick=function(){$('#zf').click()};
   $('#zf').onchange=function(){upload(this.files[0]);this.value=''};
   try{S.files=(await api('files',{bot:b.bot})).files;listFiles()}catch(x){$('#fl').innerHTML='<div class="empty">'+esc(x.message)+'</div>'}
+  backups();
   if(S.edit)openFile(S.edit);
+}
+async function backups(){
+  var el=$('#bk');if(!el)return;
+  try{var r=(await api('backups',{bot:S.cur})).backups||[];
+    el.innerHTML='<label class="l">YEDEKLER</label>'+(r.length?r.map(function(x){var d=new Date(x.at);return'<div class="fr"><span>'+d.toLocaleString('tr-TR')+' • '+x.files+' dosya'+(x.why?' • '+esc(x.why):'')+'</span><button class="sm" data-r="'+x.id+'">Geri yükle</button></div>'}).join(''):'<div class="hint">Zip yüklediğinde eski hali burada otomatik saklanır (son 4 yedek).</div>');
+    el.onclick=async function(e){var id=e.target.dataset&&e.target.dataset.r;if(!id)return;if(!confirm('Bu yedek geri yüklensin mi? Şu anki dosyalar da yedeklenir, bot durur.'))return;
+      try{var q=await api('restore',{bot:S.cur,id:id});toast('Geri yüklendi'+(q.wasRunning?'. Bot durdu, Başlat\'a bas':''));S.files=(await api('files',{bot:S.cur})).files;listFiles();await refresh();drawSide();backups()}catch(x){toast(x.message)}};
+  }catch(x){el.innerHTML=''}
 }
 function listFiles(){
   var f=S.files||[];
@@ -255,8 +264,8 @@ async function upload(f){
     }
     $('#zt').textContent='Açılıyor…';
     var r=await api('upload-done',{bot:b.bot,id:id,clean:$('#zc').checked});
-    $('#zi').style.width='100%';$('#zt').textContent=r.files+' dosya yüklendi'+(r.install?'. Paketler kuruluyor, Konsol sekmesinden izle':'')+(r.wasRunning?'. Bot durduruldu, Başlat\'a bas':'');
-    S.files=(await api('files',{bot:b.bot})).files;listFiles();await refresh();drawSide();S.from=-1;S.log='';
+    $('#zi').style.width='100%';$('#zt').textContent=r.files+' dosya yüklendi'+(r.install?'. Paketler kuruluyor, Konsol sekmesinden izle':'')+(r.wasRunning?'. Bot durduruldu, Başlat\'a bas':'')+(r.backup?'. Eski hali yedeklendi':'');
+    S.files=(await api('files',{bot:b.bot})).files;listFiles();backups();await refresh();drawSide();S.from=-1;S.log='';
   }catch(x){zp.innerHTML='<div class="err">'+esc(x.message)+'</div>'}finally{$('#zb')&&($('#zb').disabled=false)}
 }
 

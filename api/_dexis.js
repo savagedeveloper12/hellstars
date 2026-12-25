@@ -4,7 +4,7 @@
 const { E, rest, sign } = require('./_lib');
 
 const OPS = ['logout', 'me', 'users', 'job', 'list', 'create', 'delete', 'status', 'start', 'stop', 'restart', 'logs', 'clear-log', 'exec',
-  'files', 'read', 'write', 'rm', 'cfg-set', 'env-set', 'env-del', 'upload-part', 'upload-done'];
+  'files', 'read', 'write', 'rm', 'cfg-set', 'env-set', 'env-del', 'upload-part', 'upload-done', 'backups', 'restore'];
 const NAME_RE = /^[a-z0-9_-]{2,20}$/;
 const COOKIE = 'dx';
 const DX_OWNERS = ['228971558972948491']; // Dexis sahibi (hesap değiştirebilir, herkesin botunu görür)
@@ -73,7 +73,7 @@ const handler = async (req, res) => {
     const { op: _o, user: _u, as: _a, owner: _w, ...rest_ } = body;
     const payload = { ...rest_, op, user, owner: ses.owner };
     const r = await rest('POST', 'jobs', '', { type: 'dexis', payload }, 'return=representation');
-    const j = await waitJob(r[0].id, op === 'upload-done' || op === 'restart' ? 8000 : 6000);
+    const j = await waitJob(r[0].id, op === 'upload-done' || op === 'restart' || op === 'restore' ? 8000 : 6000);
     if (!j) return res.status(200).json({ id: r[0].id, pending: true });
     if (j.status === 'error') {
       const msg = j.result?.error || 'hata';
